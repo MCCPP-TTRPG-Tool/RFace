@@ -39,3 +39,6 @@ Creator authorized implementation. A limited standalone [prototype](prototype/in
 
 ## v0.1.1 alpha
 Three independent source slots: optional authored portrait, neutral and expression. Separate projection settings and UV maps, authored/photographic comparison, transient photo performance envelope, settings recipe and self-contained working-image project export/reload implemented. 12 additional core and 7 mocked-interface checks passed. Same procedural mesh, custom geometry import and actual browser/photo validation still outstanding. See prototype README and VALIDATION. No production integration.
+
+## v0.1.2 alpha
+Local registration pass: six manually clicked photo targets, bounded Gaussian inverse sampling correction, independent width/height, convex-hull source outline, source exclusion circles, copy/reset alignment, synchronized endpoints and schema-3 persistence. 11 new core and 8 mocked interface assertions passed. Actual portrait trial remains blocked pending inputs; real browser and persistence untested. Same mesh; no GLB or production integration. Next: controlled three-portrait trial before further geometry/architecture work.
