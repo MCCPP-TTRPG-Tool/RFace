@@ -1,4 +1,4 @@
-# RFace v0.1.2 alpha — three-source facial registration laboratory
+# RFace v0.1.3 alpha — three-source facial registration laboratory
 
 Open index.html from this directory in a modern desktop browser (download Raw or clone repository and double-click). All code is local, dependency-free. Real browser operation has not yet been tested by the author. See VALIDATION.md.
 
@@ -25,3 +25,6 @@ Try a three-portrait actor in the actual browser. Record front/three-quarter/pro
 5. Copy neutral alignment copies coarse camera/ellipse and correction controls, not feature targets or exclusions. Reset clears current source alignment and local corrections. New image clears that slot's targets/exclusions; reapply a saved recipe after loading matching sources. First real image import removes any remaining diagnostic drawings, preventing accidental mixture.
 6. Bake loaded portraits. Enable Synchronized endpoint comparison to see authored, neutral and expression with the same orbit and lighting; optional because software rendering costs additional CPU time. Coverage view follows selected source. Inspect changes with correction on/off.
 7. Save schema-3 project or recipe; older schemas are accepted with default new controls. Browser save/reload and actual photo trial still untested.
+
+## v0.1.3 — head selection
+Select Head 001 (default control) or Head 002 (experimental anatomy). Switching preserves coarse alignment, holes and images; clears target points and baked maps; rebake. Head 002 has 3,197 vertices, 6,048 triangles, four components and 17 anchor IDs (L/R actor sides; frontal screen right/left respectively). Clay mode shows shape; UV maps differ between heads. Source outline excludes separate ears/neck for H002. Export current head OBJ. Schema4 records head ID; older schemas use Head 001. Mock schema3 and 4 restoration checked, real browser not tested. Candidate not accepted: Trial 03 showed better profile but worse front/jaw fit. See trial report. Original geometry and current control remain available. Prior fixed-head/count statements describe v0.1.2. Custom external mesh import still not available.
