@@ -36,3 +36,6 @@ All five foundational studies archived. 31 proposed experiments, zero executed; 
 
 ## Implementation update — v0.1 alpha
 Creator authorized implementation. A limited standalone [prototype](prototype/index.html) is committed; see [launch instructions](prototype/README.md) and [actual validation](prototype/VALIDATION.md). Eight core checks passed in JS isolate; browser and photographic trial not executed. Custom GLB and several original commission requirements deferred. No runtime integration. Earlier no-implementation statements describe historical research phase only. Full commission remains open.
+
+## v0.1.1 alpha
+Three independent source slots: optional authored portrait, neutral and expression. Separate projection settings and UV maps, authored/photographic comparison, transient photo performance envelope, settings recipe and self-contained working-image project export/reload implemented. 12 additional core and 7 mocked-interface checks passed. Same procedural mesh, custom geometry import and actual browser/photo validation still outstanding. See prototype README and VALIDATION. No production integration.
