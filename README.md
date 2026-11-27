@@ -57,3 +57,6 @@ Original [Head 002](heads/Head_002_Anatomical/notes.md) built and selectable alo
 
 ## v0.1.3c — Creator-directed correction
 [Head 003R](heads/Head_003R_Rounded/notes.md) is selectable as anatomical-v3: higher ears, softened nose, rounded jaw/chin; based on Trial 05 C, unchanged topology/UVs. 24 offline renders with Actor 001; browser untested. Previous heads preserved. No images committed.
+
+## Performance laboratory 0.1
+Creator approved Head 003R as experimental baseline. [Standalone performance lab](prototype/performance_lab.html) supports additional photo states, timed full-face crossfades, cuts, independent influence and sequence export. [Trial 07](prototype/diagnostics/Trial_07_Performance_Sequencing.md): exact HTML tested via set_content in real Chromium, 14/14 assertions; file navigation blocked, main editor not retested. New expressions pending; [capture brief](ACTOR_001_EXPRESSION_CAPTURE.md). No existing geometry, production or image commits.
