@@ -48,3 +48,6 @@ Local registration pass: six manually clicked photo targets, bounded Gaussian in
 
 ## v0.1.3 alpha — anatomy candidate
 Original [Head 002](heads/Head_002_Anatomical/notes.md) built and selectable alongside preserved Head 001; 6,048 triangles, 17 semantic anchors, separate ear/neck charts, schema4. [Trial 03](prototype/diagnostics/Trial_03_Head_Comparison.md) executed offline with Actor 001, same-input and alternate coarse fit. Improved profile anatomy but preliminary frontal criterion failed. Head 001 remains default. Revise candidate before feature-aware transitions. Browser not run; no photos committed, no integration.
+
+## v0.1.3b — Head 003
+[Refined candidate](heads/Head_003_Refined/notes.md) selectable alongside two preserved controls. [Trial 04](prototype/diagnostics/Trial_04_Head_003.md) actual Actor 001 offline results show improved front fit over 002, unresolved jaw/neck and lateral texture fallback. 15 core, 9 mock assertions passed; browser outstanding. Next recommended: external original UV mesh import and source coverage controls, not another unbounded procedural geometry pass. No user images committed.
