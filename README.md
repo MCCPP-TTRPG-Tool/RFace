@@ -27,6 +27,9 @@ The earlier twenty-topic roadmap is a backlog, not the active sequence. Creator 
 | [02 Photographic registration and projection](Study_02_Photographic_Registration_and_Projection.md) | Archived; F07–F14 proposed, NOT_RUN |
 | [03 Photographic expression animation](Study_03_Photographic_Expression_Animation.md) | Archived; F15–F22 proposed, NOT_RUN |
 | [04 Hybrid facial representation](Study_04_Hybrid_Facial_Representation.md) | Archived; F23–F31 proposed, NOT_RUN |
-| 05 Experimental software | Next |
+| [05 Experimental software](Study_05_Experimental_Software.md) | Archived; implementation gates G0–G6, NOT_RUN |
 
 Creator direction: folder-based images projected onto an existing head; investigate authored base faces with photographic overlays/replacement and expression transitions, including ambiguous visible thinking behavior. Synthetic irregularities may be artistically useful, but establish a controlled baseline first. No implementation until research review.
+
+## Research completion and next action
+All five foundational studies archived. 31 proposed experiments, zero executed; no software implemented. Read [prototype commission](PROTOTYPE_COMMISSION.md) and Study 05 before approving any build. Recommended candidate: local browser-based Three.js laboratory, pinned version to be tested; bundled original head, two photographs, manual camera alignment, actual UV baking with coverage, independent expression and photographic influence controls. No production changes or runtime integration. Await creator authorization.
