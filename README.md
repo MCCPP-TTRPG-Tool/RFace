@@ -1,0 +1,19 @@
+# RFace — photographic facial authoring laboratory
+Provisional standalone-tool research hosted in RGen until creator chooses to separate it. No runtime AI dependency, production changes or selected dependencies. Goal: implement an original accessible workflow inspired by Siren's photographic facial performance, not recreate proprietary PS2 code.
+
+## Historical evidence — initial study
+- [Siren Maniacs: facial capture](https://forbidden-siren.ru/index/siren_maniacs_face_capture/0-179): original game photographed expressions separately from body/costume, stabilized actors' heads, retained full-face rather than mirrored half-face textures.
+- [Siren Maniacs: character creation](https://forbidden-siren.ru/index/siren_character_creation/0-178): eight-camera simultaneous surrounding photography, textures applied to models matching performers' physiques.
+- [Isao Takahashi interview](https://forbidden-siren.ru/index/siren_maniacs_isao_takahashi_interview/0-152): confirms full-face expression textures and individualized performance.
+- [Siren 2 Maniacs: Creating the Characters](https://forbidden-siren.ru/index/siren_2_maniacs_creating_the_characters/0-283): sequel explicitly documents texture blending combined with jaw-bone motion, 22 basic expression cuts plus two standby, two insertion and additional cutscene cuts. Do not attribute exact count or jaw system to original without further evidence.
+- [Siren 2 Maniacs: unique methods](https://forbidden-siren.ru/index/siren_2_maniacs_the_unique_methods_that_breathe_life_into_the_characters/0-281): continuity of photographic methodology across titles.
+- [Original making-of transcript](https://gamefaqs.gamespot.com/ps2/918848-siren/faqs/29652): secondary fan transcription of contemporary documentary.
+- [Original making-of capture footage](https://www.youtube.com/watch?v=ac3kE8j1r7k): located, not watched in this pass.
+
+The original PS2 game's exact expression texture packing, texture dimensions, blend equations, update rate, region masks, speech control and mesh deformation remain unknown. The sources are translated production accounts, not engine code. Eight-camera body capture does not prove eight cameras per expression. User's paraphrase of a modern Unreal recreation describes two photographs UV-mapped to a low-poly head, sprite sheet and crossfade; video not independently identified or inspected. This is a plausible modern analogue, not proof of PS2 implementation.
+
+## First proposed experiment
+Start from one existing original UV-unwrapped head, not automatic face reconstruction. Use two consenting or synthetic actor photos (neutral and smile), same camera, fixed head pose and lighting. Manually mark landmarks; warp/project both into identical UV coordinates; maintain asymmetry and mark unseen/uncertain surface coverage. Preview texture A/B and linear crossfade on same rotating head, with fixed geometry. Test double lips/eyes, seams, baked illumination and side views. Then compare a synchronized jaw joint and optional localized registration/warp. Export original mesh, expression maps, correspondence metadata and preview settings. No sprite-sheet requirement: separate textures, atlas and texture array are storage alternatives. No proprietary images/assets. All tests NOT_RUN.
+
+## Research roadmap
+01 historical reconstruction; 02 landmarks and geometry; 03 detection; 04 parametric heads; 05 single-view reconstruction; 06 multi-view; 07 camera calibration; 08 UV projection; 09 asymmetry; 10 texture fusion; 11 expression registration; 12 texture animation; 13 hybrid jaw/eyes; 14 synthetic actor consistency; 15 population scale; 16 memory/performance; 17 dependency/license audit; 18 architecture; 19 ArtKit/RGen/RTraverse integration; 20 prototype commission. Prioritize first two-texture proof before building complex automation. All proposals subject to creator review.
