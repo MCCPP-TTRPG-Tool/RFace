@@ -42,3 +42,6 @@ Three independent source slots: optional authored portrait, neutral and expressi
 
 ## v0.1.2 alpha
 Local registration pass: six manually clicked photo targets, bounded Gaussian inverse sampling correction, independent width/height, convex-hull source outline, source exclusion circles, copy/reset alignment, synchronized endpoints and schema-3 persistence. 11 new core and 8 mocked interface assertions passed. Actual portrait trial remains blocked pending inputs; real browser and persistence untested. Same mesh; no GLB or production integration. Next: controlled three-portrait trial before further geometry/architecture work.
+
+## Actor trial and next anatomy pass
+[Trial 02 — Actor 001](prototype/diagnostics/Trial_02_Actor_001.md) executed with three supplied generated portraits through reproduced Node core; browser and artistic acceptance outstanding. Supersedes earlier note that all actual portrait inputs are unavailable. [Head 002 construction brief](HEAD_002_CONSTRUCTION_BRIEF.md) defines v0.1.3 geometry, anchors, UVs, deliverables and controlled comparison against preserved Head 001. Brief archived; mesh construction and H002-G0–G6 NOT_RUN. Custom import is a separate optional extension. No user images committed or production integration.
