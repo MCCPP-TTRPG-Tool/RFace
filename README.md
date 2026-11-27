@@ -33,3 +33,6 @@ Creator direction: folder-based images projected onto an existing head; investig
 
 ## Research completion and next action
 All five foundational studies archived. 31 proposed experiments, zero executed; no software implemented. Read [prototype commission](PROTOTYPE_COMMISSION.md) and Study 05 before approving any build. Recommended candidate: local browser-based Three.js laboratory, pinned version to be tested; bundled original head, two photographs, manual camera alignment, actual UV baking with coverage, independent expression and photographic influence controls. No production changes or runtime integration. Await creator authorization.
+
+## Implementation update — v0.1 alpha
+Creator authorized implementation. A limited standalone [prototype](prototype/index.html) is committed; see [launch instructions](prototype/README.md) and [actual validation](prototype/VALIDATION.md). Eight core checks passed in JS isolate; browser and photographic trial not executed. Custom GLB and several original commission requirements deferred. No runtime integration. Earlier no-implementation statements describe historical research phase only. Full commission remains open.
