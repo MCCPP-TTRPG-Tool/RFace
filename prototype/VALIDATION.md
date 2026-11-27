@@ -24,3 +24,6 @@ Committed HTML retrieved and script compilation: PASS (compiled JavaScript witho
 
 ## Trial 01 diagnostic rendering
 [Report](diagnostics/Trial_01_Report.md) and [actual raster outputs](diagnostics/Trial_01_Diagnostic_Renders.svg) archived. Exact committed core executed on procedural drawings (three slots); 15 comparison frames + 7 timeline samples. Separate procedural-base frame matrix visually inspected. Browser launch blocked by failure to transfer private source into browser runtime. Matching actor photos not available. No additional full gate or F-series pass. No code changes.
+
+## v0.1.3 alpha — Head 002
+See [Trial 03](diagnostics/Trial_03_Head_Comparison.md). 12 core and 8 mock-interface assertions passed, plus closed-component edge audit. Actual offline Actor 001 comparative renders produced, new OBJ hash matched. Preliminary frontal artistic comparison failed; improved profile structure but unsuitable jaw/neck and projection. Browser not run. Head 001 remains default. Full historical suite not rerun. Custom import deferred. No runtime changes.
