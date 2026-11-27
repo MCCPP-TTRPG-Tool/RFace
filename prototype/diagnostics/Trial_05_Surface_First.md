@@ -1,0 +1,25 @@
+# Trial 05 — Surface-first facial construction
+Status: executed offline controlled experiment, 2026-11-27. Follows [Siren frame analysis](../../SUPPLEMENT_Siren_Frame_Analysis.md) and [Trial 04](Trial_04_Head_003.md). Tripo 004A export not supplied yet; this is a proxy on original Head 003, NOT an inspection of Tripo topology. No application or existing mesh modifications. Actor 001 inputs and derived images remain local.
+## Historical evidence
+Reopened https://forbidden-siren.ru/index/siren_maniacs_face_capture/0-179 and https://forbidden-siren.ru/index/siren_2_maniacs_creating_the_characters/0-283. First game records stabilized separate full-face photographic textures, sequel describes multiple texture blends and jaw bones. Neither establishes flat geometry, exact interpolation or minimum facial relief. Production illustrations failed to retrieve; no wireframe evidence inferred. Supplied video analysis previously found approximately cross-dissolve-like intermediate appearance, not proof of specific rendering implementation.
+## Controlled design
+Reused local reproduced v0.1.3b Node core and Actor 001 normalized 1024² RGBA inputs. Head 003 control OBJ git blob 4b3d2fa680d2c74713b20f5d974e4921a5f4123e matched repository export. Modify only z relief terms in head003() ring construction, no other changes. Same 3,097 vertex records, 5,848 triangles, UVs, x/y, triangle indices, anchor IDs/indices, eligibility weights; anchor positions in z necessarily change. Flat base RGB 192,145,115. Same Trial 04 lane B source cameras and view scale .68, y=-.065, UV 256², output 320². Four candidates:
+| ID | Eye/brow relief | Nose relief | Broad cheek/muzzle/chin relief | Philtrum/lip/corner relief |
+|---|---:|---:|---:|---:|
+| A full | 100% | 100% | 100% | 100% |
+| B reduced | 20% | 100% | 100% | 20% |
+| C smooth | 0% | 100% | 50% | 0% |
+| D no added relief | 0% | 0% | 0% | 0% |
+D is a curved head, not a planar face. Percentages are scale factors on this specific analytic relief, not anatomical measurements. A/B/C retain nose; C also changes broad relief, D removes all added features. Exact formulas and camera values in companion script/metrics package delivered in chat. Head 003 is already a simplified mesh; Tripo may exhibit larger conflicts.
+Two lanes: fixed texture maps baked on A then assigned to all identical UV charts (isolates z geometry); independently rebake using identical cameras (measures visibility changes). Five appearances: authored (t=0,w=0), neutral (0,1), midpoint (.5,1), smile (1,1), hybrid (1,.5). 4 candidates × 3 yaw angles (0/45/90) × 5 modes × 2 lighting conditions × 2 lanes = 240 raster frames, plus 12 lit clay frames. No live playback. Three selected sheets generated locally. No image generation or retouching.
+## Results
+All variants preserve exact X/Y/UV, topology, anchors (indices), eligibility; no triangle area under 1e-10. Maximum depth difference from A: B .04447, C .05810, D .26553 scene units; RMS over all vertices .00340/.00523/.01558. These are not metric dimensions. Independent bake coverage A/B neutral 15383, smile 15383, authored 15519 out of 65536; C/D neutral 15385, smile 15385, authored 15521. Only two alpha texels per source differ for C/D; common covered RGB samples unchanged. This is expected for front orthographic projection with unchanged X/Y, not evidence of universal robustness.
+Fixed-map neutral render differences versus A (RGB RMS, union of nonbackground pixels):
+| Variant | Front unlit | 45° unlit | Profile unlit | Front lit | 45° lit | Profile lit |
+|---|---:|---:|---:|---:|---:|---:|
+| B | 0 | 5.888 | 6.180 | .822 | 5.789 | 5.725 |
+| C | 0 | 7.533 | 7.660 | 1.063 | 7.221 | 7.087 |
+| D | 0 | 9.340 | 18.356 | 2.682 | 9.056 | 17.578 |
+Differences measure sensitivity, not quality. All fixed-map frontal unlit neutral outputs pixel-identical. Clay and profile comparisons show broad shape retained across A/B/C, lip silhouette reduced in B/C; D loses nose profile, conspicuously weak silhouette. B/C keep recognizable photographic eyes and lips without their full modeled relief. A is not decisively worse; B/C are useful candidates, creator evaluation pending. Hybrid double eyes persist in all; flattening z cannot fix incompatible x/y feature positions. Side/neck fallback and angular underjaw remain. Lighting is approximate existing CPU renderer, input images retain baked shading. No claim that Siren's original models use these exact surfaces.
+## Decision
+Keep full-face texture crossfade as baseline. On Tripo 004A, test B-style local suppression and C-style smooth surface preserving nose/jaw/UVs and reference landmarks. Inspect export for separate eyeballs, lips, internal geometry and seams before modification. If topology cannot safely preserve UVs or support relief suppression, use a distinct explicitly labeled remeshed lane. No further paid generation needed yet. Mouth-open capture + jaw articulation later; full-face crossfade before feature morph. Tripo import, real browser, actual side photographs and artistic acceptance outstanding. No further production changes.
