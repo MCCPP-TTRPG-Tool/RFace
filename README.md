@@ -54,3 +54,6 @@ Original [Head 002](heads/Head_002_Anatomical/notes.md) built and selectable alo
 
 ## Surface-first research
 [Supplemental Siren frame analysis](SUPPLEMENT_Siren_Frame_Analysis.md) and [Trial 05](prototype/diagnostics/Trial_05_Surface_First.md). Four Head 003 relief variants, identical topology/UV/frontal positions, fixed texture and rebake lanes, 252 offline render frames. Reducing eye/lip relief retains photographic features; removing nose volume harms profile; frontal ghosting unchanged. Tripo 004A export pending. No application change, no user assets committed.
+
+## v0.1.3c — Creator-directed correction
+[Head 003R](heads/Head_003R_Rounded/notes.md) is selectable as anatomical-v3: higher ears, softened nose, rounded jaw/chin; based on Trial 05 C, unchanged topology/UVs. 24 offline renders with Actor 001; browser untested. Previous heads preserved. No images committed.
