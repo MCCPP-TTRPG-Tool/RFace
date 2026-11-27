@@ -27,3 +27,6 @@ Committed HTML retrieved and script compilation: PASS (compiled JavaScript witho
 
 ## v0.1.3 alpha — Head 002
 See [Trial 03](diagnostics/Trial_03_Head_Comparison.md). 12 core and 8 mock-interface assertions passed, plus closed-component edge audit. Actual offline Actor 001 comparative renders produced, new OBJ hash matched. Preliminary frontal artistic comparison failed; improved profile structure but unsuitable jaw/neck and projection. Browser not run. Head 001 remains default. Full historical suite not rerun. Custom import deferred. No runtime changes.
+
+## v0.1.3b — Head 003
+[Trial 04](diagnostics/Trial_04_Head_003.md): 15 core and nine mock UI assertions passed; local OBJ blob verified against repository. Actual offline Actor 001 captures with two alignment lanes; preliminary improvement over H002 but silhouette and lateral coverage issues remain. Browser NOT_RUN; older complete suites not rerun. No photo or production commits.
