@@ -24,8 +24,8 @@ The earlier twenty-topic roadmap is a backlog, not the active sequence. Creator 
 | Study | Status |
 |---|---|
 | [01 Historical reconstruction](Study_01_Historical_Reconstruction.md) | Archived; six proposed tests NOT_RUN |
-| 02 Photographic registration and projection | Next |
-| 03 Photographic expression animation | Planned |
+| [02 Photographic registration and projection](Study_02_Photographic_Registration_and_Projection.md) | Archived; F07–F14 proposed, NOT_RUN |
+| 03 Photographic expression animation | Next |
 | 04 Hybrid facial representation | Planned |
 | 05 Experimental software | Planned |
 
