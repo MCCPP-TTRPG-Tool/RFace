@@ -51,3 +51,6 @@ Original [Head 002](heads/Head_002_Anatomical/notes.md) built and selectable alo
 
 ## v0.1.3b — Head 003
 [Refined candidate](heads/Head_003_Refined/notes.md) selectable alongside two preserved controls. [Trial 04](prototype/diagnostics/Trial_04_Head_003.md) actual Actor 001 offline results show improved front fit over 002, unresolved jaw/neck and lateral texture fallback. 15 core, 9 mock assertions passed; browser outstanding. Next recommended: external original UV mesh import and source coverage controls, not another unbounded procedural geometry pass. No user images committed.
+
+## Surface-first research
+[Supplemental Siren frame analysis](SUPPLEMENT_Siren_Frame_Analysis.md) and [Trial 05](prototype/diagnostics/Trial_05_Surface_First.md). Four Head 003 relief variants, identical topology/UV/frontal positions, fixed texture and rebake lanes, 252 offline render frames. Reducing eye/lip relief retains photographic features; removing nose volume harms profile; frontal ghosting unchanged. Tripo 004A export pending. No application change, no user assets committed.
