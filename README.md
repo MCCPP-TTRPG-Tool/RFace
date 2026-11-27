@@ -45,3 +45,6 @@ Local registration pass: six manually clicked photo targets, bounded Gaussian in
 
 ## Actor trial and next anatomy pass
 [Trial 02 — Actor 001](prototype/diagnostics/Trial_02_Actor_001.md) executed with three supplied generated portraits through reproduced Node core; browser and artistic acceptance outstanding. Supersedes earlier note that all actual portrait inputs are unavailable. [Head 002 construction brief](HEAD_002_CONSTRUCTION_BRIEF.md) defines v0.1.3 geometry, anchors, UVs, deliverables and controlled comparison against preserved Head 001. Brief archived; mesh construction and H002-G0–G6 NOT_RUN. Custom import is a separate optional extension. No user images committed or production integration.
+
+## v0.1.3 alpha — anatomy candidate
+Original [Head 002](heads/Head_002_Anatomical/notes.md) built and selectable alongside preserved Head 001; 6,048 triangles, 17 semantic anchors, separate ear/neck charts, schema4. [Trial 03](prototype/diagnostics/Trial_03_Head_Comparison.md) executed offline with Actor 001, same-input and alternate coarse fit. Improved profile anatomy but preliminary frontal criterion failed. Head 001 remains default. Revise candidate before feature-aware transitions. Browser not run; no photos committed, no integration.
