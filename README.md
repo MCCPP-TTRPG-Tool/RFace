@@ -25,8 +25,8 @@ The earlier twenty-topic roadmap is a backlog, not the active sequence. Creator 
 |---|---|
 | [01 Historical reconstruction](Study_01_Historical_Reconstruction.md) | Archived; six proposed tests NOT_RUN |
 | [02 Photographic registration and projection](Study_02_Photographic_Registration_and_Projection.md) | Archived; F07–F14 proposed, NOT_RUN |
-| 03 Photographic expression animation | Next |
-| 04 Hybrid facial representation | Planned |
+| [03 Photographic expression animation](Study_03_Photographic_Expression_Animation.md) | Archived; F15–F22 proposed, NOT_RUN |
+| 04 Hybrid facial representation | Next |
 | 05 Experimental software | Planned |
 
 Creator direction: folder-based images projected onto an existing head; investigate authored base faces with photographic overlays/replacement and expression transitions, including ambiguous visible thinking behavior. Synthetic irregularities may be artistically useful, but establish a controlled baseline first. No implementation until research review.
