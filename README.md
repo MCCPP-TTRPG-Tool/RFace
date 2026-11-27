@@ -17,3 +17,16 @@ Start from one existing original UV-unwrapped head, not automatic face reconstru
 
 ## Research roadmap
 01 historical reconstruction; 02 landmarks and geometry; 03 detection; 04 parametric heads; 05 single-view reconstruction; 06 multi-view; 07 camera calibration; 08 UV projection; 09 asymmetry; 10 texture fusion; 11 expression registration; 12 texture animation; 13 hybrid jaw/eyes; 14 synthetic actor consistency; 15 population scale; 16 memory/performance; 17 dependency/license audit; 18 architecture; 19 ArtKit/RGen/RTraverse integration; 20 prototype commission. Prioritize first two-texture proof before building complex automation. All proposals subject to creator review.
+
+## Active five-study commission
+The earlier twenty-topic roadmap is a backlog, not the active sequence. Creator approved five studies before software work.
+
+| Study | Status |
+|---|---|
+| [01 Historical reconstruction](Study_01_Historical_Reconstruction.md) | Archived; six proposed tests NOT_RUN |
+| 02 Photographic registration and projection | Next |
+| 03 Photographic expression animation | Planned |
+| 04 Hybrid facial representation | Planned |
+| 05 Experimental software | Planned |
+
+Creator direction: folder-based images projected onto an existing head; investigate authored base faces with photographic overlays/replacement and expression transitions, including ambiguous visible thinking behavior. Synthetic irregularities may be artistically useful, but establish a controlled baseline first. No implementation until research review.
