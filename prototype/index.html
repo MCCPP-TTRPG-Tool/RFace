@@ -17,7 +17,7 @@ function head002(){
  vert([x,yy,z],.02+.96*i/N,.02+.68*j/(R.length-1),"head",co>0?Math.min(1,co*4):0);
  }}
  for(let j=0;j<R.length-1;j++)for(let i=0;i<N;i++){let a=j*(N+1)+i;quad(a,a+1,a+N+1,a+N+2)}
- for(let j of [0,R.length-1]){let row=j*(N+1),p=R[j],c=vert([0,p[0]+(j===0?.001:-.001),0],.5,j===0?.015:.705,"head",0);for(let i=0;i<N;i++)f.push(j===0?[c,row+i,row+i+1]:[c,row+i+1,row+i]);}
+ for(let j of [0,R.length-1]){let row=j*(N+1),p=R[j],c=vert([0,p[0]+(j===0?.001:-.001),0],.5,j===0?.015:.705,"head",0);for(let i=0;i<N;i++)f.push(j===0?[c,row+i+1,row+i]:[c,row+i,row+i+1]);}
  for(let side of [-1,1]){
  const start=v.length,K=24,L=6,ux=side<0?.02:.22,uy=.74;
  for(let k=0;k<=L;k++){let t=k/L;for(let i=0;i<=K;i++){let a=2*Math.PI*i/K,rr=Math.sin(Math.PI*t),front=Math.cos(Math.PI*t),Y=-.045+.275*rr*Math.sin(a),X=side*(.665+.125*rr*Math.cos(a)+.035*rr*Math.sin(a)),Z=-.055+.10*front+.025*rr*Math.cos(a)-.055*rr*Math.exp(-(((t-.26)/.13)**2))*Math.max(0,Math.sin(a)+.5);
@@ -28,9 +28,11 @@ function head002(){
  const start=v.length,K=40,neck=[[-.55,.31,.19,-.08],[-.69,.30,.22,-.09],[-.87,.31,.25,-.10],[-1.06,.33,.27,-.11],[-1.27,.38,.29,-.12],[-1.43,.44,.32,-.12]];
  for(let j=0;j<neck.length;j++){let [y,xr,zr,zc]=neck[j];for(let i=0;i<=K;i++){let a=2*Math.PI*(i/K-.5);vert([xr*Math.sin(a),y,zr*Math.cos(a)+zc],.42+.56*i/K,.74+.22*j/(neck.length-1),"neck",0);}}
  for(let j=0;j<neck.length-1;j++)for(let i=0;i<K;i++){let a=start+j*(K+1)+i;quad(a,a+1,a+K+1,a+K+2)}
- for(let j of [0,neck.length-1]){let [y,,,zc]=neck[j],row=start+j*(K+1),c=vert([0,y+(j===0?.001:-.001),zc],.70,j===0?.735:.97,"neck",0);for(let i=0;i<K;i++)f.push(j===0?[c,row+i,row+i+1]:[c,row+i+1,row+i]);}
+ for(let j of [0,neck.length-1]){let [y,,,zc]=neck[j],row=start+j*(K+1),c=vert([0,y+(j===0?.001:-.001),zc],.70,j===0?.735:.97,"neck",0);for(let i=0;i<K;i++)f.push(j===0?[c,row+i+1,row+i]:[c,row+i,row+i+1]);}
  const specs=[["eye_L_inner",.13,.115],["eye_L_outer",.36,.115],["eye_R_inner",-.13,.115],["eye_R_outer",-.36,.115],["nose_root",0,.20],["nose_tip",0,-.20],["ala_L",.115,-.24],["ala_R",-.115,-.24],["mouth_L_corner",.22,-.454],["mouth_R_corner",-.22,-.454],["cupid_center",0,-.426],["lower_lip_center",0,-.482],["chin_tip",0,-.73],["jaw_L_angle",.49,-.49],["jaw_R_angle",-.49,-.49],["ear_L_center",.68,-.045,"ear_L"],["ear_R_center",-.68,-.045,"ear_R"]];
  for(let [id,x,y,reg="head"] of specs){let best=Infinity,index=-1;for(let i=0;i<v.length;i++){if(regions[i]!==reg||(reg==="head"&&eligible[i]<.5))continue;let p=v[i],d=(p[0]-x)**2+(p[1]-y)**2;if(d<best){best=d;index=i}}anchors.push({id,index})}
+ // Orient each closed component outward by signed volume. Seam vertices remain independent UV indices.
+ const volume={};for(let ids of f){let [a,b,c]=ids.map(i=>v[i]),key=regions[ids[0]];volume[key]=(volume[key]||0)+(a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0]))/6;}for(let ids of f)if(volume[regions[ids[0]]]<0)[ids[1],ids[2]]=[ids[2],ids[1]];
  return {v,f,eligible,regions,anchors,id:"anatomical-v1"};
 }
 function anatomicalBase(m,S){let out=new Uint8ClampedArray(S*S*4);for(let i=0;i<out.length;i+=4)out.set([192,145,115,255],i);for(let ids of m.f){let V=ids.map(i=>m.v[i]);raster(...V.map(v=>[v[3]*S,v[4]*S]),S,S,(x,y,a,b,c)=>{let X=a*V[0][0]+b*V[1][0]+c*V[2][0],Y=a*V[0][1]+b*V[1][1]+c*V[2][1],front=a*m.eligible[ids[0]]+b*m.eligible[ids[1]]+c*m.eligible[ids[2]],d=(p,q,s,t)=>((X-p)/s)**2+((Y-q)/t)**2,clr=[192,145,115];if(front>.85&&m.regions[ids[0]]==="head"){if(Math.min(d(-.245,.115,.135,.045),d(.245,.115,.135,.045))<1)clr=[229,215,194];if(Math.min(d(-.245,.115,.045,.043),d(.245,.115,.045,.043))<1)clr=[48,38,30];if(Math.min(d(-.245,.235,.15,.024),d(.245,.235,.15,.024))<1)clr=[69,46,36];if(d(0,-.454,.22,.019)<1)clr=[114,66,55];}out.set([...clr,255],(y*S+x)*4);});}return out;}
