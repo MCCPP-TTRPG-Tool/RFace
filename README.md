@@ -87,3 +87,6 @@ Creator clarified that deliberate uncanny transformation between iconic illustra
 
 ## Trial 15 — opt-in Spike integration candidate
 [Source audit and local test instructions](integration/TRIAL_15_SPIKE.md), [adapter](integration/spike_adapter.js), [optional page builder](integration/build_spike_trial.js), [mock tests](integration/test_spike_adapter.js). Actual RTraverse r128 source audited; 16 lifecycle mock and 9 static transform checks passed. Real Three.js/WebGL2 draw, CLI filesystem execution and Spike simulation comparison NOT_RUN. No modifications to RTraverse or user assets. Run optional page on hardware and verify appearance/lifecycle before production integration.
+
+## Trial 15B — hardware acceptance checkpoint
+[Native adapter shader validation and local instructions](integration/TRIAL_15B_HARDWARE_CHECK.md), [hardware check page](integration/hardware_check.html). Actual adapter GLSL ES 100-style shaders compiled/executed in native Mesa OpenGL ES 3.2 software renderer: 15 CPU-reference atlas comparisons within one RGB code value, zero GL errors. Chromium WebGL2 still unavailable. Standalone real Three.js test page prepared, syntax checked only; live Spike and hardware validation outstanding. No RTraverse or actor asset changes. Next step is creator-side hardware report and visual check, not further feature expansion.
