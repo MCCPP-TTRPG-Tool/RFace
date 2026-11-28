@@ -75,3 +75,6 @@ Creator clarified that deliberate uncanny transformation between iconic illustra
 
 ## Trial 11 — presentation and viewing scale
 [Trial 11](prototype/diagnostics/Trial_11_Presentation_and_Viewing_Scale.md): fresh 64/128/256/512² bakes, four native pixel sizes, lighting/influence and cadence comparison, 395 offline Chromium renders. 256² recommended provisional baseline; expression detail weaker at 48px bust and difficult at 24px. Not a gameplay or observer benchmark. Next: clothed contextualized character presentation, actual head screen size. No code, geometry or user image commits.
+
+## Trial 12 — character in context
+[Trial 12](prototype/diagnostics/Trial_12_Character_in_Context.md): same Head 003R and expression library on original provisional clothed body with hair and courtyard, native close/conversation/full figure framing, 150 actual Chromium renders. Head unchanged and isolated atlas remap pixel-exact in tested case. Creator review pending; context assets not canon. Next recommended: portable performance asset contract and minimal independent player. Report/index only committed; source images excluded.
