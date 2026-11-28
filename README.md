@@ -69,3 +69,6 @@ Creator clarified that deliberate uncanny transformation between iconic illustra
 
 ## Trial 09B — intermediate captures
 [Trial 09B](prototype/diagnostics/Trial_09B_Intermediate_Captures.md) executed in real Chromium with supplied half-blink and parted-mouth portraits. Seven photographic states, 370 diagnostic panels; five comparison/playback checks passed. Captured midpoints convey lid closure and lip separation more clearly than endpoint dissolve, while hybrid transformation retained. Keep both methods as artistic options. Next: source contour/background exclusion and fallback material continuity, not more geometry. No code or portrait commits.
+
+## Trial 10 — surface continuity
+[Surface laboratory](prototype/performance_lab_surface.html) adds editable actor-specific source polygons, feathered exclusion, rebake and optional fixed-world four-band shading. [Trial 10](prototype/diagnostics/Trial_10_Surface_Continuity.md): nine checks pass in Chromium; visible gray jaw contamination substantially reduced, seven photo states preserved, 156 diagnostic renders. Reduced coverage is intentional; no inferred side imagery. Geometry unchanged, previous labs retained. Creator review pending; no source images committed.
