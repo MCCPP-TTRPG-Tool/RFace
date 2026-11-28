@@ -72,3 +72,6 @@ Creator clarified that deliberate uncanny transformation between iconic illustra
 
 ## Trial 10 — surface continuity
 [Surface laboratory](prototype/performance_lab_surface.html) adds editable actor-specific source polygons, feathered exclusion, rebake and optional fixed-world four-band shading. [Trial 10](prototype/diagnostics/Trial_10_Surface_Continuity.md): nine checks pass in Chromium; visible gray jaw contamination substantially reduced, seven photo states preserved, 156 diagnostic renders. Reduced coverage is intentional; no inferred side imagery. Geometry unchanged, previous labs retained. Creator review pending; no source images committed.
+
+## Trial 11 — presentation and viewing scale
+[Trial 11](prototype/diagnostics/Trial_11_Presentation_and_Viewing_Scale.md): fresh 64/128/256/512² bakes, four native pixel sizes, lighting/influence and cadence comparison, 395 offline Chromium renders. 256² recommended provisional baseline; expression detail weaker at 48px bust and difficult at 24px. Not a gameplay or observer benchmark. Next: clothed contextualized character presentation, actual head screen size. No code, geometry or user image commits.
