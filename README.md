@@ -90,3 +90,6 @@ Creator clarified that deliberate uncanny transformation between iconic illustra
 
 ## Trial 15B — hardware acceptance checkpoint
 [Native adapter shader validation and local instructions](integration/TRIAL_15B_HARDWARE_CHECK.md), [hardware check page](integration/hardware_check.html). Actual adapter GLSL ES 100-style shaders compiled/executed in native Mesa OpenGL ES 3.2 software renderer: 15 CPU-reference atlas comparisons within one RGB code value, zero GL errors. Chromium WebGL2 still unavailable. Standalone real Three.js test page prepared, syntax checked only; live Spike and hardware validation outstanding. No RTraverse or actor asset changes. Next step is creator-side hardware report and visual check, not further feature expansion.
+
+## RFace Studio 0.1 — visual sequencing
+[Studio](prototype/studio.html) replaces manual JSON editing with rendered expression thumbnails and ordered keyframe cards, duration and independent photo-mix controls, playback and portable save/reopen. [Validation and limits](prototype/diagnostics/Studio_01_Visual_Sequencer.md): 17 real-browser checks passed plus source-project/photo import and sequence export smoke test. Exact actor mesh/maps roundtrip. Prepared Actor 001 can add captures with known neutral recipe; complete source rebake requires original images. No runtime/Spike changes or user textures committed.
