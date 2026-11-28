@@ -32,7 +32,7 @@ function create(THREE,runtime,actor){
  const lin=x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;};
  const instances=new Map();let disposed=false;
  function attach(id,figure,originalHead,{height=.32,centerY=null}={}){
-  if(disposed||instances.has(id)||!figure?.userData?.inner||!originalHead||originalHead.parent!==figure.userData.inner||!Number.isFinite(height)||height<=0)throw Error('RFace Spike: invalid attachment');
+  if(disposed||instances.has(id)||[...instances.values()].some(i=>i.originalHead===originalHead||i.figure===figure)||!figure?.userData?.inner||!originalHead||originalHead.parent!==figure.userData.inner||!Number.isFinite(height)||height<=0)throw Error('RFace Spike: invalid attachment');
   const inner=figure.userData.inner,cy=centerY===null?originalHead.position.y:centerY;if(!Number.isFinite(cy))throw Error('RFace Spike: invalid center');
   const material=new THREE.RawShaderMaterial({vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide,depthTest:true,depthWrite:true,transparent:false,toneMapped:false,uniforms:{authored:{value:authored},photoA:{value:photos.get('neutral')},photoB:{value:photos.get('neutral')},fallback:{value:new THREE.Vector3(...actor.palette.photo.map(lin))},blendT:{value:0},photoW:{value:0}}});
   const mesh=new THREE.Mesh(g,material),scale=height/span;mesh.scale.setScalar(scale);mesh.position.set(originalHead.position.x,cy-(bounds.min.y+bounds.max.y)*scale/2,originalHead.position.z);
