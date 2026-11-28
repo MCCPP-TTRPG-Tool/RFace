@@ -84,3 +84,6 @@ Creator clarified that deliberate uncanny transformation between iconic illustra
 
 ## Trial 14 — shader consumer
 [WebGL2 module](runtime/gpu.js), [experimental GPU player](runtime/gpu_player.html), [Trial 14 report](prototype/diagnostics/Trial_14_Shader_and_Runtime.md). Actual GLSL ES shaders verified in native Mesa llvmpipe software OpenGL; 15 atlas samples within one channel code value, 1/4/16/64 shared-asset copies rendered. Chromium context unavailable; browser wrapper and hardware performance unverified. No production or actor texture commits. Next: real WebGL2 hardware check and bounded Spike adapter investigation.
+
+## Trial 15 — opt-in Spike integration candidate
+[Source audit and local test instructions](integration/TRIAL_15_SPIKE.md), [adapter](integration/spike_adapter.js), [optional page builder](integration/build_spike_trial.js), [mock tests](integration/test_spike_adapter.js). Actual RTraverse r128 source audited; 16 lifecycle mock and 9 static transform checks passed. Real Three.js/WebGL2 draw, CLI filesystem execution and Spike simulation comparison NOT_RUN. No modifications to RTraverse or user assets. Run optional page on hardware and verify appearance/lifecycle before production integration.
