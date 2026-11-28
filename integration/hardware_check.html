@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><title>RFace — Spike hardware acceptance check</title>
+<style>
+body{margin:24px;background:#202328;color:#eee;font:15px system-ui,sans-serif;max-width:980px} h1{font-size:24px}p{max-width:80ch;line-height:1.5}button,input{margin:8px 8px 8px 0;padding:8px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#141619;padding:14px}canvas{display:block;max-width:100%;height:auto} .note{color:#e1bc82}
+</style>
+<h1>RFace / Spike hardware acceptance check</h1>
+<p>Load the prepared Actor 001 JSON locally. This page uses the same Three.js revision and RFace attachment material as the optional Spike trial. It tests the actual browser rendering path; it does not run the Spike world. Actor files are not uploaded. Internet is needed only for the existing Three.js CDN dependency.</p>
+<label>Portable actor <input id="file" type="file" accept=".json,application/json"></label>
+<button id="run" disabled>Run checks</button><button id="save" disabled>Save JSON report</button>
+<p class="note" id="status">Waiting for libraries…</p>
+<div id="preview"></div><pre id="result"></pre>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../runtime/runtime.js"></script><script src="spike_adapter.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let report=null,renderer=null;
+function status(s){$('status').textContent=s;}
+function save(){if(!report)return;const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='RFace_Spike_Hardware_Report.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+$('save').onclick=save;
+function figure(scene,x=0){const outer=new THREE.Group(),inner=new THREE.Group(),head=new THREE.Mesh(new THREE.BoxGeometry(.2,.2,.2),new THREE.MeshBasicMaterial({color:0xc08a64}));outer.position.x=x;outer.userData.inner=inner;outer.add(inner);inner.add(head);scene.add(outer);return {outer,inner,head};}
+function cleanFigure(f){f.head.geometry.dispose();f.head.material.dispose();f.outer.parent?.remove(f.outer);}
+function diff(a,b){let max=0,changed=0,sum=0;for(let i=0;i<a.length;i++){const d=Math.abs(a[i]-b[i]);max=Math.max(max,d);changed+=d!==0;sum+=d*d;}return {max,changed,rms:Math.sqrt(sum/a.length)};}
+function stats(xs){let a=xs.slice().sort((x,y)=>x-y);return {median:(a[Math.floor((a.length-1)/2)]+a[Math.ceil((a.length-1)/2)])/2,p95:a[Math.ceil(.95*a.length)-1],min:a[0],max:a.at(-1)};}
+function checkGL(gl){let codes=[];for(let i=0;i<32;i++){let code=gl.getError();if(code===gl.NO_ERROR)break;codes.push(code);}return codes;}
+async function run(){
+ $('run').disabled=true;$('save').disabled=true;report={test:'rface-spike-hardware-v1',date:new Date().toISOString(),userAgent:navigator.userAgent,checks:{},atlas:[],timings:[],limitations:['Unlit material only','Standalone Three scene, not actual Spike world','Frame times are synchronized wall time, not GPU timer results','No full scene or unique actor population benchmark']};let bridge=null,quadBridge=null,rt=null,qfig=null,figs=[],target=null,consoleErrors=[],priorError=console.error;
+ console.error=(...a)=>{consoleErrors.push(a.map(String).join(' '));priorError.apply(console,a);};
+ try {
+  const file=$('file').files[0];if(!file||file.size>32*1024*1024)throw Error('Choose an actor JSON of at most 32 MiB');
+  if(!window.THREE||!window.RFaceRuntime||!window.RFaceSpike)throw Error('One or more dependencies did not load');
+  const actor=RFaceRuntime.load(JSON.parse(await file.text())),sequence=actor.sequences.keys().next().value,end=actor.sequences.get(sequence).keys.at(-1).seconds;
+  report.actor={id:actor.actor,mesh:actor.mesh.id,vertices:actor.mesh.v.length,triangles:actor.mesh.f.length,atlas:actor.size,states:actor.states,sequence,duration:end};
+  if(renderer){renderer.dispose();renderer.domElement.remove();renderer=null;}
+  const canvas=document.createElement('canvas'),gl=canvas.getContext('webgl2',{antialias:false,alpha:false,preserveDrawingBuffer:true});
+  if(!gl)throw Error('WebGL2 context unavailable');
+  renderer=new THREE.WebGLRenderer({canvas,context:gl,antialias:false,alpha:false,preserveDrawingBuffer:true});renderer.setPixelRatio(1);renderer.setSize(640,640);renderer.outputEncoding=THREE.LinearEncoding;renderer.toneMapping=THREE.NoToneMapping;
+  const debug=gl.getExtension('WEBGL_debug_renderer_info');
+  report.backend={three:THREE.REVISION,version:gl.getParameter(gl.VERSION),vendor:debug?gl.getParameter(debug.UNMASKED_VENDOR_WEBGL):null,renderer:debug?gl.getParameter(debug.UNMASKED_RENDERER_WEBGL):null,timerQuery:!!gl.getExtension('EXT_disjoint_timer_query_webgl2')};
+  report.checks.context=renderer.capabilities.isWebGL2&&String(THREE.REVISION)==='128';
+  // Render a UV diagnostic quad using the actual adapter. The bottom row corresponds
+  // to logical row zero, matching both DataTexture upload and readRenderTargetPixels.
+  const quad={...actor,mesh:{id:'diagnostic_quad',v:[[-1,-1,0,0,0],[1,-1,0,1,0],[-1,1,0,0,1],[1,1,0,1,1]],f:[[0,1,2],[2,1,3]]}};
+  let qs=new THREE.Scene(),qc=new THREE.OrthographicCamera(-1,1,1,-1,.1,10);qc.position.z=3;
+  qfig=figure(qs);quadBridge=RFaceSpike.create(THREE,RFaceRuntime,quad);quadBridge.attach('q',qfig.outer,qfig.head,{height:2,centerY:0});
+  target=new THREE.WebGLRenderTarget(actor.size,actor.size,{format:THREE.RGBAFormat,type:THREE.UnsignedByteType,minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter,depthBuffer:true,stencilBuffer:false});target.texture.encoding=THREE.LinearEncoding;
+  const times=[0,.05,.10,.133333,.193333,.216667,.266667,.391667,.5,.675,.7,.741667,.833333,.883333,.999999].map(t=>end*t);
+  for(const t of times){quadBridge.play('q',sequence,0);quadBridge.update(t);renderer.setRenderTarget(target);renderer.render(qs,qc);const out=new Uint8Array(actor.size**2*4);renderer.readRenderTargetPixels(target,0,0,actor.size,actor.size,out);const cpu=RFaceRuntime.texture(actor,RFaceRuntime.sample(actor,sequence,t));report.atlas.push({time:t,...diff(out,cpu)});}
+  renderer.setRenderTarget(null);report.checks.atlasParity=report.atlas.every(r=>r.max<=1);quadBridge.dispose();quadBridge=null;cleanFigure(qfig);qfig=null;target.dispose();target=null;
+  // Actual head meshes with shared resources and independent performance phases.
+  const scene=new THREE.Scene();scene.background=new THREE.Color(0x262a2f);const camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,20);camera.position.z=5;
+  bridge=RFaceSpike.create(THREE,RFaceRuntime,actor);
+  for(let i=0;i<16;i++){const f=figure(scene);const m=bridge.attach(String(i),f.outer,f.head,{height:1.7,centerY:0});figs.push({...f,m});bridge.play(String(i),sequence,-i*end/17);}
+  report.checks.shared=figs.every(f=>f.m.geometry===figs[0].m.geometry&&f.m.material.uniforms.authored.value===figs[0].m.material.uniforms.authored.value);
+  report.checks.independent=figs[0].m.material!==figs[1].m.material&&figs.every(f=>!f.head.visible);
+  bridge.update(end*.12);report.checks.phases=figs.some(f=>f.m.material.uniforms.photoW.value!==figs[0].m.material.uniforms.photoW.value);
+  function grid(n){let k=Math.ceil(Math.sqrt(n));for(let i=0;i<figs.length;i++){let f=figs[i];f.outer.visible=i<n;f.outer.scale.setScalar(1/k);f.outer.position.set(-1+(2*(i%k)+1)/k,1-(2*Math.floor(i/k)+1)/k,0);f.outer.rotation.y=.26;}}
+  for(let n of [1,4,16]){grid(n);const draws=[];for(let i=0;i<25;i++){for(let j=0;j<n;j++)bridge.play(String(j),sequence,-((i*.07+j*.137)%end));bridge.update(0);let start=performance.now();renderer.render(scene,camera);gl.finish();if(i>=5)draws.push(performance.now()-start);}report.timings.push({copies:n,synchronizedDrawMs:stats(draws),triangles:n*actor.mesh.f.length});}
+  grid(4);for(let j=0;j<4;j++)bridge.play(String(j),sequence,-end*(.2+j*.17));bridge.update(0);renderer.render(scene,camera);
+  $('preview').replaceChildren(canvas);
+  bridge.stop('0');report.checks.stop=figs[0].m.material.uniforms.photoW.value===0;bridge.play('0',sequence,0);bridge.update(end+.01);report.checks.end=figs[0].m.material.uniforms.photoW.value===0;
+  const first=figs[0];bridge.detach('0');report.checks.detach=first.head.visible&&!first.m.parent;bridge.dispose();bridge=null;report.checks.dispose=figs.every(f=>f.head.visible&&!f.m.parent);
+  report.glErrors=checkGL(gl);report.checks.noGLErrors=!report.glErrors.length;report.checks.noConsoleErrors=!consoleErrors.length;
+  report.outcome=Object.values(report.checks).every(Boolean)?'PASS_STANDALONE_THREE':'FAIL';
+ }catch(e){report.outcome='BLOCKED_OR_FAIL';report.error=String(e.stack||e);}
+ finally{console.error=priorError;report.consoleErrors=consoleErrors;if(bridge)bridge.dispose();if(quadBridge)quadBridge.dispose();if(qfig)cleanFigure(qfig);if(target)target.dispose();for(let f of figs)cleanFigure(f);$('result').textContent=JSON.stringify(report,null,2);status(report.outcome);$('run').disabled=false;$('save').disabled=false;}
+}
+$('file').onchange=()=>{$('run').disabled=!$('file').files.length;};$('run').onclick=run;
+status(window.THREE&&window.RFaceRuntime&&window.RFaceSpike?'Ready — choose Actor 001 JSON':'Dependency missing — use local server and check CDN access.');
+</script></html>
