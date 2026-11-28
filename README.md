@@ -66,3 +66,6 @@ Creator approved Head 003R as experimental baseline. [Standalone performance lab
 
 ## Trial 09A — skin continuity and artistic direction
 Creator clarified that deliberate uncanny transformation between iconic illustration and a familiar photographic face is the goal, not photorealism; expressive clarity and visual coherence matter. [Skin continuity lab](prototype/performance_lab_skin.html) adds editable authored/photo fallback palettes and preserves original mode. [Trial 09A](prototype/diagnostics/Trial_09A_Skin_Continuity.md): seven real-browser checks passed; front neck/ear contrast reduced, side background contamination remains. Head 003R unchanged. Intermediate captures still needed for Trial 09B. No user images committed.
+
+## Trial 09B — intermediate captures
+[Trial 09B](prototype/diagnostics/Trial_09B_Intermediate_Captures.md) executed in real Chromium with supplied half-blink and parted-mouth portraits. Seven photographic states, 370 diagnostic panels; five comparison/playback checks passed. Captured midpoints convey lid closure and lip separation more clearly than endpoint dissolve, while hybrid transformation retained. Keep both methods as artistic options. Next: source contour/background exclusion and fallback material continuity, not more geometry. No code or portrait commits.
