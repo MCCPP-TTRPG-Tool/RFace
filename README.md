@@ -63,3 +63,6 @@ Creator approved Head 003R as experimental baseline. [Standalone performance lab
 
 ## Trial 08 — texture-only articulation
 [Trial 08](prototype/diagnostics/Trial_08_Texture_Only_Articulation.md) executed in actual Chromium with three new matching Actor 001 images. Blink and open/rounded vowel states readable front, ghosting and side coverage limitations remain. Temporary 8° weighted jaw proxy compared, not integrated. 313 diagnostic renders, no HTTP or page errors; no source images committed. Main app and approved Head 003R unchanged. Next: intermediate captures and coverage controls.
+
+## Trial 09A — skin continuity and artistic direction
+Creator clarified that deliberate uncanny transformation between iconic illustration and a familiar photographic face is the goal, not photorealism; expressive clarity and visual coherence matter. [Skin continuity lab](prototype/performance_lab_skin.html) adds editable authored/photo fallback palettes and preserves original mode. [Trial 09A](prototype/diagnostics/Trial_09A_Skin_Continuity.md): seven real-browser checks passed; front neck/ear contrast reduced, side background contamination remains. Head 003R unchanged. Intermediate captures still needed for Trial 09B. No user images committed.
