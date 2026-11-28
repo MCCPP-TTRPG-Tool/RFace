@@ -78,3 +78,6 @@ Creator clarified that deliberate uncanny transformation between iconic illustra
 
 ## Trial 12 — character in context
 [Trial 12](prototype/diagnostics/Trial_12_Character_in_Context.md): same Head 003R and expression library on original provisional clothed body with hair and courtyard, native close/conversation/full figure framing, 150 actual Chromium renders. Head unchanged and isolated atlas remap pixel-exact in tested case. Creator review pending; context assets not canon. Next recommended: portable performance asset contract and minimal independent player. Report/index only committed; source images excluded.
+
+## Trial 13 — portable facial performance
+[Portable authoring](prototype/portable_authoring.html) exports prepared actor JSON; [runtime contract](runtime/ASSET_CONTRACT.md), [runtime module](runtime/runtime.js) and [independent player](runtime/player.html) consume baked textures/coverage and sequence data without source photos or projection. [Trial 13](prototype/diagnostics/Trial_13_Portable_Performance.md): 19 browser checks passed, 14 texture samples and 5 rendered canvases byte-exact to authoring, Node smoke test passed. Actor asset delivered privately, no textures committed. CPU diagnostic only; GPU, Spike and production integration outstanding. Previous labs preserved.
