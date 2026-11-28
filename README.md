@@ -60,3 +60,6 @@ Original [Head 002](heads/Head_002_Anatomical/notes.md) built and selectable alo
 
 ## Performance laboratory 0.1
 Creator approved Head 003R as experimental baseline. [Standalone performance lab](prototype/performance_lab.html) supports additional photo states, timed full-face crossfades, cuts, independent influence and sequence export. [Trial 07](prototype/diagnostics/Trial_07_Performance_Sequencing.md): exact HTML tested via set_content in real Chromium, 14/14 assertions; file navigation blocked, main editor not retested. New expressions pending; [capture brief](ACTOR_001_EXPRESSION_CAPTURE.md). No existing geometry, production or image commits.
+
+## Trial 08 — texture-only articulation
+[Trial 08](prototype/diagnostics/Trial_08_Texture_Only_Articulation.md) executed in actual Chromium with three new matching Actor 001 images. Blink and open/rounded vowel states readable front, ghosting and side coverage limitations remain. Temporary 8° weighted jaw proxy compared, not integrated. 313 diagnostic renders, no HTTP or page errors; no source images committed. Main app and approved Head 003R unchanged. Next: intermediate captures and coverage controls.
