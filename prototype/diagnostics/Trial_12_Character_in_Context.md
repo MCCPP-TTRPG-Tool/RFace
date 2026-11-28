@@ -1,0 +1,24 @@
+# Trial 12 — Character in context
+Date: 2026-11-27. The approved Head 003R and seven Actor 001 photo states remain the foundation. The creator's goal is an intentional uncanny transition from iconic character to familiar photographic face, not photorealism. This trial places the existing facial performance on a provisional clothed figure inside an original simplified courtyard. No new portraits, Tripo imports, runtime integration, or canon decisions.
+
+## Method and design choices
+Actual Chromium 144.0.7559.96, Playwright set_content using Surface Lab HTML SHA-256 7933746c97372ec35a858590f9e5c5f7e8afb21f3d7284050a397dc3c50dfcb0. Existing project and five additional expression images loaded via file inputs. Same 256² face bake, contour, skin palettes and previous three-second hybrid-capture timeline. Head geometry serialized identically before/after. Combined diagnostic mesh remaps head UVs by 0.5 into the upper-left quadrant of a 512² composite atlas; same 256² face pixels, not a higher-resolution rebake. Solid-color swatches in separate atlas region serve other geometry. Isolated head raster check at 160px viewport, 25° yaw, unlit, open mouth: every rendered byte matched prior 256² renderer. No changes to original head UV asset. All meshes depth-tested in the same original CPU renderer.
+Original low-poly diagnostic clothing/hair/architecture made in context.js: dark scalp-following hair shell, rear bun and muted gold headband; burgundy outer robe, cream panel, gold sash and skirt; primitive arms/hands, lower legs and footwear; simple lattice panels, columns, bench and planters. Palette and broad material separation informed by local Rodaycia Iconic Pixel Art Master Prompt and visual reference sheets, not a canonical costume reconstruction. Skin-colored hand/ankle palette interpolates with the same authored/photo influence to avoid visible body/head skin disagreement. Body pose, hair and clothing remain fixed; no rig, locomotion or cloth simulation. These are deliberately crude stand-ins, not approved character assets.
+| Component | Triangles |
+|---|---:|
+| Existing Head 003R | 5848 |
+| Hair and headband | 1656 |
+| Body/clothing | 1568 |
+| Courtyard | 914 |
+Total character 9072 triangles. No optimization target or production budget claimed.
+## Presentation experiment
+| Framing | Native viewport | Orthographic scale | Approx projected head height |
+|---|---|---:|---:|
+| Close | 400x320 | .82 | 249 px |
+| Conversation | 440x340 | .40 | 129 px |
+| Full figure | 440x360 | .155 | 53 px |
+15° yaw, pitch 0. Head height is projected span of main head vertices with y >= -.90, excluding separate ears and most neck; not segmented visible pixel height. Framing offsets y=-.03/-.20/-.34 respectively. Actual scene renders, not scaled close-ups. Nine static views (three states at three sizes), six close lighting comparisons (iconic/open mouth × unlit/directional/four-band), 45 samples of prior hybrid sequence at 15Hz × three framings, 150 final diagnostic appearance renders. GIF uses 70/70/60ms repeating frame durations, 3 seconds. Two explicit checks passed (head unchanged, isolated atlas-remap render exact); seven photo states loaded; zero page errors and external HTTP requests. No live frame-rate, gameplay, audio or observer validation.
+## Findings
+The hairline and costume supply a persistent iconic frame while the face changes: transition is easier to interpret as a change of representation within a character rather than as an isolated facial texture experiment. At close and conversational scales the open mouth and blink are clearly differentiated; at full-body scale (~53px projected head), the overall shift remains apparent and open mouth is discernible in the sheet, with finer eyelid detail less prominent. These are preliminary visual observations, not perceptual thresholds. Simple directional shading adds shape without the conspicuous facets of existing four-band mode. Skin tone changes with photo influence; ears/neck remain flat and doll-like, and hair shell and static body are rudimentary. No assertion of exact Dark Cloud/Siren style reproduction. No claim that context alone causes an aesthetic improvement; styling and scene were not independently ablated.
+## Deliverables and next step
+Local package includes actual render comparison PNGs, animated GIF, experiment JS/Python, metrics and sequence JSON, report; original source portraits excluded. No modifications to prior lab or existing geometry. Only report/index committed in this pass. Recommend creator review of the contextual effect before formalizing a portable RFace actor/performance export contract and a minimal independent player (mesh, UV maps, palettes, sequence data; explicit versioned IDs). Keep runtime separate from authoring, and do not assume automatic thinking detection or universal LOD rules. Existing Tripo export still uninspected, no RGen/RTraverse changes.
