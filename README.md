@@ -81,3 +81,6 @@ Creator clarified that deliberate uncanny transformation between iconic illustra
 
 ## Trial 13 — portable facial performance
 [Portable authoring](prototype/portable_authoring.html) exports prepared actor JSON; [runtime contract](runtime/ASSET_CONTRACT.md), [runtime module](runtime/runtime.js) and [independent player](runtime/player.html) consume baked textures/coverage and sequence data without source photos or projection. [Trial 13](prototype/diagnostics/Trial_13_Portable_Performance.md): 19 browser checks passed, 14 texture samples and 5 rendered canvases byte-exact to authoring, Node smoke test passed. Actor asset delivered privately, no textures committed. CPU diagnostic only; GPU, Spike and production integration outstanding. Previous labs preserved.
+
+## Trial 14 — shader consumer
+[WebGL2 module](runtime/gpu.js), [experimental GPU player](runtime/gpu_player.html), [Trial 14 report](prototype/diagnostics/Trial_14_Shader_and_Runtime.md). Actual GLSL ES shaders verified in native Mesa llvmpipe software OpenGL; 15 atlas samples within one channel code value, 1/4/16/64 shared-asset copies rendered. Chromium context unavailable; browser wrapper and hardware performance unverified. No production or actor texture commits. Next: real WebGL2 hardware check and bounded Spike adapter investigation.
