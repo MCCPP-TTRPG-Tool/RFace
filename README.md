@@ -135,3 +135,6 @@ Creator clarified that deliberate uncanny transformation between iconic illustra
 
 ## Trial 29A — Multi-view skin feasibility
 [Trial 29A](prototype/diagnostics/Trial_29A_Multiview_Skin.md): synthetic turnaround sheet, five lateral/rear views per style, approximate projection and shared/separate/shared+detail canvases. 43 static and 48 animated panels, 14 browser checks passed; 14 expressions and all geometry/UVs preserved, rear stable within each style. New confidence >.05 on 411942/604582 interior texels. Ear misregistration, seams and neck patches remain; not a final texture. Next: independent full-size profiles/rear and landmark registration. No private assets or production changes.
+
+## Trial 29B — Registered multi-view skin
+[Trial 29B](prototype/diagnostics/Trial_29B_Registered_Multiview.md): six individual 1254² synthetic neutral views, affine vs regularized local landmark warp, held-out ear-center evaluation (mixed), 40 static/48 animated panels, 14 browser checks passed. Local variant preserves fully covered frontal texels, unchanged geometry/UV/sequence; ear placement visually improved vs sheet but color seams persist. No private assets or production changes. Next: artist-selectable registration and targeted skin continuity, then Studio UV bake integration.
