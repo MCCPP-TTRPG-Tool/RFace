@@ -105,3 +105,6 @@ Creator clarified that deliberate uncanny transformation between iconic illustra
 
 ## Trial 19 — Tripo Model 1 inspection
 [Trial 19](prototype/diagnostics/Trial_19_Tripo_Model1_Inspection.md): creator supplied original FBX/OBJ/GLB, 5703 quads + 642 tris, GLB 6026 vertices/12048 triangles, one watertight connected mesh. Featureless face retained, clothing sculpted into body. No UVs or textures in any export; initial object-space projection can proceed without spending credits, body UV/material workflow outstanding. No model/portrait commits, no Studio or runtime changes.
+
+## Trial 20 — external geometry projection
+[External projection laboratory](prototype/external_projection.html) and [Trial 20 report](prototype/diagnostics/Trial_20_External_Projection.md): actual untextured Tripo Model 1 GLB with direct object-space projection, eight portraits, editable independent iconic/shared photo alignment, skin palette and grade, hybrid playback. 19 browser checks passed; 87 diagnostic render panels; rear projection zero in tested view; exact positions/indices. Private demo includes model and images; only source-only lab committed. Rough garment material proxy, profile and side color limitations remain. No general GLB importer, Studio/runtime changes or body UVs yet.
