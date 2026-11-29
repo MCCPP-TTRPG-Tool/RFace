@@ -132,3 +132,6 @@ Creator clarified that deliberate uncanny transformation between iconic illustra
 
 ## Trial 28 — Spatial skin canvas
 [Trial 28](prototype/diagnostics/Trial_28_Spatial_Skin_Canvas.md): 39 neutral patches + 12 held out, shared spatial skin field and selective additional photo grade; mean peripheral source/canvas deltaE76 falls 12.85→4.89 authored, 21.64→9.79 photo. Extra art grade rejected (6.17). Same geometry/UV/player, 15 opaque maps, 36 static and 48 animated comparison panels, 13 browser checks pass. Unobserved skin remains approximated, not actual texture detail. Private prepared asset/scripts delivered locally; report/index only committed. Next: shared side/rear neutral skin references or authored UV patches, then Studio bake integration.
+
+## Trial 29A — Multi-view skin feasibility
+[Trial 29A](prototype/diagnostics/Trial_29A_Multiview_Skin.md): synthetic turnaround sheet, five lateral/rear views per style, approximate projection and shared/separate/shared+detail canvases. 43 static and 48 animated panels, 14 browser checks passed; 14 expressions and all geometry/UVs preserved, rear stable within each style. New confidence >.05 on 411942/604582 interior texels. Ear misregistration, seams and neck patches remain; not a final texture. Next: independent full-size profiles/rear and landmark registration. No private assets or production changes.
