@@ -93,3 +93,6 @@ Creator clarified that deliberate uncanny transformation between iconic illustra
 
 ## RFace Studio 0.1 — visual sequencing
 [Studio](prototype/studio.html) replaces manual JSON editing with rendered expression thumbnails and ordered keyframe cards, duration and independent photo-mix controls, playback and portable save/reopen. [Validation and limits](prototype/diagnostics/Studio_01_Visual_Sequencer.md): 17 real-browser checks passed plus source-project/photo import and sequence export smoke test. Exact actor mesh/maps roundtrip. Prepared Actor 001 can add captures with known neutral recipe; complete source rebake requires original images. No runtime/Spike changes or user textures committed.
+
+## Trial 16 — skin coloration
+[Measured color study](prototype/diagnostics/Trial_16_Skin_Coloration.md): actual baked Actor 001 map patches, D65 Lab shared grade, 4 variants and 148 diagnostic renders. Half grade reduces held-out color difference from 16.54 to 7.82; full grade oversaturates and fits periphery less well. Provisional iconic reference only, no reflectance recovery. Original mesh, masks, authored map and timeline preserved; graded portable assets delivered locally, not committed. Next: interactive reversible grading and creator target selection before Tripo full-body work.
