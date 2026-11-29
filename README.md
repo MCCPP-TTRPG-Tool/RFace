@@ -99,3 +99,6 @@ Creator clarified that deliberate uncanny transformation between iconic illustra
 
 ## Trial 17 — Studio complexion workspace
 [Studio 0.2](prototype/studio_color.html) adds reversible D65 Lab grading in either reference direction, shared fallback swatch, paired fixed skin-region measurement, before/after preview, editable recipe save and flattened portable export. [Validation](prototype/diagnostics/Trial_17_Studio_Color_Grading.md): 17 primary and 5 additional real-browser checks passed; original maps, alpha and mesh preserved; neutral Trial 16 half grade reproduced within one code value. New photos inherit grade. Canonical complexion not selected; no external mesh, body material or per-capture normalization yet. No actor asset commits or runtime changes.
+
+## Trial 18 — provisional complexion and body reference
+[Trial 18](prototype/diagnostics/Trial_18_Complexion_and_Body_Reference.md) compares actual Studio exports: toward-photo 50%, midpoint 50% and midpoint 100%. Ten browser checks passed; 20 actual render samples; midpoint50 retained as reversible working choice #AD6D46, creator acceptance pending. Capture-specific color drift remains. [Full-body reference commission](prototype/diagnostics/Actor001_Full_Body_Reference.md) specifies Tripo input and export/inspection gates. No new mesh, no Tripo generation, no actor assets committed or software changes.
