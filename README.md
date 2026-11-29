@@ -123,3 +123,6 @@ Creator clarified that deliberate uncanny transformation between iconic illustra
 
 ## Trial 25 — Paired Expression Studio 0.5
 [Paired Studio](prototype/studio_paired.html) and [Trial 25](prototype/diagnostics/Trial_25_Paired_Expressions.md): seven paired illustrated/photo expressions, four-endpoint linear-light interpolation, Art/Photo library buttons and style-demo presets, v2 editable project. 21 primary + 4 supplemental browser checks passed; pure-photo endpoints and original art neutral pixel-exact to Trial 24 in tested view, actual original 14-image import and fresh-project reopen. Independent cadences and full-head UV canvas remain outstanding. No private assets or production changes.
+
+## Trial 26 — Interlaced timing auditions
+[Timing Studio](prototype/studio_timing.html) and [Trial 26](prototype/diagnostics/Trial_26_Interlaced_Animation.md): eight non-destructive timing auditions on same 14 captures, independent authored/photo sample clocks, separate style mix, brief inserts, held-expression emergence and cuts. 16 real-browser checks passed; 288 diagnostic panels; three ordinary render samples pixel-exact to Trial 25. Study recipe export only, no project/runtime format changes. Next: full-head UV and continuous skin canvas. No private asset commits or production changes.
