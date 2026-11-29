@@ -102,3 +102,6 @@ Creator clarified that deliberate uncanny transformation between iconic illustra
 
 ## Trial 18 — provisional complexion and body reference
 [Trial 18](prototype/diagnostics/Trial_18_Complexion_and_Body_Reference.md) compares actual Studio exports: toward-photo 50%, midpoint 50% and midpoint 100%. Ten browser checks passed; 20 actual render samples; midpoint50 retained as reversible working choice #AD6D46, creator acceptance pending. Capture-specific color drift remains. [Full-body reference commission](prototype/diagnostics/Actor001_Full_Body_Reference.md) specifies Tripo input and export/inspection gates. No new mesh, no Tripo generation, no actor assets committed or software changes.
+
+## Trial 19 — Tripo Model 1 inspection
+[Trial 19](prototype/diagnostics/Trial_19_Tripo_Model1_Inspection.md): creator supplied original FBX/OBJ/GLB, 5703 quads + 642 tris, GLB 6026 vertices/12048 triangles, one watertight connected mesh. Featureless face retained, clothing sculpted into body. No UVs or textures in any export; initial object-space projection can proceed without spending credits, body UV/material workflow outstanding. No model/portrait commits, no Studio or runtime changes.
