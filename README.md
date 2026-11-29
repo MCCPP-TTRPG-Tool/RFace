@@ -138,3 +138,6 @@ Creator clarified that deliberate uncanny transformation between iconic illustra
 
 ## Trial 29B — Registered multi-view skin
 [Trial 29B](prototype/diagnostics/Trial_29B_Registered_Multiview.md): six individual 1254² synthetic neutral views, affine vs regularized local landmark warp, held-out ear-center evaluation (mixed), 40 static/48 animated panels, 14 browser checks passed. Local variant preserves fully covered frontal texels, unchanged geometry/UV/sequence; ear placement visually improved vs sheet but color seams persist. No private assets or production changes. Next: artist-selectable registration and targeted skin continuity, then Studio UV bake integration.
+
+## Trial 30A — Rectangular face cards
+[Trial 30A](prototype/diagnostics/Trial_30A_Rectangular_Face_Cards.md): fourteen 512x416 opaque skin-padded face cards, two persistent neutral skulls, neutral-relative expression transfer to existing UV maps. 48 static and 48 browser panels, 14 browser checks pass; neutral interiors and rear views exact, nonneutral resampling differences. Compact RGB texture payload 76.7% smaller (PNG 61.9%) before mapping overhead; current player still uses rebaked atlases, no runtime savings measured. Private assets/code delivered locally, report/index only committed. Next: direct card player and artist-facing map editing, compare true skin-only base.
