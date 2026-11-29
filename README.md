@@ -96,3 +96,6 @@ Creator clarified that deliberate uncanny transformation between iconic illustra
 
 ## Trial 16 — skin coloration
 [Measured color study](prototype/diagnostics/Trial_16_Skin_Coloration.md): actual baked Actor 001 map patches, D65 Lab shared grade, 4 variants and 148 diagnostic renders. Half grade reduces held-out color difference from 16.54 to 7.82; full grade oversaturates and fits periphery less well. Provisional iconic reference only, no reflectance recovery. Original mesh, masks, authored map and timeline preserved; graded portable assets delivered locally, not committed. Next: interactive reversible grading and creator target selection before Tripo full-body work.
+
+## Trial 17 — Studio complexion workspace
+[Studio 0.2](prototype/studio_color.html) adds reversible D65 Lab grading in either reference direction, shared fallback swatch, paired fixed skin-region measurement, before/after preview, editable recipe save and flattened portable export. [Validation](prototype/diagnostics/Trial_17_Studio_Color_Grading.md): 17 primary and 5 additional real-browser checks passed; original maps, alpha and mesh preserved; neutral Trial 16 half grade reproduced within one code value. New photos inherit grade. Canonical complexion not selected; no external mesh, body material or per-capture normalization yet. No actor asset commits or runtime changes.
