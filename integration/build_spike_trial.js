@@ -1,6 +1,6 @@
 /* Generate an opt-in Spike variant from the audited source. Never overwrite original Spike files.
  * Run node build_spike_trial.js /path/to/RTraverse/lab
- * Copy/clone RFace with runtime/ and integration/ adjacent as in RGen. */
+ * Copy/clone the standalone RFace repo with runtime/ and integration/ adjacent. */
 'use strict';
 function build(html,js){
  function replace(s,a,b){if(s.split(a).length!==2)throw Error('Spike source changed: expected unique '+a.slice(0,90));return s.replace(a,b);}
