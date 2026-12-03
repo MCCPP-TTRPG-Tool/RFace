@@ -1,5 +1,5 @@
 # RFace — photographic facial authoring laboratory
-Provisional standalone-tool research hosted in RGen until creator chooses to separate it. No runtime AI dependency, production changes or selected dependencies. Goal: implement an original accessible workflow inspired by Siren's photographic facial performance, not recreate proprietary PS2 code.
+Standalone photographic facial-authoring program and research project. No runtime AI dependency, production changes or selected dependencies. Goal: implement an original accessible workflow inspired by Siren's photographic facial performance, not recreate proprietary PS2 code.
 
 ## Historical evidence — initial study
 - [Siren Maniacs: facial capture](https://forbidden-siren.ru/index/siren_maniacs_face_capture/0-179): original game photographed expressions separately from body/costume, stabilized actors' heads, retained full-face rather than mirrored half-face textures.
