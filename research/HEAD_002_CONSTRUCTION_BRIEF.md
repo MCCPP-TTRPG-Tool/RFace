@@ -10,7 +10,7 @@
 | Control | Head 001 — Experimental Control |
 | Candidate | Head 002 — Anatomical Foundation |
 | Actor | Actor 001 — authored, neutral, smile |
-| Predecessor | [Trial 02 — Actor 001](prototype/diagnostics/Trial_02_Actor_001.md) |
+| Predecessor | [Trial 02 — Actor 001](../prototype/diagnostics/Trial_02_Actor_001.md) |
 
 ## 1. Purpose
 

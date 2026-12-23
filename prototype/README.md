@@ -1,33 +1,52 @@
-# RFace v0.1.3b alpha — three-source facial registration laboratory
+# RFace prototype pages
 
-Open index.html from this directory in a modern desktop browser (download Raw or clone repository and double-click). All code is local, dependency-free. Real browser operation has not yet been tested by the author. See VALIDATION.md.
+Every page here is one self-contained HTML file: open it in a desktop browser and load inputs with its file pickers. Nothing is uploaded anywhere.
 
-## Quick start
-1. Diagnostic drawings load initially; these are not photographs.
-2. Create a folder with authored.png (optional illustrative portrait), neutral.png, smile.png (or expression.png). JPEG accepted. Alternatively use individual image pickers. Nested authored/neutral/smile/front.png conventions accepted. Use same fictional or consenting actor, front-facing, matching framing and lighting.
-3. Select Authored, Neutral, or Expression in Source alignment. Each has independent orthographic camera and elliptical coverage mask. Gold dots are approximate reference vertices, not detected landmarks. Adjust overall scale, width, height and pose, then use the optional local registration controls described below. Bake loaded portraits. Single-source experiments also work.
-4. Rotate the viewport; compare Base (authored portrait over procedural fallback), Neutral photo, Expression photo, Combined, Wireframe and Coverage (currently selected source). Photo mode uses full valid photographic influence and base fallback. Set Expression and Photo influence independently. Use procedural base clears imported authored material.
-5. Play/reverse interpolates the two photographs. Photo performance starts at authored, fades in neutral over attack, interpolates toward expression during hold, and fades back to authored over release. Stop retains current slider values. This is a scripted artistic experiment, not cognition inference.
-6. Inspect and export authored composite, each projected texture and each coverage mask, or combined map. Export is blocked while maps are stale or selected output is unavailable. Export head OBJ and viewport PNG separately.
-7. Save Recipe JSON for settings only, or Save self-contained project to include the normalized working image PNGs. Reload project/recipe and rebake. For settings-only recipe load matching source files manually. Schema 3 stores local registration and exclusions. Schema 1/2 recipes migrate with identity width/height multipliers and no local corrections. Project restores the working images, alignment, and performance settings, not original image bytes or baked map caches. No hashes or identity verification yet. Treat embedded images as private; no automatic uploads.
+Each trial added a new page next to the old ones instead of changing them, so this folder is a record of the whole development. The trial reports in [`diagnostics/`](diagnostics/) say what each page was built to test and what its checks showed. The full story is in [`../docs/HISTORY.md`](../docs/HISTORY.md).
 
-## Scope and limitations
-Source images unchanged; working image longest side limited to 1024 pixels (max input decoded dimension 4096); PNG/JPEG input. CPU rasterizer, orthographic camera, fixed original procedural head (1519 vertices, 2784 triangles), 256x256 texture, approximate depth/elliptical mask and nearest-neighbor sampling remain as in v0.1. Included head lacks separate ears, hair, eyes, neck and jaw rig. Geometry deliberately unchanged for controlled comparison; no GLB import, mesh fitting, automatic landmarks, multiview, animated feature morphing, freehand mask painting, independent gaze, or runtime integration. Browser folder picker, file decoding, actual canvas display/downloads, self-contained project roundtrip and photo aesthetics require real-browser testing. No third-party assets or external libraries. All source and diagnostic drawings original. No production changes outside RFace.
+## Start here
 
-## Next action
-Try a three-portrait actor in the actual browser. Record front/three-quarter/profile screenshots, base and photographic endpoints, coverage, transitions, artifacts and any failures. Improve geometry or alignment after identifying actual limitations, not before.
+| Page | What it is |
+|---|---|
+| [studio_workflow.html](studio_workflow.html) | **Current studio**, Workflow Studio 0.7 (Trial 32). Paint materials on a full body, align portraits, build the expression library, and sequence global and regional (eyes, brows, mouth) performances. Saves an editable v3 project. Needs a GLB body and portraits. |
+| [index.html](index.html) | **First lab**, v0.1 to v0.1.3c. Projects up to three portraits onto a selectable procedural head and crossfades between them. Runs with no inputs at all. How to use it: [INDEX_LAB_GUIDE.md](INDEX_LAB_GUIDE.md). |
+| [portable_authoring.html](portable_authoring.html) | Trial 13. Turns a lab project into a portable `rface.actor.v1` file for [`../runtime/player.html`](../runtime/player.html). |
 
-## v0.1.2 registration procedure
-1. Choose the source (Authored, Neutral, Expression). Use horizontal/vertical position, scale, width and height multipliers, yaw/pitch/roll to establish coarse correspondence. Dashed white line is the projected convex hull, not the exact head silhouette.
-2. Select a feature and click its position in the source image (screen-left/right in frontal view). Six fixed mesh anchors: eyes, nose tip, mouth corners, chin. Gold shows mesh projection, cyan requested sample location, green achieved sample location. Actual anchor placement is approximate; it is not anatomical reconstruction.
-3. Adjust correction influence and radius. The inverse sampling field adds smooth local Gaussian displacements in source-image space, scaled globally so the conservative displacement-gradient bound does not exceed 0.75. This is not exact interpolation for multiple targets; read residual RMS and limiter scale. Large corrections need better coarse alignment, not forced stretching. Set influence to zero to compare camera-only bake. Preserve expression-specific mouth placement deliberately; exact registration can erase apparent movement if misused. No mesh vertices move. This does not synthesize animation morphs between photographs.
-4. Use click mode Add exclusion circle to mask hair, clothing, background or conflicting features. Radius is a fraction of the shorter image dimension; circles have feathered outer edges. Undo last or clear all. Coverage still respects unwarped geometric visibility, then tests warped image bounds and source mask/exclusions. Up to 24 circles per source.
-5. Copy neutral alignment copies coarse camera/ellipse and correction controls, not feature targets or exclusions. Reset clears current source alignment and local corrections. New image clears that slot's targets/exclusions; reapply a saved recipe after loading matching sources. First real image import removes any remaining diagnostic drawings, preventing accidental mixture.
-6. Bake loaded portraits. Enable Synchronized endpoint comparison to see authored, neutral and expression with the same orbit and lighting; optional because software rendering costs additional CPU time. Coverage view follows selected source. Inspect changes with correction on/off.
-7. Save schema-3 project or recipe; older schemas are accepted with default new controls. Browser save/reload and actual photo trial still untested.
+## Inputs the pages expect
 
-## v0.1.3 — head selection
-Select Head 001 (default control) or Head 002 (experimental anatomy). Switching preserves coarse alignment, holes and images; clears target points and baked maps; rebake. Head 002 has 3,197 vertices, 6,048 triangles, four components and 17 anchor IDs (L/R actor sides; frontal screen right/left respectively). Clay mode shows shape; UV maps differ between heads. Source outline excludes separate ears/neck for H002. Export current head OBJ. Schema4 records head ID; older schemas use Head 001. Mock schema3 and 4 restoration checked, real browser not tested. Candidate not accepted: Trial 03 showed better profile but worse front/jaw fit. See trial report. Original geometry and current control remain available. Prior fixed-head/count statements describe v0.1.2. Custom external mesh import still not available.
+- **GLB body:** an untextured, normalized GLB, at most 16 MiB. The studios were built around the private Tripo "Model 1" and have not been tried on another body.
+- **Portraits:** PNG or JPEG named after the expression. `authored` and `neutral` are required. Each extra expression can have a photographic file (`smile.png`) and an authored one (`authored_smile.png`). Names are lower case letters, digits, `_` and `-`.
+- **Projects and actors:** JSON files that earlier pages save. Each page says which kind it opens.
 
-## v0.1.3b — Head 003
-Third selectable candidate anatomical-v2 (Head 003), continuous head/neck, 5,848 triangles, 17 anchors, neutral flat fallback. Old heads unchanged and Head 001 still default. Head switch clears local targets and maps as before. Schema4 supports all three IDs. Trial 04 front projection improved relative to Head 002 but narrow underjaw, side fallback and hybrid double eyes remain. See diagnostics/Trial_04_Head_003.md. Custom mesh import and real browser verification still deferred.
+## Every page, oldest first
+
+These pages are kept exactly as their trial tested them, because several trial reports record checksums of the files. The two exceptions are `studio_workflow.html` and `portable_authoring.html`, which were reformatted for reading in December 2026 without changing what they do. Their tested versions are in the git history.
+
+| Page | Trial | What it adds | Opens |
+|---|---|---|---|
+| [index.html](index.html) | v0.1 to v0.1.3c | Three portrait slots, per-portrait alignment and landmarks, procedural Heads 001, 002, 003 and 003R, UV baking with coverage. | Portraits, or nothing |
+| [performance_lab.html](performance_lab.html) | 07 | Extra photo states, timed crossfades and cuts, sequence export. | Project from index.html, extra portraits |
+| [performance_lab_skin.html](performance_lab_skin.html) | 09A | Editable authored and photo fallback skin palettes. | Same as above |
+| [performance_lab_surface.html](performance_lab_surface.html) | 10 | Per-portrait source outlines, feathered exclusion, optional banded shading. | Same as above |
+| [portable_authoring.html](portable_authoring.html) | 13 | Exports the portable actor file for the runtime. | Same as above |
+| [studio.html](studio.html) | Studio 01 | Visual sequencer: expression thumbnails and keyframe cards instead of hand-edited JSON. | Portable actor or source project |
+| [studio_color.html](studio_color.html) | 17 | Reversible complexion grading (Studio 0.2). | Portable actor or source project |
+| [external_projection.html](external_projection.html) | 20 | Projects portraits straight onto an external GLB body. | GLB, portraits |
+| [material_studio.html](material_studio.html) | 21 | Per-triangle material regions with brush painting, mirror, undo. | GLB, portraits |
+| [surface_studio.html](surface_studio.html) | 22 | Procedural garment trims and bands within material regions. | GLB, portraits |
+| [author_studio.html](author_studio.html) | 23 | Free surface painting and paired landmarks (Studio 0.3). | GLB, portraits |
+| [studio_fullbody.html](studio_fullbody.html) | 24 | All of the above in one tabbed studio with a complete project file (Studio 0.4). | GLB, portraits, project |
+| [studio_paired.html](studio_paired.html) | 25 | Paired authored and photographic expressions (Studio 0.5). | GLB, portraits, project |
+| [studio_timing.html](studio_timing.html) | 26 | Interlaced timing auditions with separate authored and photo clocks. | GLB, portraits, project |
+| [head_uv_preview.html](head_uv_preview.html) | 27 | Plays a full-head UV actor with no photos or projection. | Private Trial 27 UV actor |
+| [absolute_card_player.html](absolute_card_player.html) | 30B | One skin canvas plus whole-face cards swapped live. | Private compact card actor |
+| [regional_card_player.html](regional_card_player.html) | 30C | Separate eyes and mouth regions over the face cards. | Private compact card actor |
+| [regional_author.html](regional_author.html) | 30D | Editable region masks and five regional tracks. | Private compact card actor, recipe |
+| [studio_consolidated.html](studio_consolidated.html) | 31 | Full-body studio with live head cards and regional tracks (Studio 0.6). | GLB, portraits, project |
+| [studio_workflow.html](studio_workflow.html) | 32 | Mode toolbar, guidance, regional overview, keyboard shortcuts (Studio 0.7). | GLB, portraits, project |
+
+## Keyboard shortcuts in the current studio
+
+- **Space:** play or pause (when no text field or control has focus).
+- **Escape:** pause.
+- **Ctrl+S or Cmd+S:** save the project once something is loaded.

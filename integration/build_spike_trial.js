@@ -2,14 +2,41 @@
  * Run node build_spike_trial.js /path/to/RTraverse/lab
  * Copy/clone the standalone RFace repo with runtime/ and integration/ adjacent. */
 'use strict';
-function build(html,js){
- function replace(s,a,b){if(s.split(a).length!==2)throw Error('Spike source changed: expected unique '+a.slice(0,90));return s.replace(a,b);}
- html=replace(html,'<span id="status"></span>','<span id="status"></span><span id="rfPanel"><label>RFace <input id="rfFile" type="file" accept=".json,application/json"></label> <button id="rfPlay" type="button" disabled>Perform</button> <button id="rfOff" type="button">Detach</button> <span id="rfStatus">Experimental face off</span></span>');
- html=replace(html,"'spike3d.js'","'rface/runtime.js', 'rface/spike_adapter.js', 'spike3d-rface.js'");
- html=replace(html,'<title>Rodaycia lab, 3D view (spike)</title>','<title>Rodaycia lab — optional RFace trial</title>');
- js=replace(js,'    inner.add(box(0.2, 0.2, 0.2, skin, 0, h * 0.9, 0));','    var originalHead = box(0.2, 0.2, 0.2, skin, 0, h * 0.9, 0); inner.add(originalHead);');
- js=replace(js,'g.userData = { inner: inner, lance: lance, h: h };','g.userData = { inner: inner, lance: lance, h: h, originalHead: originalHead };');
- js=replace(js,'  // ---------- the loop ----------',`  // RFace optional view-only trial; one explicitly selected actor, player figure only.
+function build(html, js) {
+  function replace(s, a, b) {
+    if (s.split(a).length !== 2)
+      throw Error('Spike source changed: expected unique ' + a.slice(0, 90));
+    return s.replace(a, b);
+  }
+  html = replace(
+    html,
+    '<span id="status"></span>',
+    '<span id="status"></span><span id="rfPanel"><label>RFace <input id="rfFile" type="file" accept=".json,application/json"></label> <button id="rfPlay" type="button" disabled>Perform</button> <button id="rfOff" type="button">Detach</button> <span id="rfStatus">Experimental face off</span></span>'
+  );
+  html = replace(
+    html,
+    "'spike3d.js'",
+    "'rface/runtime.js', 'rface/spike_adapter.js', 'spike3d-rface.js'"
+  );
+  html = replace(
+    html,
+    '<title>Rodaycia lab, 3D view (spike)</title>',
+    '<title>Rodaycia lab — optional RFace trial</title>'
+  );
+  js = replace(
+    js,
+    '    inner.add(box(0.2, 0.2, 0.2, skin, 0, h * 0.9, 0));',
+    '    var originalHead = box(0.2, 0.2, 0.2, skin, 0, h * 0.9, 0); inner.add(originalHead);'
+  );
+  js = replace(
+    js,
+    'g.userData = { inner: inner, lance: lance, h: h };',
+    'g.userData = { inner: inner, lance: lance, h: h, originalHead: originalHead };'
+  );
+  js = replace(
+    js,
+    '  // ---------- the loop ----------',
+    `  // RFace optional view-only trial; one explicitly selected actor, player figure only.
   var rfBridge = null, rfSeq = null, rfClock = 0, rfLoadToken = 0;
   function rfStatus(s) { document.getElementById('rfStatus').textContent = s; }
   function rfClear() {
@@ -58,12 +85,58 @@ function build(html,js){
     };
   }
 
-  // ---------- the loop ----------`);
- js=replace(js,'    placeFigures(alpha);\n    var me = world.bodies[world.playerId];','    placeFigures(alpha);\n    rfFrame(dt);\n    var me = world.bodies[world.playerId];');
- js=replace(js,'  function start() {\n    var sc =','  function start() {\n    rfClear(); rfStatus(\'Experimental face off\');\n    var sc =');
- js=replace(js,'    start();\n    requestAnimationFrame(frame);','    rfSetup();\n    start();\n    requestAnimationFrame(frame);');
- return {html,js};
+  // ---------- the loop ----------`
+  );
+  js = replace(
+    js,
+    '    placeFigures(alpha);\n    var me = world.bodies[world.playerId];',
+    '    placeFigures(alpha);\n    rfFrame(dt);\n    var me = world.bodies[world.playerId];'
+  );
+  js = replace(
+    js,
+    '  function start() {\n    var sc =',
+    "  function start() {\n    rfClear(); rfStatus('Experimental face off');\n    var sc ="
+  );
+  js = replace(
+    js,
+    '    start();\n    requestAnimationFrame(frame);',
+    '    rfSetup();\n    start();\n    requestAnimationFrame(frame);'
+  );
+  return { html, js };
 }
-if(typeof module==='object'&&module.exports){module.exports=build;
- if(require.main===module){const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),lab=process.argv[2];if(!lab)throw Error('Supply RTraverse lab directory');const h=fs.readFileSync(path.join(lab,'spike3d.html'),'utf8'),j=fs.readFileSync(path.join(lab,'spike3d.js'),'utf8');const blob=s=>crypto.createHash('sha1').update('blob '+Buffer.byteLength(s)+'\x00').update(s).digest('hex');if(blob(h)!=='221738db29d3335f778a9fd785db47a70beb1f16'||blob(j)!=='7cdadc574a10d4ddceaf17f37821ee0e1730bc1e')throw Error('Audited Spike files changed; review and rebase trial first');const result=build(h,j);new Function(result.js);const writes=[['spike3d-rface.html',result.html],['spike3d-rface.js',result.js],['rface/runtime.js',fs.readFileSync(path.join(__dirname,'../runtime/runtime.js'))],['rface/spike_adapter.js',fs.readFileSync(path.join(__dirname,'spike_adapter.js'))]];for(const [name] of writes)if(fs.existsSync(path.join(lab,name)))throw Error('Refusing to overwrite '+name);fs.mkdirSync(path.join(lab,'rface'),{recursive:true});for(const [name,data] of writes)fs.writeFileSync(path.join(lab,name),data,{flag:'wx'});console.log('Created optional Spike trial; originals unchanged. Open spike3d-rface.html.');}
+if (typeof module === 'object' && module.exports) {
+  module.exports = build;
+  if (require.main === module) {
+    const fs = require('node:fs'),
+      path = require('node:path'),
+      crypto = require('node:crypto'),
+      lab = process.argv[2];
+    if (!lab) throw Error('Supply RTraverse lab directory');
+    const h = fs.readFileSync(path.join(lab, 'spike3d.html'), 'utf8'),
+      j = fs.readFileSync(path.join(lab, 'spike3d.js'), 'utf8');
+    const blob = s =>
+      crypto
+        .createHash('sha1')
+        .update('blob ' + Buffer.byteLength(s) + '\x00')
+        .update(s)
+        .digest('hex');
+    if (
+      blob(h) !== '221738db29d3335f778a9fd785db47a70beb1f16' ||
+      blob(j) !== '7cdadc574a10d4ddceaf17f37821ee0e1730bc1e'
+    )
+      throw Error('Audited Spike files changed; review and rebase trial first');
+    const result = build(h, j);
+    new Function(result.js);
+    const writes = [
+      ['spike3d-rface.html', result.html],
+      ['spike3d-rface.js', result.js],
+      ['rface/runtime.js', fs.readFileSync(path.join(__dirname, '../runtime/runtime.js'))],
+      ['rface/spike_adapter.js', fs.readFileSync(path.join(__dirname, 'spike_adapter.js'))]
+    ];
+    for (const [name] of writes)
+      if (fs.existsSync(path.join(lab, name))) throw Error('Refusing to overwrite ' + name);
+    fs.mkdirSync(path.join(lab, 'rface'), { recursive: true });
+    for (const [name, data] of writes) fs.writeFileSync(path.join(lab, name), data, { flag: 'wx' });
+    console.log('Created optional Spike trial; originals unchanged. Open spike3d-rface.html.');
+  }
 }
