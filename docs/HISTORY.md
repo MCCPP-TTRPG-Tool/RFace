@@ -170,4 +170,7 @@ Trial reports name the git blobs they tested. Those exact files are still in the
 | prototype/studio_workflow.html | Trial 32 | 53244ff980c65be85969a1a60adaebe042ec2c57 |
 | prototype/portable_authoring.html | Trial 13 | 8ddc5d892fcaa66c6c7c044a84d1cc977094cdca |
 | runtime/runtime.js | Trials 13 and 15B | 134f54062d06ae612de4dce50a29539f0abd3291 |
+| runtime/player.html | Trial 13 | b5cdfc1c216067450c1a6519dba30b6d42c5379e |
+| runtime/gpu.js | Trial 14 | 30020fc0d3239ef1909a1832b36d7cbcfecb9738 |
+| runtime/gpu_player.html | Trial 14 | b0c2b8ceed8ad7947679bc962756a36e4bbffaad |
 | integration/spike_adapter.js | Trial 15B | 86d5b25f3bdd4996ff253579c628d4ccf5adb2d5 |

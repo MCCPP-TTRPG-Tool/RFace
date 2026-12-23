@@ -485,8 +485,8 @@ main > section:first-child {
  *     window.card31 is different: it is how the Trial 31 face-card layer plugs
  *     into draw(), so the page depends on it.
  *
- * DEMO_MESH, DEMO_IMAGES and DEMO_CARDS31 are null in the repository; the
- * private demo build fills them in. Without them, load a GLB and portraits.
+ * DEMO_MESH, DEMO_IMAGES and DEMO_CARDS31 are null or empty in the repository;
+ * the private demo build fills them in. Without them, load a GLB and portraits.
  */
 'use strict';
 const DEMO_MESH = null;
@@ -802,7 +802,8 @@ async function decodeImage(blob, name) {
 // source portrait (kind is 'photo' or 'authored') and how far to trust it.
 // A pixel is dropped if it is below the head (y < 0.842), behind it (z < 0),
 // facing away (nz <= 0.1), outside the portrait, hidden from the front camera,
-// or outside the portrait's contour; near each limit the weight fades smoothly.
+// or outside the portrait's contour. The weight fades smoothly near the
+// normal, depth, height and contour limits; the others are hard cut-offs.
 // Returns per view pixel the offset of its texel in the S x S portrait map (or
 // -1) and that weight.
 function project(kind) {
