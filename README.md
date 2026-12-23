@@ -23,16 +23,16 @@ The earlier twenty-topic roadmap is a backlog, not the active sequence. Creator 
 
 | Study | Status |
 |---|---|
-| [01 Historical reconstruction](Study_01_Historical_Reconstruction.md) | Archived; six proposed tests NOT_RUN |
-| [02 Photographic registration and projection](Study_02_Photographic_Registration_and_Projection.md) | Archived; F07–F14 proposed, NOT_RUN |
-| [03 Photographic expression animation](Study_03_Photographic_Expression_Animation.md) | Archived; F15–F22 proposed, NOT_RUN |
-| [04 Hybrid facial representation](Study_04_Hybrid_Facial_Representation.md) | Archived; F23–F31 proposed, NOT_RUN |
-| [05 Experimental software](Study_05_Experimental_Software.md) | Archived; implementation gates G0–G6, NOT_RUN |
+| [01 Historical reconstruction](research/Study_01_Historical_Reconstruction.md) | Archived; six proposed tests NOT_RUN |
+| [02 Photographic registration and projection](research/Study_02_Photographic_Registration_and_Projection.md) | Archived; F07–F14 proposed, NOT_RUN |
+| [03 Photographic expression animation](research/Study_03_Photographic_Expression_Animation.md) | Archived; F15–F22 proposed, NOT_RUN |
+| [04 Hybrid facial representation](research/Study_04_Hybrid_Facial_Representation.md) | Archived; F23–F31 proposed, NOT_RUN |
+| [05 Experimental software](research/Study_05_Experimental_Software.md) | Archived; implementation gates G0–G6, NOT_RUN |
 
 Creator direction: folder-based images projected onto an existing head; investigate authored base faces with photographic overlays/replacement and expression transitions, including ambiguous visible thinking behavior. Synthetic irregularities may be artistically useful, but establish a controlled baseline first. No implementation until research review.
 
 ## Research completion and next action
-All five foundational studies archived. 31 proposed experiments, zero executed; no software implemented. Read [prototype commission](PROTOTYPE_COMMISSION.md) and Study 05 before approving any build. Recommended candidate: local browser-based Three.js laboratory, pinned version to be tested; bundled original head, two photographs, manual camera alignment, actual UV baking with coverage, independent expression and photographic influence controls. No production changes or runtime integration. Await creator authorization.
+All five foundational studies archived. 31 proposed experiments, zero executed; no software implemented. Read [prototype commission](research/PROTOTYPE_COMMISSION.md) and Study 05 before approving any build. Recommended candidate: local browser-based Three.js laboratory, pinned version to be tested; bundled original head, two photographs, manual camera alignment, actual UV baking with coverage, independent expression and photographic influence controls. No production changes or runtime integration. Await creator authorization.
 
 ## Implementation update — v0.1 alpha
 Creator authorized implementation. A limited standalone [prototype](prototype/index.html) is committed; see [launch instructions](prototype/README.md) and [actual validation](prototype/VALIDATION.md). Eight core checks passed in JS isolate; browser and photographic trial not executed. Custom GLB and several original commission requirements deferred. No runtime integration. Earlier no-implementation statements describe historical research phase only. Full commission remains open.
@@ -44,7 +44,7 @@ Three independent source slots: optional authored portrait, neutral and expressi
 Local registration pass: six manually clicked photo targets, bounded Gaussian inverse sampling correction, independent width/height, convex-hull source outline, source exclusion circles, copy/reset alignment, synchronized endpoints and schema-3 persistence. 11 new core and 8 mocked interface assertions passed. Actual portrait trial remains blocked pending inputs; real browser and persistence untested. Same mesh; no GLB or production integration. Next: controlled three-portrait trial before further geometry/architecture work.
 
 ## Actor trial and next anatomy pass
-[Trial 02 — Actor 001](prototype/diagnostics/Trial_02_Actor_001.md) executed with three supplied generated portraits through reproduced Node core; browser and artistic acceptance outstanding. Supersedes earlier note that all actual portrait inputs are unavailable. [Head 002 construction brief](HEAD_002_CONSTRUCTION_BRIEF.md) defines v0.1.3 geometry, anchors, UVs, deliverables and controlled comparison against preserved Head 001. Brief archived; mesh construction and H002-G0–G6 NOT_RUN. Custom import is a separate optional extension. No user images committed or production integration.
+[Trial 02 — Actor 001](prototype/diagnostics/Trial_02_Actor_001.md) executed with three supplied generated portraits through reproduced Node core; browser and artistic acceptance outstanding. Supersedes earlier note that all actual portrait inputs are unavailable. [Head 002 construction brief](research/HEAD_002_CONSTRUCTION_BRIEF.md) defines v0.1.3 geometry, anchors, UVs, deliverables and controlled comparison against preserved Head 001. Brief archived; mesh construction and H002-G0–G6 NOT_RUN. Custom import is a separate optional extension. No user images committed or production integration.
 
 ## v0.1.3 alpha — anatomy candidate
 Original [Head 002](heads/Head_002_Anatomical/notes.md) built and selectable alongside preserved Head 001; 6,048 triangles, 17 semantic anchors, separate ear/neck charts, schema4. [Trial 03](prototype/diagnostics/Trial_03_Head_Comparison.md) executed offline with Actor 001, same-input and alternate coarse fit. Improved profile anatomy but preliminary frontal criterion failed. Head 001 remains default. Revise candidate before feature-aware transitions. Browser not run; no photos committed, no integration.
@@ -53,13 +53,13 @@ Original [Head 002](heads/Head_002_Anatomical/notes.md) built and selectable alo
 [Refined candidate](heads/Head_003_Refined/notes.md) selectable alongside two preserved controls. [Trial 04](prototype/diagnostics/Trial_04_Head_003.md) actual Actor 001 offline results show improved front fit over 002, unresolved jaw/neck and lateral texture fallback. 15 core, 9 mock assertions passed; browser outstanding. Next recommended: external original UV mesh import and source coverage controls, not another unbounded procedural geometry pass. No user images committed.
 
 ## Surface-first research
-[Supplemental Siren frame analysis](SUPPLEMENT_Siren_Frame_Analysis.md) and [Trial 05](prototype/diagnostics/Trial_05_Surface_First.md). Four Head 003 relief variants, identical topology/UV/frontal positions, fixed texture and rebake lanes, 252 offline render frames. Reducing eye/lip relief retains photographic features; removing nose volume harms profile; frontal ghosting unchanged. Tripo 004A export pending. No application change, no user assets committed.
+[Supplemental Siren frame analysis](research/SUPPLEMENT_Siren_Frame_Analysis.md) and [Trial 05](prototype/diagnostics/Trial_05_Surface_First.md). Four Head 003 relief variants, identical topology/UV/frontal positions, fixed texture and rebake lanes, 252 offline render frames. Reducing eye/lip relief retains photographic features; removing nose volume harms profile; frontal ghosting unchanged. Tripo 004A export pending. No application change, no user assets committed.
 
 ## v0.1.3c — Creator-directed correction
 [Head 003R](heads/Head_003R_Rounded/notes.md) is selectable as anatomical-v3: higher ears, softened nose, rounded jaw/chin; based on Trial 05 C, unchanged topology/UVs. 24 offline renders with Actor 001; browser untested. Previous heads preserved. No images committed.
 
 ## Performance laboratory 0.1
-Creator approved Head 003R as experimental baseline. [Standalone performance lab](prototype/performance_lab.html) supports additional photo states, timed full-face crossfades, cuts, independent influence and sequence export. [Trial 07](prototype/diagnostics/Trial_07_Performance_Sequencing.md): exact HTML tested via set_content in real Chromium, 14/14 assertions; file navigation blocked, main editor not retested. New expressions pending; [capture brief](ACTOR_001_EXPRESSION_CAPTURE.md). No existing geometry, production or image commits.
+Creator approved Head 003R as experimental baseline. [Standalone performance lab](prototype/performance_lab.html) supports additional photo states, timed full-face crossfades, cuts, independent influence and sequence export. [Trial 07](prototype/diagnostics/Trial_07_Performance_Sequencing.md): exact HTML tested via set_content in real Chromium, 14/14 assertions; file navigation blocked, main editor not retested. New expressions pending; [capture brief](research/ACTOR_001_EXPRESSION_CAPTURE.md). No existing geometry, production or image commits.
 
 ## Trial 08 — texture-only articulation
 [Trial 08](prototype/diagnostics/Trial_08_Texture_Only_Articulation.md) executed in actual Chromium with three new matching Actor 001 images. Blink and open/rounded vowel states readable front, ghosting and side coverage limitations remain. Temporary 8° weighted jaw proxy compared, not integrated. 313 diagnostic renders, no HTTP or page errors; no source images committed. Main app and approved Head 003R unchanged. Next: intermediate captures and coverage controls.
