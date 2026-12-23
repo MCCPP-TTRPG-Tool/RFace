@@ -852,20 +852,6 @@ function sample(t) {
     u = b.seconds > a.seconds ? clamp((t - a.seconds) / (b.seconds - a.seconds)) : 0;
   return { a: a.state, b: b.state, t: u, w: a.influence + (b.influence - a.influence) * u };
 }
-function clothAt(x, y, z) {
-  let ax = Math.abs(x);
-  if (y < 0.44 || y > 0.817) return false;
-  let width =
-    y < 0.58
-      ? 0.112
-      : y < 0.68
-        ? 0.083 + (y - 0.58) * 0.15
-        : y < 0.76
-          ? 0.098 - (y - 0.68) * 0.05
-          : 0.08 - (y - 0.76) * 0.3;
-  let neckline = z > 0 ? 0.775 + 0.35 * ax : 0.796 + 0.2 * ax;
-  return ax < width && (y < neckline || ax > 0.045);
-}
 function draw(p = null) {
   if (!view) return;
   p = p || current || { a: state, b: state, t: 0, w: +$('mix').value };
@@ -3181,7 +3167,6 @@ const DEMO_CARDS31 = null;
     extraSkins = null,
     depth31 = null,
     cache31 = null,
-    cardMode = false,
     rclock = 0,
     regionRAF = 0,
     running = false,
@@ -3438,17 +3423,6 @@ const DEMO_CARDS31 = null;
       b.drawImage(src, 0, 0, w, h);
       lowCards.set(n, b.getImageData(0, 0, w, h).data);
     }
-  }
-  function bindAuthor(p) {
-    if (author.resolution === 512) return bindSample(p);
-    return {
-      a: lowCards.get(art(p.a)),
-      b: lowCards.get(art(p.b)),
-      c: lowCards.get(p.a),
-      d: lowCards.get(p.b),
-      t: p.t,
-      w: p.w
-    };
   }
   function previewMask() {
     const cv = $('maskCard'),
@@ -4399,8 +4373,7 @@ const DEMO_CARDS31 = null;
     sync32();
   };
   // Move only existing controls, retaining their IDs and event handlers.
-  const regions = panels24.get('Regions'),
-    trackLabel = $('trackSel').parentElement,
+  const trackLabel = $('trackSel').parentElement,
     transLabel = $('trackTransition').parentElement,
     actions = $('addKey').parentElement,
     rows = $('trackRows');
