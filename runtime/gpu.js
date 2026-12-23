@@ -1,6 +1,11 @@
 /* RFace WebGL2 reference consumer. No authoring or engine dependencies. */
 (function (root) {
   'use strict';
+  // The shaders are kept on few lines as they were verified in Trial 14. VS draws
+  // either the actor mesh (rotated by yaw) or, with 'atlas' set, a full-screen
+  // triangle for atlas readback. FS does the same blend as runtime.texture():
+  // photo = mix(photoA over fallback, photoB over fallback, t), then
+  // sRGB(mix(authored, photo, w)), rounded to 8 bits.
   const VS = `#version 300 es
 precision highp float;
 layout(location=0) in vec3 pos;layout(location=1) in vec2 uv;

@@ -453,9 +453,46 @@ main > section:first-child {
 <main><section><h2>Character preview</h2><canvas id="view" width="420" height="480" aria-label="Character preview and paint surface"></canvas><div class="row" style="margin-top:8px"><button data-angle="0">Front</button><button data-angle="45">¾</button><button data-angle="90">Side</button><button data-angle="180">Back</button><button data-angle="-90">Other side</button></div><label>View <select id="mode"><option value="character">Character</option><option value="ids">Material IDs</option><option value="clay">Clay</option><option value="wire">Wireframe</option><option value="projection">Projection coverage</option></select></label><div class="row"><button id="play" class="primary">Play</button><button id="reset">Reset</button><label><input id="loop" type="checkbox" checked> Loop</label><span id="clock">0.00 s</span></div><label>Timeline <input id="time" type="range" min="0" max="3" step=".01" value="0"></label><label>Framing <select id="frame"><option value="head">Head</option><option value="bust">Bust</option><option value="body" selected>Full body</option><option value="torso">Torso detail</option><option value="legs">Leg detail</option></select></label><label>Yaw <input id="yaw" type="range" min="-180" max="180" value="0"><output id="yawVal">0°</output></label><label><span>Directional shading</span><input id="light" type="checkbox" checked></label><label>Photo influence <input id="mix" type="range" min="0" max="1" step=".01" value="0"><output id="mixVal">0%</output></label><p id="state" class="muted">Load assets to start.</p></section>
 <section><h2>01 / Load geometry and captures</h2><label for="model">Untextured, normalized GLB (Model 1)</label><input id="model" type="file" accept=".glb"><label for="images">Portrait files (authored.png, neutral.png, additional expressions)</label><input id="images" type="file" accept="image/png,image/jpeg" multiple><button id="demo">Load included demo</button><p id="status" class="status" role="status">Choose files or load the included demonstration.</p><h2>02 / Materials</h2><p>Assign regions once, then recolor them independently. The initial garment regions are editable approximations.</p><div class="palette" id="palette"></div><div class="row"><button data-preset="neutral">Neutral</button><button data-preset="cream">Cream / green</button><button data-preset="burgundy">Burgundy / gold</button><button data-preset="forest">Forest / cream</button></div><label>Tool <select id="tool"><option value="inspect">Inspect / sample</option><option value="paint">Brush paint</option><option value="single">Single triangle</option></select></label><label>Brush radius <input type="range" id="brush" min="1" max="30" value="9"><output id="brushVal">9 px</output></label><label>Mirror paint (approximate) <input type="checkbox" id="mirror"></label><div class="row"><button id="undo" disabled>Undo region edit</button><button id="redo" disabled>Redo region edit</button><button id="seed">Reset regions</button><button id="allSkin">Clear to skin</button></div><p class="muted" id="paintStatus">Load geometry to edit materials.</p><div class="row"><button id="saveMat">Save materials</button><label>Open <input id="openMat" type="file" accept=".json" style="width:170px"></label></div><h2 style="margin-top:16px">03 / Expression library</h2><div id="library" class="thumbs"></div><p class="muted">Click a portrait to inspect the endpoint. Art and photo share expression IDs; missing art counterparts use authored neutral. Play runs the existing 3-second hybrid sequence.</p><h2>04 / Registration</h2><label>Adjust <select id="which"><option value="photo">All photographs</option><option value="authored">Iconic portrait</option></select></label><div id="registration"></div><button id="restore">Restore initial alignment</button><h2 style="margin-top:16px">05 / Surface</h2><label>Shared skin <input id="skin" type="color" value="#ad6d46"></label><label><span>Provisional midpoint grade (50%)</span><input id="grade" type="checkbox" checked></label><label>Feather <input id="feather" type="range" min=".005" max=".10" step=".005" value=".035"><output id="featherVal">.035</output></label><p class="muted">Projection remains a separate overlay over the assigned material. Use Projection coverage view to inspect it.</p><div class="row"><button id="save">Save registration</button><label>Open <input id="loadReg" type="file" accept=".json" style="width:170px"></label></div><details><summary>Limits of this experiment</summary><p>Direct orthographic projection onto a fixed normalized +Y up, +Z forward mesh. Source colors and illumination are not measured reflectance. The silhouette mask, front-depth rejection and surface-normal feathering exclude most invalid projections. Material assignments are per triangle; initial garment regions are hand-fit centroid estimates, not semantic segmentation. No UV detail, removable garments or rigging. This laboratory is not yet Studio or a portable runtime exporter.</p></details></section></main>
 <script>
+/*
+ * RFace Workflow Studio 0.7 (Trial 32).
+ *
+ * How this file is put together
+ * -----------------------------
+ * Each trial from 20 to 32 added a layer on top of the previous page instead of
+ * rewriting it, so the script reads from oldest to newest:
+ *
+ *   Trial 20  core: GLB loading, direct projection of portraits onto the body,
+ *             CPU rasterizer, expression library and global playback
+ *   Trial 25  paired authored/photo expressions (names like authored_smile)
+ *   Trial 21  material regions painted per triangle
+ *   Trial 22  procedural garment trims and bands inside the material regions
+ *   Trial 23  free surface paint and paired facial landmarks
+ *   Trial 24  tabbed workspaces, complete project save/open, visual sequencer
+ *   Trial 25  paired-expression presets in the Performance tab
+ *   Trial 26  read-only timing auditions with separate art/photo clocks
+ *   Trial 31  compact face cards and five regional tracks (eyes, brows, mouth)
+ *   Trial 32  mode toolbar, guidance, regional overview, keyboard shortcuts
+ *
+ * Two conventions make the layering readable:
+ *   - A number at the end of a name says which trial added it (sample24,
+ *     show26, card31). A later layer often replaces an earlier function by
+ *     assigning a new one to the same name (for example "sample = sample24" or
+ *     "draw = function (p) {...}" inside Trial 31), so the last assignment is
+ *     the one that runs.
+ *   - window.RFaceMaterials, RFaceTrial20, RFaceSurface, RFaceAuthor,
+ *     RFaceStudio24 and RFaceUX32 expose state for the browser checks recorded
+ *     in prototype/diagnostics. The page itself never reads them.
+ *     window.card31 is different: it is how the Trial 31 face-card layer plugs
+ *     into draw(), so the page depends on it.
+ *
+ * DEMO_MESH, DEMO_IMAGES and DEMO_CARDS31 are null in the repository; the
+ * private demo build fills them in. Without them, load a GLB and portraits.
+ */
 'use strict';
 const DEMO_MESH = null;
 const DEMO_IMAGES = {};
+
+// ---- Trial 20: core state, helpers, GLB reader and renderer ----
 const $ = id => document.getElementById(id),
   W = 420,
   H = 480,
@@ -733,6 +770,7 @@ function labRgb(L, a, b) {
     enc(0.05564664 * x - 0.20404134 * y + 1.05731107 * z)
   ];
 }
+// Trial 25: authored maps are named 'authored' (neutral) or 'authored_<expression>'.
 const isAuth25 = name => name === 'authored' || name.startsWith('authored_');
 const expression25 = name =>
   name === 'authored' ? 'neutral' : isAuth25(name) ? name.slice(9) : name;
@@ -760,6 +798,13 @@ async function decodeImage(blob, name) {
   let raw = ctx.getImageData(0, 0, S, S).data;
   return { raw, graded: gradePixels(raw, isAuth25(name)), thumb: cv.toDataURL('image/jpeg', 0.85) };
 }
+// For every visible pixel of the current view, work out where it lands in the
+// source portrait (kind is 'photo' or 'authored') and how far to trust it.
+// A pixel is dropped if it is below the head (y < 0.842), behind it (z < 0),
+// facing away (nz <= 0.1), outside the portrait, hidden from the front camera,
+// or outside the portrait's contour; near each limit the weight fades smoothly.
+// Returns per view pixel the offset of its texel in the S x S portrait map (or
+// -1) and that weight.
 function project(kind) {
   let r = reg[kind],
     poly = contour[kind],
@@ -852,6 +897,13 @@ function sample(t) {
     u = b.seconds > a.seconds ? clamp((t - a.seconds) / (b.seconds - a.seconds)) : 0;
   return { a: a.state, b: b.state, t: u, w: a.influence + (b.influence - a.influence) * u };
 }
+// Compose one frame of the preview. p names the two expressions being blended
+// (a to b by t) and how photographic the result is (w, 0 = authored, 1 = photo).
+// Trial 26 auditions can give the authored side its own expressions and timing
+// (artA, artB, artT). Per pixel: material colour and shading, then garment
+// surface and paint, then either the Trial 31 face-card layer or the four
+// projected portraits (photo a/b, authored c/d) laid over the base by their
+// coverage. Colour stays in linear light until enc() converts it to sRGB.
 function draw(p = null) {
   if (!view) return;
   p = p || current || { a: state, b: state, t: 0, w: +$('mix').value };
@@ -2733,6 +2785,7 @@ function download24(doc, name) {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+// ---- Trial 24: tabbed workspaces ----
 // Rearrange the existing controls without rebuilding or duplicating the renderer.
 const right = document.querySelector('main>section:nth-child(2)');
 const tabs24 = ['Project', 'Materials & surface', 'Registration', 'Expressions', 'Performance'];
@@ -2881,6 +2934,7 @@ $('openProject24').onchange = async () => {
     });
   $('openProject24').value = '';
 };
+// ---- Trial 25: paired-expression presets in the Performance tab ----
 function checkPairs25(lib) {
   for (let n of lib.keys())
     if (

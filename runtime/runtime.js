@@ -51,6 +51,9 @@
       return { seconds: k.seconds, state: k.state, influence: k.influence };
     });
   }
+  // Check a parsed rface.actor.v1 document against ASSET_CONTRACT.md and decode
+  // its atlases. Throws 'RFace: ...' on anything malformed. The authored atlas
+  // is flattened over its fallback colour here, once, so texture() only blends.
   function load(doc) {
     if (!doc || doc.format !== FORMAT || !id.test(doc.actor || '') || !id.test(doc.mesh?.id || ''))
       fail('unsupported format or identity');
@@ -138,6 +141,9 @@
       palette: { authored: ap, photo: pp }
     };
   }
+  // Where a sequence is at a given time: blend expression a towards b by t,
+  // at photo influence w. A 'cut' sequence holds a until the next key, and a
+  // non-zero cadence (10 or 20 Hz) snaps time down to whole frames first.
   function sample(actor, sequence, time, { loop = false } = {}) {
     let q = actor.sequences.get(sequence);
     if (!q || !Number.isFinite(time)) fail('unknown sequence or time');
@@ -162,6 +168,10 @@
       time: s
     };
   }
+  // Compose the face atlas for one sample, in linear light:
+  //   photo = mix(photoA over fallback, photoB over fallback, t)
+  //   out   = sRGB(mix(authored, photo, w))
+  // Alpha in the photo atlases is coverage, not opacity. Output is opaque.
   function texture(actor, p, out = new Uint8ClampedArray(actor.size * actor.size * 4)) {
     let A = actor.photos.get(p.a),
       B = actor.photos.get(p.b),

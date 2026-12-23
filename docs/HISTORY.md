@@ -159,3 +159,15 @@ Creator clarified that deliberate uncanny transformation between iconic illustra
 
 ## Trial 32 — Workflow Studio 0.7
 [Workflow Studio](../prototype/studio_workflow.html) and [Trial 32](../prototype/diagnostics/Trial_32_Workflow_Refinement.md): explicit mode toolbar, contextual guidance, five-track regional overview and key navigation, collapsible masks, quick project operations, keyboard transport/save and selected overwrite confirmations. 29 browser checks passed; v3 project and tested render compatible with Trial 31. UI-only, no new renderer, schema or private asset commits. Heuristic pass, creator usability review pending. Next: second anatomical foundation and facial identity.
+
+## Legibility pass — December 2026
+No new features and no change in behaviour. The README was rewritten for a newcomer and this log moved here; the research studies and briefs moved to [research/](../research/README.md); `prototype/README.md` became a guide to every page and its old text became [INDEX_LAB_GUIDE.md](../prototype/INDEX_LAB_GUIDE.md). The current code (`prototype/studio_workflow.html`, `prototype/portable_authoring.html`, `runtime/`, `integration/`) was reformatted one statement per line, proven equivalent by syntax-tree comparison, then given section comments and cleared of functions nothing called. One broken link in the Studio 01 report was fixed. Older trial pages are untouched.
+
+Trial reports name the git blobs they tested. Those exact files are still in the repository's history and can be printed with `git cat-file -p <blob>`:
+
+| File | Tested in | Blob |
+|---|---|---|
+| prototype/studio_workflow.html | Trial 32 | 53244ff980c65be85969a1a60adaebe042ec2c57 |
+| prototype/portable_authoring.html | Trial 13 | 8ddc5d892fcaa66c6c7c044a84d1cc977094cdca |
+| runtime/runtime.js | Trials 13 and 15B | 134f54062d06ae612de4dce50a29539f0abd3291 |
+| integration/spike_adapter.js | Trial 15B | 86d5b25f3bdd4996ff253579c628d4ccf5adb2d5 |

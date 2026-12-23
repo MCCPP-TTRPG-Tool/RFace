@@ -6,6 +6,9 @@
   else root.RFaceSpike = api;
 })(globalThis, function () {
   'use strict';
+  // GLSL ES 1.00 shaders for Three.js r128's RawShaderMaterial, kept as checked
+  // in Trial 15B. FS is the runtime.texture() blend with blendT as t and photoW
+  // as w.
   const VS = `precision highp float;
 attribute vec3 position; attribute vec2 uv;
 uniform mat4 modelViewMatrix, projectionMatrix;
