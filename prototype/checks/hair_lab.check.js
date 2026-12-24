@@ -1,8 +1,8 @@
 /* Browser checks for prototype/hair_lab.html. Needs Playwright with Chromium.
    node prototype/checks/hair_lab.check.js          runs every part, side by side
-   node prototype/checks/hair_lab.check.js rules    runs one part: rest1, rest2, flow, rules or page */
-const {spawn} = require('child_process'), path = require('path');
-const PARTS = ['rest1', 'rest2', 'flow', 'rules', 'page'], part = process.argv[2];
+   node prototype/checks/hair_lab.check.js rules    runs one part: rest1, rest2, flow, rules, page, holes or cost */
+const {spawn} = require('child_process'), path = require('path'), fs = require('fs'), os = require('os');
+const PARTS = ['rest1', 'rest2', 'flow', 'rules', 'page', 'holes', 'cost'], part = process.argv[2];
 let failed = 0;
 const check = (name, ok, detail = '') => { if (!ok) failed++; console.log(`${ok ? 'pass' : 'FAIL'}  ${name}${detail === '' ? '' : `  (${detail})`}`); };
 const REST = {
@@ -121,6 +121,40 @@ async function run() {
     await page.click('[data-key=band] button[data-v="80"]'); await open(); await page.evaluate(() => hairLab.freeze()); check('the look is still there after a reload', (await S()).length === 80);
     check('hair is actually drawn', await page.evaluate(() => { hairLab.set({color: '#1c4fa0', curl: 1, wind: 0}); hairLab.draw(); const c = document.getElementById('view'), d = document.createElement('canvas'); d.width = c.width; d.height = c.height; const x = d.getContext('2d'); x.drawImage(c, 0, 0); const p = x.getImageData(0, 0, d.width, d.height).data; let n = 0; for (let i = 0; i < p.length; i += 4) if (p[i + 2] > p[i] + 15) n++; return n / (p.length / 4) > .03; }));
     for (const width of [390, 720, 1280]) { await page.setViewportSize({width, height: 800}); check(`no sideways scroll at ${width}px`, await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth && document.querySelector('aside').scrollWidth <= document.querySelector('aside').clientWidth)); }
+  }
+  if (part === 'holes') { // the widest circle of bare scalp in looks that had the worst holes in 0.7: scalp drawn green, everything else black
+    const swap = (s, a, b) => { if (s.replace(a, '') === s) throw Error('the page changed, so the bare scalp check cannot find ' + a); return s.replace(a, b); }, dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hairlab-')), file = path.join(dir, 'mask.html');
+    let html = fs.readFileSync(path.resolve(__dirname, '../hair_lab.html'), 'utf8');
+    html = swap(html, '  o=vec4(show(c),1.); }`);', '  o=vec4(0.,0.,0.,1.); if(uKind==0){ vec3 q=normalize(vLoc-vec3(0.,0.,-.05)); o.g=step(.5,texture(uScalp,vec2(atan(q.x,q.z)/6.28318+.5,asin(q.y)/3.14159+.5)).r); } }`);');
+    html = swap(html, 'c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,.8); o=vec4(show(c),1.);', 'o=vec4(0.,0.,0.,1.);');
+    html = swap(html, /(scalp\[[^\]]+\]) = 255 \* m \* line.*;/, '$1 = el - hairline(az) > 7 && line > .97 && l > .8 * CM ? 255 : 0;');
+    fs.writeFileSync(file, html); await page.setViewportSize({width: 1000, height: 560}); await page.goto('file://' + file); await page.waitForFunction('window.hairLab');
+    const looks = {'2 cm 4C': {curl: 11, length: 2}, '60 cm 3C combed forward': {curl: 8, strand: 'coarse', length: 63, layers: 0, fringe: 'side', comb: 'forward', over: .9, partEdge: 0, hold: .5, lift: 0}, 'curly high tail, tapered': {curl: 7, strand: 'fine', length: 70, layers: .6, sides: 'taper', comb: 'back', gather: 'high'}, 'tapered nape, 4C': {curl: 11, density: .6, length: 38, layers: .9, sides: 'taper', fringe: 'side', comb: 'up', wet: 1}, 'half up': {curl: 8, length: 60, gather: 'half'}, 'long 3C': {curl: 8, length: 60}, 'straight, side part': {curl: 1, length: 8}};
+    const holes = await page.evaluate(looks => {
+      const h = hairLab, out = {}, base = {...h.info().S, density: .3, motion: 'still', wind: 0}; h.freeze(); const c = document.createElement('canvas'), x = c.getContext('2d', {willReadFrequently: true});
+      const widest = (yaw, pitch) => { // largest distance from a bare pixel to the nearest covered one, both ways across the picture
+        Object.assign(h.cam, {yaw, pitch, zoom: .55}); h.draw(); const v = document.getElementById('view'), W = c.width = v.width, H = c.height = v.height, R = Math.SQRT2; x.drawImage(v, 0, 0); const d = x.getImageData(0, 0, W, H).data, D = new Float32Array(W * H); let m = 0; for (let i = 0; i < W * H; i++) D[i] = d[i * 4 + 1] > 128 && d[i * 4] < 90 ? 1e4 : 0;
+        for (let y = 1; y < H - 1; y++) for (let i = y * W + 1; i < y * W + W - 1; i++) if (D[i]) D[i] = Math.min(D[i], D[i - 1] + 1, D[i - W] + 1, D[i - W - 1] + R, D[i - W + 1] + R);
+        for (let y = H - 2; y > 0; y--) for (let i = y * W + W - 2; i > y * W; i--) if (D[i]) { D[i] = Math.min(D[i], D[i + 1] + 1, D[i + W] + 1, D[i + W + 1] + R, D[i + W - 1] + R); if (D[i] < 9e3) m = Math.max(m, D[i]); }
+        return m * 4 * (h.cam.dist - 1) * Math.tan(14 * Math.PI / 180) / H * 123; };
+      for (const [name, o] of Object.entries(looks)) { h.set({...base, ...o}); for (let k = 0; k < 110; k++) h.step(1 / 120); out[name] = Math.max(...[[0, .75], [0, 1.2], [3.14, .75], [3.14, .1], [1.57, .25], [-1.57, .25]].map(v => widest(...v))); } return out;
+    }, looks);
+    fs.rmSync(dir, {recursive: true}); for (const [name, mm] of Object.entries(holes)) check(`no bald spot at the lowest density: ${name}`, mm < 6, `widest bare circle ${mm.toFixed(1)} mm`);
+  }
+  if (part === 'cost') {
+    const r = await page.evaluate(() => {
+      const h = hairLab, sleep = {}, size = {}, off = {}; let ends;
+      for (const [name, o] of Object.entries({'default': {}, straight: {curl: 1}, 'long 3C': {curl: 6, length: 95, layers: 1, density: 1}, tail: {curl: 3, length: 60, gather: 'high'}, 'box braids': {curl: 10, allover: 'box'}})) { h.set({...base, ...o, motion: 'shake'}); h.advance(120, 1 / 120); h.set({motion: 'still'}); let t = 0; while (!h.sleeping() && t < 9) { h.advance(1, 1 / 120); t += 1 / 120; } sleep[name] = t; }
+      const before = h.pos.slice(); h.advance(30, 1 / 120); const frozen = before.every((v, i) => v === h.pos[i]); h.set({motion: 'look'}); h.advance(60, 1 / 120); const woke = !h.sleeping() && before.some((v, i) => Math.abs(v - h.pos[i]) > .01);
+      for (const detail of ['close', 'mid', 'far', 'crowd']) { h.set({...base, detail}); const i = h.info(); for (let k = 0; k < 360 / i.pace; k++) h.step(i.pace / 120); size[detail] = i.count * (i.segs + 1) * 2 + i.under * 22; const e = []; for (let g = 0; g < 40; g++) e.push(h.pos.slice((g * h.N + h.N - 1) * 3, (g * h.N + h.N) * 3)); ends = ends || e; off[detail] = e.reduce((s, p, k) => s + Math.hypot(p[0] - ends[k][0], p[1] - ends[k][1], p[2] - ends[k][2]), 0) / 40 * 12.3; }
+      h.set({...base, detail: 'crowd', crowd: 'many', motion: 'look'}); h.advance(60, 1 / 60); const apart = new Set(h.crowd.map(o => o.cur.yaw.toFixed(3))).size, fine = h.crowd.every(o => o.pos.every(Number.isFinite)); h.draw(); h.set({crowd: 'one', detail: 'close'});
+      return {sleep, frozen, woke, size, off, apart, fine, heads: h.crowd.length};
+    });
+    check('hair comes to rest and sleeps', Object.values(r.sleep).every(t => t < 8) && r.frozen, Object.entries(r.sleep).map(([k, t]) => `${k} ${t.toFixed(1)} s`).join(', ')); check('it wakes when the head moves', r.woke);
+    check('each step back draws far fewer points', r.size.mid < r.size.close / 3 && r.size.far < r.size.close / 12 && r.size.crowd < r.size.close / 40, Object.values(r.size).map(v => Math.round(v / 1000) + 'k').join(', '));
+    check('hair keeps its shape at every distance', Object.values(r.off).every(v => v < 3), `ends move ${Object.values(r.off).map(v => v.toFixed(1)).join(', ')} cm`); check('24 heads move on their own', r.apart > 18 && r.fine && r.heads === 0, `${r.apart + 1} different poses`);
+    await open(); const drag = await page.evaluate(() => new Promise(done => { const el = document.querySelector('[data-num=length]'), count = () => hairLab.info().S.length; let changes = 0, last = count(), sent = 0; const t = setInterval(() => { for (let k = 0; k < 4; k++) { el.value = 20 + sent++ % 60; el.dispatchEvent(new Event('input')); if (count() !== last) { changes++; last = count(); } } if (sent >= 80) { clearInterval(t); el.dispatchEvent(new Event('change')); done({sent, changes, end: count(), want: +el.value}); } }, 10); }));
+    check('dragging a slider never styles inside the drag event, and ends on the last value', drag.end === drag.want && drag.changes < drag.sent / 3, `${drag.sent} slider events, ${drag.changes} seen changes`);
   }
   check(`${part}: no page errors`, !errors.length, errors.join('; ')); await browser.close(); process.exit(failed ? 1 : 0);
 }

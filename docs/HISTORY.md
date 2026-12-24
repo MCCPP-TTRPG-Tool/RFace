@@ -195,3 +195,6 @@ Creator review found uneven coverage at low density. Same number of strands, now
 
 ## Hair 01 — Hair Lab 0.7
 Creator review found a bald band beside parts in very short hair. Roots now crowd towards a part without leaving a hole. Parts have a position, a line and a cleanness. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
+
+## Hair 01 — Hair Lab 0.8
+Creator asked for a sweep of every option for bald spots, and for a way to afford a couple dozen characters. The widest bare spot fell from 16 to about 4 mm, sliders cost about a third, hair at rest costs nothing, and there are four levels of detail with a 24-head test. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.

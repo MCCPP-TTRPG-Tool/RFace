@@ -71,14 +71,45 @@ Creator review of 0.6: a 1 cm crop showed a bald ring around the fringe and band
 
 The coverage check now uses a blended part, because a natural part is meant to show; the part has its own checks. Restyling took up to about a quarter longer in one timing run.
 
+## 0.8: bald spots everywhere, and the cost of a crowd
+Creator request: go through every option for bald spots, tighten the distribution, and find out what a couple dozen characters would need.
+
+**The sweep.** 147 looks: every option in turn on several hair types and lengths, mostly at the lowest density, and 40 random mixes. Each was seen from six sides. The measure is the widest circle of bare scalp that fits anywhere, leaving out the drawn part and the hairline.
+
+| | 0.7 | 0.8 |
+| --- | --- | --- |
+| Widest bare circle in any look | 16.2 mm | 4.2 mm |
+| Looks with one over 4 mm | 46 | 1 |
+
+- **Holes in long curls.** Drawing curls takes many points, so long curls had few, widely spaced locks. Locks are now smaller and more numerous, with short hairs of few points between them.
+- **Rows on crops and tapered napes.** The hairs of a lock were spread along the direction they lie, which stacks them in rows. They now spread over the scalp. This also breaks up the faint rows on a 1 cm crop, whose crown is still thin at the lowest density.
+- **Bare strip between tied and loose hair.** It is now treated like any other seam, and the two sides overlap.
+- **Bare point on the crown of hair combed forward.** Roots there now close in on the whorl.
+
+What remains is very short hair at the lowest density, which is thin all over rather than patchy.
+
+**Cost.** Measured on a software renderer, so the graphics side is counted in points, not timed.
+
+| Seen from | Points per head | Movement per frame |
+| --- | --- | --- |
+| Close | 1,360 to 1,840 thousand | 5 to 7 ms |
+| Across a room | 340 to 480 thousand | 1.0 to 1.6 ms |
+| Across a street | 90 to 180 thousand | 0.5 to 0.7 ms |
+| Crowd | 20 to 120 thousand | 0.2 to 0.3 ms |
+
+- **Sliders.** One change takes 27 to 63 ms, down from 71 to 204. Which guides are nearest to a root never changes, so that is worked out once, and the scalp is repainted only when it must be. A drag now restyles with the newest value only, leaving time for the animation between.
+- **Levels of detail.** Roots and guides are ordered so that any first part of them is already even, so a level simply uses fewer. Hairs get wider to make up. Ends stay within about 2 cm of the close version.
+- **Sleep.** Hair that has come to rest costs nothing until the head, wind or hand moves. All ten looks tried fell asleep within 7 s.
+- **24 heads.** Each moves on its own. Together they take about 18 ms of movement per frame across a street and 9 ms at crowd detail, in one JavaScript thread, with all of them moving. A frame at 60 a second is 16.7 ms, so a game would mix levels, and move this work to the graphics card or to several threads.
+- **A cause of twitching found on the way.** The push that slides hair off the shoulder switched on at one exact height, so strands resting there flickered. It now fades in, and hair on the shoulder ridge fell to 1.1%.
+
 ## Left open
-- Very long, fine hair combed straight up takes many seconds to settle fully: 0.8 mm per frame after 5 s in one look, under 0.2 mm after 20 s.
-- Faint rows still show on the crown of a 1 cm crop.
+- The levels are chosen by hand. A game would pick them by distance and blend between them; the switch is visible up close.
+- Box braids and twists keep one braid per guide, so they save less at the far levels.
 - Parts do not show in hair tied into one tail or bun. A part cannot stop short of the crown, and geometric sections are not covered.
-- Frame rate on a real graphics card has not been measured. Everything here ran on a software renderer.
+- Frame rate on a real graphics card has not been measured. Everything here ran on a software renderer; the crowd test shows the real figure on the machine it runs on.
 - Strands do not collide with each other. Volume comes from layered clearance and stiffness, so a crossed-over mass can pass through itself.
 - There are no shaped baby hairs.
-- Restyling (dragging a length or hold slider) costs roughly 35 to 80% more than in 0.1 here: 95 to 215 ms on the software-rendered test machine.
 - Ears are part of the head's collision shape, so hair cannot be tucked behind one.
 - No cornrows, locs, rollers, heat styling or accessories, and no beard or brows.
 - The head is the plain Head 003R mannequin. Hair is not connected to the studios, to a photographed face or to the runtime actor format, and there is no hair export beyond the text recipe.
