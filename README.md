@@ -20,6 +20,7 @@ Which page to open:
 |---|---|---|
 | Try RFace with nothing but this repo | `prototype/index.html` (the first lab) | Nothing. It starts with built-in diagnostic drawings and its own procedural heads. Your own `authored.png`, `neutral.png` and `smile.png` work too. |
 | Use the current studio | `prototype/studio_workflow.html` (Workflow Studio 0.7) | An untextured, normalized GLB body (it was tuned on the private "Model 1" from Tripo) and portraits named `authored.png` and `neutral.png`, plus pairs such as `smile.png` and `authored_smile.png` for each extra expression. |
+| Try simulated 3D hair | `prototype/hair_lab.html` (Hair Lab 0.1) | Nothing. Pick a hair type, length and cut, then style it. |
 | Play a finished actor without any source photos | `runtime/player.html` | A portable actor file (`rface.actor.v1` JSON) exported from `prototype/portable_authoring.html`. |
 
 Generated reference portraits of two fictional adults are kept in [`reference-archive/rodaycian-portraits/`](reference-archive/rodaycian-portraits/README.md). Their file names use dashes (`authored-smile.png`), so copy and rename them to the names above before loading them into a studio. The GLB body and the prepared actor assets were never committed and stay private.
@@ -32,6 +33,8 @@ RFace/
 │   ├── studio_workflow.html     Current studio (Trial 32).
 │   ├── index.html               First lab (v0.1), runs with no inputs.
 │   ├── portable_authoring.html  Exports actors for the runtime.
+│   ├── hair_lab.html            Hair type, cut and styling with simulated strands.
+│   ├── checks/                  Browser checks that can be re-run (Hair Lab).
 │   ├── ...                      Earlier trial pages, kept as they were tested.
 │   ├── diagnostics/             One report per trial: what was built, what was tested, what was left open.
 │   ├── README.md                Guide to every page.

@@ -174,3 +174,6 @@ Trial reports name the git blobs they tested. Those exact files are still in the
 | runtime/gpu.js | Trial 14 | 30020fc0d3239ef1909a1832b36d7cbcfecb9738 |
 | runtime/gpu_player.html | Trial 14 | b0c2b8ceed8ad7947679bc962756a36e4bbffaad |
 | integration/spike_adapter.js | Trial 15B | 86d5b25f3bdd4996ff253579c628d4ccf5adb2d5 |
+
+## Hair 01 — Hair Lab 0.1
+[Hair Lab](../prototype/hair_lab.html) and [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md): hair described by type (curl pattern, strand, density), real length and cut, then styled by combing, tying, braiding or pinning simulated strands instead of choosing a finished hairstyle. Runs on Head 003R with no inputs and no libraries. Re-runnable browser checks are committed for the first time. A separate line of work: Trial 33 (second anatomical foundation) is still the next numbered trial. Not connected to the studios or the runtime.
