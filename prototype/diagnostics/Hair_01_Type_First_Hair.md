@@ -1,5 +1,5 @@
 # Hair 01: type-first hair
-Date: 2026-12-24. Page: [Hair Lab 0.6](../hair_lab.html).
+Date: 2026-12-24. Page: [Hair Lab 0.7](../hair_lab.html).
 
 ## The question
 Can hair be described the way it works in life (what grows, how long it is, how it is cut, then how it is worn) instead of picked from a list of finished hairstyles? And can it move like hair rather than sit like a helmet?
@@ -62,9 +62,19 @@ Creator review at 30% density: bare patches on the crown, a bald strip around th
 
 Bare scalp seen from above, 0.5 to 0.6: short 3C 5.8% to 0.3%, fringe 3.6% to 0.9%, centre parting 5.4% to 0.8%, short 4C 9.2% to 0.6%. The page takes about 0.7 s longer to load on the software renderer (5.6 to 6.2 s).
 
+## 0.7: parts
+Creator review of 0.6: a 1 cm crop showed a bald ring around the fringe and bands beside the part. That was new in 0.6: roots near a seam were all moved up to it, which emptied the strip they left. Long hair hid it.
+
+- **Fix.** Roots now crowd towards the seam, most at the line and gradually less away from it, so the spacing stretches without opening a hole. Bare scalp on the crop at the line, beside it and further out: 0%, 3% and 51% in 0.6; 22%, 17% and 14% now. Very short hair no longer forms a part or a fringe unless one is shaved in, stands clearer of the scalp and has darker stubble under it.
+- **Parts are three choices, not a list of styles.** How far over (5:5 to 9:1), the line (straight, diagonal, curved, zigzag), and how clean it is, from blended to a razor line. Curls hide a part by default and hold one when it is combed in clean. Two tails get a part front to back.
+- **Sources.** The creator's reference photos; [Curl Centric](https://www.curlcentric.com/how-to-part-your-hair/) on straight, diagonal and curved parts; [W Korea](https://www.wkorea.com/?p=455631) and other Korean guides found by search, on ratios such as 7:3 and on straight, zigzag and curved lines; [hair.com](https://www.hair.com/hard-part-haircut.html) on shaved parts. These were read as search summaries, not in full. The Curl Story page the creator linked returned no text and was not used.
+
+The coverage check now uses a blended part, because a natural part is meant to show; the part has its own checks. Restyling took up to about a quarter longer in one timing run.
+
 ## Left open
 - Very long, fine hair combed straight up takes many seconds to settle fully: 0.8 mm per frame after 5 s in one look, under 0.2 mm after 20 s.
-- Partings are now thin at every density. There is no setting for a wide, clean parting outside braids and twists.
+- Faint rows still show on the crown of a 1 cm crop.
+- Parts do not show in hair tied into one tail or bun. A part cannot stop short of the crown, and geometric sections are not covered.
 - Frame rate on a real graphics card has not been measured. Everything here ran on a software renderer.
 - Strands do not collide with each other. Volume comes from layered clearance and stiffness, so a crossed-over mass can pass through itself.
 - There are no shaped baby hairs.

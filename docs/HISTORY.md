@@ -192,3 +192,6 @@ Creator review found very long curly hair twitching while still. Strands now pul
 
 ## Hair 01 — Hair Lab 0.6
 Creator review found uneven coverage at low density. Same number of strands, now spread evenly, with clean partings, closed seams and short hairline curls. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
+
+## Hair 01 — Hair Lab 0.7
+Creator review found a bald band beside parts in very short hair. Roots now crowd towards a part without leaving a hole. Parts have a position, a line and a cleanness. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
