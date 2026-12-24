@@ -198,3 +198,6 @@ Creator review found a bald band beside parts in very short hair. Roots now crow
 
 ## Hair 01 — Hair Lab 0.8
 Creator asked for a sweep of every option for bald spots, and for a way to afford a couple dozen characters. The widest bare spot fell from 16 to about 4 mm, sliders cost about a third, hair at rest costs nothing, and there are four levels of detail with a 24-head test. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
+
+## Hair 01 — Hair Lab 0.9
+Hair on a real RFace head: the archived Rodaycian portraits on Head 003R, drawn to photographic, blinking, talking and smiling. Hair can be tucked behind the ears. The mannequin stays. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.

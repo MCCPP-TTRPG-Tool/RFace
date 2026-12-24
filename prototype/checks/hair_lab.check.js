@@ -1,8 +1,8 @@
 /* Browser checks for prototype/hair_lab.html. Needs Playwright with Chromium.
    node prototype/checks/hair_lab.check.js          runs every part, side by side
-   node prototype/checks/hair_lab.check.js rules    runs one part: rest1, rest2, flow, rules, page, holes or cost */
+   node prototype/checks/hair_lab.check.js rules    runs one part: rest1, rest2, flow, rules, page, holes, cost or face */
 const {spawn} = require('child_process'), path = require('path'), fs = require('fs'), os = require('os');
-const PARTS = ['rest1', 'rest2', 'flow', 'rules', 'page', 'holes', 'cost'], part = process.argv[2];
+const PARTS = ['rest1', 'rest2', 'flow', 'rules', 'page', 'holes', 'cost', 'face'], part = process.argv[2];
 let failed = 0;
 const check = (name, ok, detail = '') => { if (!ok) failed++; console.log(`${ok ? 'pass' : 'FAIL'}  ${name}${detail === '' ? '' : `  (${detail})`}`); };
 const REST = {
@@ -140,6 +140,27 @@ async function run() {
       for (const [name, o] of Object.entries(looks)) { h.set({...base, ...o}); for (let k = 0; k < 110; k++) h.step(1 / 120); out[name] = Math.max(...[[0, .75], [0, 1.2], [3.14, .75], [3.14, .1], [1.57, .25], [-1.57, .25]].map(v => widest(...v))); } return out;
     }, looks);
     fs.rmSync(dir, {recursive: true}); for (const [name, mm] of Object.entries(holes)) check(`no bald spot at the lowest density: ${name}`, mm < 6, `widest bare circle ${mm.toFixed(1)} mm`);
+  }
+  if (part === 'face') {
+    await page.setViewportSize({width: 1000, height: 560}); await page.waitForFunction('hairLab.face(0).ready');
+    const r = await page.evaluate(() => {
+      const h = hairLab, c = document.createElement('canvas'), x = c.getContext('2d', {willReadFrequently: true}), N = h.N;
+      const patch = (t, x0, y0, x1, y1) => { h.face(t); h.draw(); const v = document.getElementById('view'), W = c.width = v.width, H = c.height = v.height, S = Math.min(W, H), l = (W - S) / 2; x.drawImage(v, 0, 0); return x.getImageData(l + x0 * S, y0 * S, (x1 - x0) * S, (y1 - y0) * S).data; };
+      const change = (a, b) => { let s = 0; for (let i = 0; i < a.length; i += 4) s += Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]); return s / (a.length / 4 * 3); };
+      run({face: 'rface', length: 1, curl: 0, photo: 1, mood: 'rest'}, 1); Object.assign(h.cam, {yaw: 0, pitch: 0, zoom: .6}); const cheek = patch(1, .28, .56, .38, .62), mid = [0, 1, 2].map(k => { const a = []; for (let i = k; i < cheek.length; i += 4) a.push(cheek[i]); return a.sort((p, q) => p - q)[a.length >> 1]; });
+      const eyes = [.2, .38, .8, .48], mouth = [.33, .7, .67, .86], open = patch(1, ...eyes), blinkAt = [...Array(400)].map((_, i) => i * .01).find(t => { const e = h.face(t).eyes; return e[1] === 3 && e[2] > .9; });
+      const out = {mid, blink: change(open, patch(blinkAt, ...eyes)), calmMouth: change(patch(1, ...mouth), patch(blinkAt, ...mouth))};
+      h.set({mood: 'talk'}); const says = [...Array(12)].map((_, i) => patch(5 + i * .133, ...mouth)); out.talk = Math.max(...says.slice(1).map(d => change(says[0], d))); out.photo = change(patch(1, ...eyes), (h.set({photo: 0}), patch(1, ...eyes)));
+      const still = h.pos.slice(); h.face(9); h.draw(); out.still = still.every((v, i) => v === h.pos[i]);
+      const front = o => { run({curl: 1, length: 45, face: 'rface', ...o}, 3); const i = h.info(), R = i.headR; let n = 0; for (let g = 0; g < h.GUIDES; g++) for (let j = 2; j < N; j++) { const a = (g * N + j) * 3, w = [0, 1, 2].map(k => h.pos[a + k] - i.headT[k]), l = [0, 1, 2].map(k => R[k] * w[0] + R[3 + k] * w[1] + R[6 + k] * w[2]); if (Math.abs(l[0]) > .45 && l[1] < -.05 && l[1] > -.5 && l[2] > .02) { n++; break; } } return n; };
+      out.over = front({ears: 'over'}); out.behind = front({ears: 'behind'}); h.set({motion: 'shake'}); for (let k = 0; k < 360; k++) h.step(1 / 120); h.set({motion: 'still'}); for (let k = 0; k < 240; k++) h.step(1 / 120); const i = h.info(), R = i.headR; let slipped = 0; for (let g = 0; g < h.GUIDES; g++) for (let j = 2; j < N; j++) { const a = (g * N + j) * 3, w = [0, 1, 2].map(k => h.pos[a + k] - i.headT[k]), l = [0, 1, 2].map(k => R[k] * w[0] + R[3 + k] * w[1] + R[6 + k] * w[2]); if (Math.abs(l[0]) > .45 && l[1] < -.05 && l[1] > -.5 && l[2] > .02) { slipped++; break; } } out.slipped = slipped;
+      h.set({comb: 'back'}); out.shut = document.querySelector('[data-key=ears] [data-v=behind]').querySelector('small').textContent !== ''; h.set({...base, face: 'plain'}); return out;
+    });
+    check("the RFace head keeps the portrait's own skin colour", [188, 124, 94].every((v, k) => Math.abs(v - r.mid[k]) < 26), `cheek ${r.mid.join(' ')}, portrait 188 124 94`);
+    check('the eyes blink and the mouth talks on their own', r.blink > 4 && r.talk > 4 && r.calmMouth < 1, `blink ${r.blink.toFixed(1)}, talk ${r.talk.toFixed(1)}, mouth during a blink ${r.calmMouth.toFixed(1)}`);
+    check('drawn and photographic faces differ, and an expression never moves the hair', r.photo > 8 && r.still, r.photo.toFixed(1));
+    check('hair tucks behind the ears and stays there through a shake', r.over > 8 && r.behind < r.over / 8 && r.slipped < r.over / 4, `strands in front of the ears: ${r.over} loose, ${r.behind} tucked, ${r.slipped} after shaking`);
+    check('tucking is refused when hair is combed back', r.shut);
   }
   if (part === 'cost') {
     const r = await page.evaluate(() => {

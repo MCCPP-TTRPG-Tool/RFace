@@ -103,13 +103,22 @@ What remains is very short hair at the lowest density, which is thin all over ra
 - **24 heads.** Each moves on its own. Together they take about 18 ms of movement per frame across a street and 9 ms at crowd detail, in one JavaScript thread, with all of them moving. A frame at 60 a second is 16.7 ms, so a game would mix levels, and move this work to the graphics card or to several threads.
 - **A cause of twitching found on the way.** The push that slides hair off the shoulder switched on at one exact height, so strands resting there flickered. It now fades in, and hair on the shoulder ridge fell to 1.1%.
 
+## 0.9: a real RFace head
+The mannequin was already Head 003R without a face, so the scalp, hairline, ears and collision shape are exactly those of an RFace head. What was missing was the face.
+
+- **The face.** Seven expressions of the archived female Rodaycian portraits, drawn and photographic, are lined up to the head's own anchor points and stored as one 105 KB picture (`prototype/tools/bake_face_cards.py`). Eyes and mouth change separately, as in the regional trials, and a slider runs from drawn to photographic.
+- **Expressions and hair.** As everywhere in RFace an expression changes the picture, not the shape, so the hair does not move with it. A jaw or brow that changes shape would need the hairline and collision shape to follow; that is not built.
+- **Skin colour.** The page's lighting turned her skin yellow. The face now cancels that: a lit cheek measures 198 120 92 against 188 124 94 in the portraits. The skin swatches apply to the mannequin only.
+- **Tucked behind the ears.** Hair in front of the ear is drawn back over it and dropped behind. Of the guide strands, 13 fall in front of the ears when loose and none when tucked, also after a hard shake. It needs a part, 16 cm of hanging length, and hair that is not too springy.
+- **Rights.** The portraits are generated pictures of a fictional person made for this project. The archive calls them provisional and not approved character designs; check the terms of the tool that made them before shipping them in a game.
+
 ## Left open
+- Only one face is included. The male set has no expressions, and the sides and back of the head carry a plain skin tone because the portraits are frontal.
 - The levels are chosen by hand. A game would pick them by distance and blend between them; the switch is visible up close.
 - Box braids and twists keep one braid per guide, so they save less at the far levels.
 - Parts do not show in hair tied into one tail or bun. A part cannot stop short of the crown, and geometric sections are not covered.
 - Frame rate on a real graphics card has not been measured. Everything here ran on a software renderer; the crowd test shows the real figure on the machine it runs on.
 - Strands do not collide with each other. Volume comes from layered clearance and stiffness, so a crossed-over mass can pass through itself.
 - There are no shaped baby hairs.
-- Ears are part of the head's collision shape, so hair cannot be tucked behind one.
 - No cornrows, locs, rollers, heat styling or accessories, and no beard or brows.
-- The head is the plain Head 003R mannequin. Hair is not connected to the studios, to a photographed face or to the runtime actor format, and there is no hair export beyond the text recipe.
+- Hair is not connected to the studios or to the runtime actor format, and there is no hair export beyond the text recipe.
