@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>RFace Clothing Lab</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+/*@css*/
+:root{--bg:#c9d3cf;--panel:#eef2ee;--ink:#17302e;--soft:#4c6662;--line:#b3c4be;--hot:#c8421b;--on:#17302e}
+button{background:#fbfdfb}textarea{background:#fbfdfb}button[aria-pressed=true] small{color:#c3d6d0}
+#layers button{width:100%;margin-bottom:6px;display:flex;gap:10px;align-items:center}#layers i{width:22px;height:22px;border-radius:6px;flex:none;box-shadow:0 0 0 1px var(--line)}#layers small{flex:1}
+.why{margin:-4px 0 10px;font-size:14px;color:#8d2c0e}.why:empty{display:none}
+.pair{display:flex;gap:14px;align-items:center}.pair label{margin:0;display:flex;gap:8px;align-items:center}.pair label>span{margin:0;width:auto}
+</style>
+</head>
+<body>
+<main>
+ <div id="stage">
+  <canvas id="view" aria-label="3D figure in simulated clothes. Drag to turn, scroll to zoom." tabindex="0"></canvas>
+  <header><h1>Clothing Lab</h1><p id="say"></p><p id="note" role="status"></p></header>
+  <div id="dock">
+   <fieldset><legend>Movement</legend><div class="opts" data-top="motion"></div></fieldset>
+   <label><span>Wind</span><input id="wind" type="range" min="0" max="1" step=".01"></label>
+  </div>
+  <div id="fatal" hidden><p>This lab needs WebGL2, which this browser or device has turned off.</p></div>
+ </div>
+ <aside aria-label="Clothing controls" id="panel"></aside>
+</main>
+<script id="mesh" type="application/json">/*@head*/</script>
+<script>
+'use strict';
+/*@figure*/
+/*@cloth*/
+/*@wardrobe*/
+/*@view*/
+/*@page*/
+</script>
+</body>
+</html>
