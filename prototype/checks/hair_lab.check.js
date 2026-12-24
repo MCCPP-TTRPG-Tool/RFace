@@ -52,6 +52,15 @@ async function run() {
     check('the shoulder setting moves the ends front or back', lie.behind.front < .05 && lie.split.front > .1 && lie.front.front > lie.split.front + .15, [lie.behind, lie.split, lie.front].map(v => Math.round(v.front * 100) + '%').join(' ') + ' in front');
     check('twists hang close to the head instead of spreading', lie.twists < 1.12, `${(lie.twists * 12.3).toFixed(1)} cm out from the centre`);
     check('a ponytail swings behind the head instead of turning rigidly', r.lag > .25 && r.lag < 2, `${(r.lag * 57.3).toFixed(0)} degrees of lag`);
+    const twitch = await page.evaluate(() => { // the liveliest tip while nothing moves, in mm per frame: an average over all hair hides a few twitching strands
+      const h = hairLab, N = h.N, out = {}, long = {curl: 8, density: 1, length: 95, layers: 1, sides: 'tapered'};
+      for (const [name, o] of Object.entries({'very long 3C': long, 'the same, one length': {...long, layers: 0}, '70 cm 3C': {...long, length: 70, layers: .5}, 'straight, combed up': {curl: 0, strand: 'coarse', length: 45, layers: .1, comb: 'up', hold: .1, lift: 1, cling: .8}})) {
+        run(o, 5); const sum = new Float64Array(h.GUIDES); let was = h.pos.slice();
+        for (let k = 0; k < 30; k++) { h.step(1 / 120); h.step(1 / 120); for (let g = 0; g < h.GUIDES; g++) { const a = (g * N + N - 1) * 3; sum[g] += Math.hypot(h.pos[a] - was[a], h.pos[a + 1] - was[a + 1], h.pos[a + 2] - was[a + 2]) * 123 / 30; } was = h.pos.slice(); }
+        out[name] = Math.max(...sum);
+      } return out;
+    });
+    check('no strand twitches while the head is still', Object.values(twitch).every(v => v < .3), Object.entries(twitch).map(([l, v]) => `${l} ${v.toFixed(2)} mm`).join(', '));
     const shiver = await page.evaluate(() => { // how far tips tremble around their own smoothed path, seen from the head, while it turns and just after it stops
       const h = hairLab, N = h.N, W = 9, record = n => { const all = []; for (let k = 0; k < n; k++) { h.step(1 / 120); const i = h.info(), R = i.headR, now = []; for (let g = 0; g < h.GUIDES; g += 5) { const a = (g * N + N - 1) * 3, w = [0, 1, 2].map(c => h.pos[a + c] - i.headT[c]); for (let c = 0; c < 3; c++) now.push(R[c] * w[0] + R[3 + c] * w[1] + R[6 + c] * w[2]); } all.push(now); } return all; };
       const rough = all => { let s = 0, n = 0; for (let j = 0; j < all[0].length; j++) for (let k = W; k < all.length - W; k++) { let m = 0; for (let d = -W; d <= W; d++) m += all[k + d][j]; s += (all[k][j] - m / (2 * W + 1)) ** 2; n++; } return Math.sqrt(3 * s / n) * 123; };

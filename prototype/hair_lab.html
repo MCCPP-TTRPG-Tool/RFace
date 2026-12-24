@@ -110,7 +110,7 @@ textarea{width:100%;height:110px;font:13px/1.4 ui-monospace,Consolas,monospace;b
 {
 'use strict';
 /* =====================================================================
-   RFace Hair Lab 0.4
+   RFace Hair Lab 0.5
    1. Recipe and hair physics derived from it
    2. Head: mesh, scalp region, collision shapes
    3. Styling: turns a recipe into guide strands (lengths, comb, ties)
@@ -551,7 +551,7 @@ function step(dt) {
       }
       for (let pass = 0; pass < 2; pass++) {
         const x = pos[a] - pos[a - 3], y = pos[a + 1] - pos[a - 2], z = pos[a + 2] - pos[a - 1], l = seg / (Math.sqrt(x * x + y * y + z * z) || 1e-6);
-        if (!pass) fix[a] = fix[a + 1] = fix[a + 2] = 0; fix[a] += x * (l - 1); fix[a + 1] += y * (l - 1); fix[a + 2] += z * (l - 1);
+        if (!pass) fix[a] = fix[a + 1] = fix[a + 2] = 0; if (l < 1) { fix[a] += x * (l - 1); fix[a + 1] += y * (l - 1); fix[a + 2] += z * (l - 1); } // only a taut strand pulls back: fed back from slack hair, this shakes it forever
         pos[a] = pos[a - 3] + x * l; pos[a + 1] = pos[a - 2] + y * l; pos[a + 2] = pos[a - 1] + z * l;
         if (!pass) contact[i * N + j] = collide(a, g.gap[j]);
       }

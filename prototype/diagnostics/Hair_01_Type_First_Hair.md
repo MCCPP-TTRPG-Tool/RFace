@@ -1,5 +1,5 @@
 # Hair 01: type-first hair
-Date: 2026-12-24. Page: [Hair Lab 0.4](../hair_lab.html).
+Date: 2026-12-24. Page: [Hair Lab 0.5](../hair_lab.html).
 
 ## The question
 Can hair be described the way it works in life (what grows, how long it is, how it is cut, then how it is worn) instead of picked from a list of finished hairstyles? And can it move like hair rather than sit like a helmet?
@@ -12,7 +12,7 @@ Can hair be described the way it works in life (what grows, how long it is, how 
 - **Drawing.** 4,000 to 42,000 visible strands follow the guides on the graphics card in locks that share a curl, with a shadow map for depth. The page draws fewer strands if frames stay slow.
 
 ## Checks
-`node prototype/checks/hair_lab.check.js` runs five independent parts side by side in Chromium. They cover: 13 looks settle, stay outside the head and body and keep their length; tails lag the head; hair does not tremble when the head turns; cling holds neighbours closer; wind carries the ends; slicked hair lies on the head; long hair clears the shoulders; twists hang close; the reach rules; and the controls, recipe loading, reload and page widths.
+`node prototype/checks/hair_lab.check.js` runs five independent parts side by side in Chromium. They cover: 13 looks settle, stay outside the head and body and keep their length; tails lag the head; hair does not tremble when the head turns; no strand twitches while the head is still; cling holds neighbours closer; wind carries the ends; slicked hair lies on the head; long hair clears the shoulders; twists hang close; the reach rules; and the controls, recipe loading, reload and page widths.
 
 Two faults found while building it, and why the code looks as it does:
 - Feeding 0.92 of the length correction back into velocity left free-hanging tails crumpled and never at rest. 0.5 settles.
@@ -44,7 +44,15 @@ Creator review of 0.3: hair wobbled badly when the mannequin moved, and short ha
 - **What did not.** Scalp friction worked against the room instead of the head. That is corrected, but alone it changed almost nothing. Removing the length feedback made the trembling up to about five times worse, depending on length.
 - **The cost.** Long hair and tails swing less than in 0.3: a ponytail trails the head by up to 23 degrees in a shake, down from 88.
 
+## 0.5: twitching at rest
+Creator review: very long 3C hair with full density and layers twitched with the head still. Reproduced: the liveliest tip moved 7.7 mm per frame at those settings, and about 100 mm with layers at 0. Straight hair combed up did the same.
+
+- **Cause.** The length correction fed back up each strand also ran where hair was slack or standing up. The links between neighbouring strands amplified that, so it never settled. It now runs only where a strand is pulled taut. All four looks in the new check now stay under 0.1 mm.
+- **Why it was missed.** The rest check covers 13 looks and averages over all hair, which hides a few twitching strands. The new check follows the liveliest tip.
+- **Still moving.** Very long, fine hair combed straight up keeps a tremor of 1 to 3 mm per frame in its liveliest strand.
+
 ## Left open
+- Very long, fine hair combed straight up still trembles slightly at rest.
 - Frame rate on a real graphics card has not been measured. Everything here ran on a software renderer.
 - Strands do not collide with each other. Volume comes from layered clearance and stiffness, so a crossed-over mass can pass through itself.
 - There are no shaped baby hairs.

@@ -186,3 +186,6 @@ Smooth, feathered hairline; shine that keeps the hair's colour; twists that hang
 
 ## Hair 01 — Hair Lab 0.4
 Creator review found that hair wobbled and short hair vibrated when the head moved. Strands now damp their own bending, by length. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
+
+## Hair 01 — Hair Lab 0.5
+Creator review found very long curly hair twitching while still. Strands now pull back only when taut, so they settle. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
