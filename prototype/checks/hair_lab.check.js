@@ -44,11 +44,13 @@ async function run() {
       const h = hairLab, N = h.N; run({curl: 0, length: 50, comb: 'back', hold: .8}, 4); let off = 0, n = 0;
       for (let g = 0; g < h.GUIDES; g++) for (let j = 1; j < N; j++) { const a = (g * N + j) * 3; if (h.pos[a + 1] > .1) { off += h.headDist(h.pos[a], h.pos[a + 1], h.pos[a + 2]); n++; } }
       const side = fall => { run({curl: 0, length: 60, fall}, 4); let front = 0, on = 0; for (let g = 0; g < h.GUIDES; g++) { const a = (g * N + N - 1) * 3; if (h.pos[a + 2] > -.15) front++; for (let j = 5; j < N; j++) { const b = (g * N + j) * 3; if (Math.abs(h.pos[b]) > .6 && Math.abs(h.pos[b + 2] + .15) < .2 && h.bodyDist(h.pos[b], h.pos[b + 1], h.pos[b + 2]) < .12) { on++; break; } } } return {front: front / h.GUIDES, on: on / h.GUIDES}; };
-      return {off: off / n, split: side('split'), behind: side('behind'), front: side('front')};
+      const wide = o => { run({curl: 9, length: 30, ...o}, 4); const w = []; for (let g = 0; g < h.GUIDES; g++) for (let j = 1; j < N; j++) w.push(Math.abs(h.pos[(g * N + j) * 3])); return w.sort((a, b) => a - b)[Math.floor(w.length * .95)]; };
+      return {twists: wide({allover: 'twists'}), off: off / n, split: side('split'), behind: side('behind'), front: side('front')};
     });
     check('hair combed back with hold lies on the head', lie.off < .2, `${(lie.off * 12.3).toFixed(1)} cm off the scalp on average`);
     check('long hair does not pile up on the shoulders', lie.split.on < .06, `${(lie.split.on * 100).toFixed(1)}% resting on the ridge`);
     check('the shoulder setting moves the ends front or back', lie.behind.front < .05 && lie.split.front > .1 && lie.front.front > lie.split.front + .15, [lie.behind, lie.split, lie.front].map(v => Math.round(v.front * 100) + '%').join(' ') + ' in front');
+    check('twists hang close to the head instead of spreading', lie.twists < 1.12, `${(lie.twists * 12.3).toFixed(1)} cm out from the centre`);
     check('a ponytail swings behind the head instead of turning rigidly', r.lag > .25 && r.lag < 2, `${(r.lag * 57.3).toFixed(0)} degrees of lag`);
     check('full cling holds neighbouring strands closer than none', r.cloth < r.loose * .9, `${(r.cloth * 12.3).toFixed(1)} cm against ${(r.loose * 12.3).toFixed(1)} cm apart`);
     check('wind carries the ends', r.windy - r.calm > .3, `${((r.windy - r.calm) * 12.3).toFixed(1)} cm`);

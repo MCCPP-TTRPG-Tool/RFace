@@ -1,5 +1,5 @@
 # Hair 01: type-first hair
-Date: 2026-12-24. Page: [Hair Lab 0.2](../hair_lab.html).
+Date: 2026-12-24. Page: [Hair Lab 0.3](../hair_lab.html).
 
 ## The question
 Can hair be described the way it works in life (what grows, how long it is, how it is cut, then how it is worn) instead of picked from a list of finished hairstyles? And can it move like hair rather than sit like a helmet?
@@ -12,7 +12,7 @@ Can hair be described the way it works in life (what grows, how long it is, how 
 - **Drawing.** 4,000 to 42,000 visible strands follow the guides on the graphics card in locks that share a curl, with a shadow map for depth. The page draws fewer strands if frames stay slow.
 
 ## Checks
-`node prototype/checks/hair_lab.check.js` runs five independent parts side by side in Chromium. They cover: 13 looks settle, stay outside the head and body and keep their length; tails lag the head; cling holds neighbours closer; wind carries the ends; slicked hair lies on the head; long hair clears the shoulders; the reach rules; and the controls, recipe loading, reload and page widths.
+`node prototype/checks/hair_lab.check.js` runs five independent parts side by side in Chromium. They cover: 13 looks settle, stay outside the head and body and keep their length; tails lag the head; cling holds neighbours closer; wind carries the ends; slicked hair lies on the head; long hair clears the shoulders; twists hang close; the reach rules; and the controls, recipe loading, reload and page widths.
 
 Two faults found while building it, and why the code looks as it does:
 - Feeding 0.92 of the length correction back into velocity left free-hanging tails crumpled and never at rest. 0.5 settles.
@@ -32,12 +32,15 @@ Strands were exported from the page as geometry and run through ArtKit's `inspec
 
 The three new measurements above are checks, and all three fail on the 0.1 page.
 
+## 0.3: temple, shine and twists
+- **Points along the temple.** Two causes. The hairline curve flattened at each control point and made steps; it is now one smooth curve. The hairs of a lock also all started on one line, like a flat brush; along the hairline they now start at staggered places. Strands dipping under the skin was tested and ruled out: the points stayed when the head was hidden.
+- **Pale fringe and bands of shine.** Every strand reflected at nearly the same angle, and the wide sheen was greyer than the hair. Angles now vary more, the white glint is weaker and the sheen carries the hair's own colour.
+- **Wide twists.** Twists were groomed outward along their whole length like loose coils. They now hang by their own weight. A new check covers this and fails on 0.2.
+
 ## Left open
 - Frame rate on a real graphics card has not been measured. Everything here ran on a software renderer.
 - Strands do not collide with each other. Volume comes from layered clearance and stiffness, so a crossed-over mass can pass through itself.
-- Hair pulled into a tail still shows small points along the temple in side view. There are no shaped baby hairs.
-- A brow fringe catches more light than the hair beside it, and long front locks can show a pale band of shine.
-- Mid-length twists still spread wide at the sides before they drop.
+- There are no shaped baby hairs.
 - Restyling (dragging a length or hold slider) costs roughly 35 to 80% more than in 0.1 here: 95 to 215 ms on the software-rendered test machine.
 - Ears are part of the head's collision shape, so hair cannot be tucked behind one.
 - No cornrows, locs, rollers, heat styling or accessories, and no beard or brows.

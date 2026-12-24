@@ -180,3 +180,6 @@ Trial reports name the git blobs they tested. Those exact files are still in the
 
 ## Hair 01 — Hair Lab 0.2
 Inspected with ArtKit, then revised: strands are groomed along the scalp before they are simulated, so slicked hair lies flat, short hair stands and coily hair grows round; shoulders reshaped, with a choice of hair behind, in front or both. Findings and causes are in [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
+
+## Hair 01 — Hair Lab 0.3
+Smooth, feathered hairline; shine that keeps the hair's colour; twists that hang close to the head. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.

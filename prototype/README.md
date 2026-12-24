@@ -11,7 +11,7 @@ Each trial added a new page next to the old ones instead of changing them, so th
 | [studio_workflow.html](studio_workflow.html) | **Current studio**, Workflow Studio 0.7 (Trial 32). Paint materials on a full body, align portraits, build the expression library, and sequence global and regional (eyes, brows, mouth) performances. Saves an editable v3 project. Needs a GLB body and portraits. |
 | [index.html](index.html) | **First lab**, v0.1 to v0.1.3c. Projects up to three portraits onto a selectable procedural head and crossfades between them. Runs with no inputs at all. How to use it: [INDEX_LAB_GUIDE.md](INDEX_LAB_GUIDE.md). |
 | [portable_authoring.html](portable_authoring.html) | Trial 13. Turns a lab project into a portable `rface.actor.v1` file for [`../runtime/player.html`](../runtime/player.html). |
-| [hair_lab.html](hair_lab.html) | **Hair Lab** 0.2. Choose the hair a head grows, then style it. Strands are simulated, so they fall, swing and blow. Runs with no inputs. Report: [Hair_01_Type_First_Hair.md](diagnostics/Hair_01_Type_First_Hair.md). Checks: `node prototype/checks/hair_lab.check.js` (needs Playwright). |
+| [hair_lab.html](hair_lab.html) | **Hair Lab** 0.3. Choose the hair a head grows, then style it. Strands are simulated, so they fall, swing and blow. Runs with no inputs. Report: [Hair_01_Type_First_Hair.md](diagnostics/Hair_01_Type_First_Hair.md). Checks: `node prototype/checks/hair_lab.check.js` (needs Playwright). |
 
 ## Inputs the pages expect
 
