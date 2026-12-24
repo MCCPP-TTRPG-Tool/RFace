@@ -189,3 +189,6 @@ Creator review found that hair wobbled and short hair vibrated when the head mov
 
 ## Hair 01 — Hair Lab 0.5
 Creator review found very long curly hair twitching while still. Strands now pull back only when taut, so they settle. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
+
+## Hair 01 — Hair Lab 0.6
+Creator review found uneven coverage at low density. Same number of strands, now spread evenly, with clean partings, closed seams and short hairline curls. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.

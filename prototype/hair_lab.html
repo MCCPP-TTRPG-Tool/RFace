@@ -110,7 +110,7 @@ textarea{width:100%;height:110px;font:13px/1.4 ui-monospace,Consolas,monospace;b
 {
 'use strict';
 /* =====================================================================
-   RFace Hair Lab 0.5
+   RFace Hair Lab 0.6
    1. Recipe and hair physics derived from it
    2. Head: mesh, scalp region, collision shapes
    3. Styling: turns a recipe into guide strands (lengths, comb, ties)
@@ -273,8 +273,9 @@ function hairline(az) {
 }
 const angles = p => { const d = norm([p[0] - HC[0], p[1] - HC[1], p[2] - HC[2]]); return [Math.atan2(d[0], d[2]) * 180 / Math.PI, Math.asin(d[1]) * 180 / Math.PI, d]; };
 
-/* Even random points over the scalp. The first G become guides, the rest seed visible locks. */
-const pool = [];
+/* Roots, spread evenly over the scalp: each new one goes where the largest gap is, so however many are used there are no
+   clumps or bald spots. The first of them carry the guides; visible locks use as many as the density asks for. */
+const pool = [], spots = [];
 {
   const cum = []; let total = 0;
   for (let t = 0; t < headIdx.length; t += 3) {
@@ -282,7 +283,7 @@ const pool = [];
     if (headIdx[t] < M.shell) total += Math.hypot(...cross([b[0] - a[0], b[1] - a[1], b[2] - a[2]], [c[0] - a[0], c[1] - a[1], c[2] - a[2]]));
     cum.push(total);
   }
-  while (pool.length < 7400) {
+  while (spots.length < 12000) {
     const r = rnd() * total; let lo = 0, hi = cum.length - 1;
     while (lo < hi) { const m = lo + hi >> 1; cum[m] < r ? lo = m + 1 : hi = m; }
     let u = rnd(), v = rnd(); if (u + v > 1) { u = 1 - u; v = 1 - v; }
@@ -290,19 +291,19 @@ const pool = [];
     const p = [0, 1, 2].map(a => ids.reduce((s, id, k) => s + headPos[id + a] * w[k], 0));
     const [az, el, d] = angles(p);
     const inset = el - hairline(az); if (rnd() > smooth(-3, 6, inset)) continue;
-    pool.push({p, n: norm([0, 1, 2].map(a => ids.reduce((s, id, k) => s + headNor[id + a] * w[k], 0))), d, az, el, inset, h: [rnd(), rnd(), rnd(), rnd()]});
+    spots.push({p, n: norm([0, 1, 2].map(a => ids.reduce((s, id, k) => s + headNor[id + a] * w[k], 0))), d, az, el, inset, h: [rnd(), rnd(), rnd(), rnd()]});
   }
 }
 const GUIDES = 470, LEADERS = 2, G = GUIDES + LEADERS, N = 30, K = 9; // node K sits in the hair tie of gathered strands
-const guides = [pool[0]];
 {
-  const far = new Float32Array(pool.length).fill(9);
-  while (guides.length < GUIDES) {
-    const g = guides[guides.length - 1]; let best = 0, at = 0;
-    pool.forEach((q, i) => { const d = Math.hypot(q.p[0] - g.p[0], q.p[1] - g.p[1], q.p[2] - g.p[2]); if (d < far[i]) far[i] = d; if (far[i] > best) { best = far[i]; at = i; } });
-    guides.push(pool[at]);
+  const M = spots.length, far = new Float32Array(M).fill(9), xyz = new Float32Array(M * 3), room = new Float32Array(M);
+  spots.forEach((q, i) => { xyz.set(q.p, i * 3); room[i] = mix(.35, 1, smooth(-3, 9, q.inset)); }); // sparser towards the hairline
+  for (let at = 0; pool.length < 6930;) {
+    pool.push(spots[at]); const [x, y, z] = spots[at].p; let best = 0;
+    for (let i = 0, a = 0; i < M; i++, a += 3) { const dx = xyz[a] - x, dy = xyz[a + 1] - y, dz = xyz[a + 2] - z, d = (dx * dx + dy * dy + dz * dz) * room[i]; if (d < far[i]) far[i] = d; if (far[i] > best) { best = far[i]; at = i; } }
   }
 }
+const guides = pool.slice(0, GUIDES);
 
 /* ---------- 3. Styling ---------- */
 const CROWN = [0, .86, -.42];
@@ -323,7 +324,11 @@ function strandLength(q, s) { // real strand length in scene units after the cut
   return Math.max(l * mix(.93, 1, q.h[0]), .3 * CM);
 }
 const falling = [0, -1, 0];
-function combDir(q, s, fringe = inFringe(q, s), side = Math.sign(q.p[0] - PART[s.comb]) || 1) { // direction the comb runs at a point, along the scalp
+const parted = (q, s) => { // which way hair falls from the parting: a clean line in straight hair, a gradual turn in curls, which do not hold one
+  const x = q.p[0] - (PART[s.comb] || 0); return mix(Math.sign(x) || 1, clamp(x / .45, -1, 1), smooth(.15, .5, character(s).body));
+};
+const sideOf = (q, s) => inFringe(q, s) ? 3 : H.body > .5 ? 0 : s.comb in PART ? (q.p[0] > PART[s.comb] ? 1 : 2) : 0;
+function combDir(q, s, fringe = inFringe(q, s), side = parted(q, s)) { // direction the comb runs at a point, along the scalp
   const {p, n} = q; let v;
   const away = [p[0] - CROWN[0], p[1] - CROWN[1], p[2] - CROWN[2]];
   const behind = smooth(-.2, -.55, p[2]), low = smooth(.55, .1, p[1]);
@@ -347,7 +352,7 @@ function route(q, tieDir, off) { // path over the scalp from a root to a tie
 /* The shape a strand is groomed into: it follows the comb over the scalp at its own height, then hangs. Coily hair grows
    outward instead. Returns one direction per segment in head space, and how much of the scalp lies under each. */
 function groom(q, s, L, off, lift, fringe) {
-  const rest = new Float32Array(N * 3), over = new Float32Array(N), seg = L / (N - 1), side = Math.sign(q.p[0] - PART[s.comb]) || 1, sub = Math.max(1, Math.ceil(seg / .06));
+  const rest = new Float32Array(N * 3), over = new Float32Array(N), seg = L / (N - 1), side = parted(q, s), sub = Math.max(1, Math.ceil(seg / .06));
   const grow = H.body * (1 - H.worn); // twists and braids hang by their own weight
   let p = [...q.p], run = 0;
   for (let j = 1; j < N; j++) {
@@ -391,7 +396,7 @@ function style() {
     const g = strand[i], L = strandLength(q, S), fringe = inFringe(q, S), fade = clamp(L / (5 * CM)), sleek = S.comb === 'back' || ties.length ? 1 - .6 * S.hold : 1;
     g.q = q; g.tie = -1; g.off = (.012 + .085 * H.volume * smooth(-.6, 1, q.p[1]) * (.4 + .6 * q.h[1])) * fade * sleek; g.off = Math.max(g.off, .02);
     g.fall = S.fall === 'split' ? (q.p[2] + (q.h[3] - .5) * .3 > .12 ? 1 : -1) : S.fall === 'front' ? (q.p[2] > -.35 ? 1 : -1) : -1;
-    g.side = fringe ? 3 : H.body > .5 ? 0 : S.comb in PART ? (q.p[0] > PART[S.comb] ? 1 : 2) : 0;
+    g.side = sideOf(q, S);
     const t = ties.length > 1 && q.p[0] < 0 ? 1 : 0;
     if (ties.length && eligible(q, S, S.gather)) {
       could++;
@@ -742,21 +747,23 @@ function buildLocks() {
   else if (H.radius) { segs = clamp(Math.ceil(longest / pitch * 10), 40, 170); pitch = Math.max(pitch, longest * 10 / segs); }
   if (braid) segs = Math.max(segs, 110); if (S.tail === 'bun' && ties.length) segs = Math.max(segs, 72);
   const budget = 1.05e6 * quality, count = Math.round(clamp(budget / segs, 6000, 42000) * (mode ? .7 : mix(.4, 1, S.density)));
-  const per = mode ? Math.max(8, Math.round(count / GUIDES)) : H.c > .5 ? 14 : 7, locks = mode ? GUIDES : Math.min(pool.length - GUIDES, Math.round(count / per));
+  const per = mode ? Math.max(8, Math.round(count / GUIDES)) : H.c > .5 ? 14 : 7, locks = mode ? GUIDES : Math.min(pool.length, Math.round(count / per));
   const data = new Float32Array(locks * per * STRIDE), area = 3.2; let o = 0; seed = 99;
   for (let l = 0; l < locks; l++) {
-    const q = mode ? guides[l] : pool[pool.length - 1 - l], near = [[9, 0], [9, 0], [9, 0]];
+    let q = mode ? guides[l] : pool[l]; const near = [[99, 0], [99, 0], [99, 0]], own = sideOf(q, S); // follows guides on its own side of a parting
     if (mode) near[0] = [0, l]; else {
-      for (let i = 0; i < GUIDES; i++) { const a = guides[i].p, d = (a[0] - q.p[0]) ** 2 + (a[1] - q.p[1]) ** 2 + (a[2] - q.p[2]) ** 2; if (d < near[2][0]) { near[2] = [d, i]; near.sort((a, b) => a[0] - b[0]); } }
+      for (let i = 0; i < GUIDES; i++) { const a = guides[i].p, d = (a[0] - q.p[0]) ** 2 + (a[1] - q.p[1]) ** 2 + (a[2] - q.p[2]) ** 2 + (strand[i].side === own ? 0 : 9); if (d < near[2][0]) { near[2] = [d, i]; near.sort((a, b) => a[0] - b[0]); } }
     }
     const key = strand[near[0][1]].key, w = near.map(([d, i]) => mode && i !== l || strand[i].key !== key ? 0 : 1 / (d + 4e-4)), sum = w[0] + w[1] + w[2]; if (mode) { w[0] = 1; w[1] = w[2] = 0; } else w.forEach((v, i) => w[i] = v / sum);
+    // Hair on the two sides of a seam is combed apart, so it has to start right at the seam or a strip of scalp shows. Around a fringe the two overlap.
+    let back = 0; if (!mode && strand[near[0][1]].tie < 0) { const v = combDir(q, S); for (let h = .02; h < .13 && !back; h += .02) { const p = q.p.map((x, k) => x - v[k] * h), [az, el] = angles(p), over = sideOf({p, az, el}, S); if (over !== own && el > hairline(az)) back = h * .75 + (own === 3 || over === 3 ? .035 : 0); } if (back) q = {...q, p: q.p.map((x, k) => x - v[k] * back)}; }
     const root = [0, 1, 2].map(k => q.p[k] - near.reduce((s, [, i], j) => s + w[j] * guides[i].p[k], 0));
     const tie = strand[near[0][1]].tie, dTie = tie < 0 ? -1 : near.reduce((s, [, i], j) => s + (w[j] ? w[j] * strand[i].d : 0), 0);
     // Waves line up between neighbouring locks; tight curls do not.
-    const phase = mix(q.p[1] * 3 + q.p[2] * 2, rnd() * 6.283, clamp((H.c - .4) * 3) * .9 + .06), lockLen = mix(.86, 1, rnd()), lockSeed = rnd();
+    const phase = mix(q.p[1] * 3 + q.p[2] * 2, rnd() * 6.283, clamp((H.c - .4) * 3) * .9 + .06), lockLen = mix(.86, 1, rnd()), lockSeed = rnd(), turn = rnd() * 6.283, edge = tie < 0 && !mode ? smooth(9, 0, q.inset) * smooth(.3, .65, H.c) : 0; // curls start short at the hairline
     for (let c = 0; c < per; c++) {
-      const a = rnd() * 6.283, r = Math.sqrt(rnd());
-      data.set([near[0][1], near[1][1], near[2][1], tie < 0 ? 0 : GUIDES + tie, w[0], w[1], w[2], dTie, ...root, rnd(), Math.cos(a) * r, Math.sin(a) * r, mix(1, lockLen, Math.max(.5, H.clump)) * (1 - mix(.24, .1, H.clump) * rnd() ** 2), mode ? c % 3 : l % 3, phase, lockSeed, mode ? 1 : smooth(0, 9, q.inset)], o); o += STRIDE;
+      const a = turn + c * 2.4 + rnd() * .6, r = Math.sqrt((c + rnd()) / per); // an even fan, not a scatter
+      data.set([near[0][1], near[1][1], near[2][1], tie < 0 ? 0 : GUIDES + tie, w[0], w[1], w[2], dTie, ...root, rnd(), Math.cos(a) * r, Math.sin(a) * r, mix(1, lockLen, Math.max(.5, H.clump)) * (1 - mix(.24, .1, H.clump) * rnd() ** 2) * (1 - edge * mix(.35, .8, rnd())), mode ? c % 3 : l % 3, phase, lockSeed, mode ? 1 : smooth(0, 9, q.inset)], o); o += STRIDE;
     }
   }
   gl.bindBuffer(gl.ARRAY_BUFFER, hairBuf); gl.bufferData(gl.ARRAY_BUFFER, data, gl.DYNAMIC_DRAW);
@@ -820,7 +827,7 @@ function render(dt) {
   gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, w, h); gl.clearColor(...background, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, tShadow); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, tScalp);
   const common = u => { gl.uniform1i(u.uShadow, 2); gl.uniformMatrix4fv(u.uLight, false, LP); gl.uniform3fv(u.uKey, key); gl.uniform1f(u.uDepth, depth); gl.uniform3fv(u.uHair, rgb(S.color)); gl.uniform3fv(u.uEye, cam.eye); };
-  gl.useProgram(solid.p); { const u = solid.u; common(u); gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniformMatrix3fv(u.uHead, false, hr); gl.uniformMatrix3fv(u.uBody, false, br); gl.uniform3fv(u.uHeadT, headT); gl.uniform3fv(u.uBodyT, bodyT); gl.uniform1i(u.uScalp, 3); gl.uniform3fv(u.uSkin, rgb(S.skin)); gl.uniform3fv(u.uCloth, cloth); gl.uniform1f(u.uStubble, mix(.75, .98, S.density));
+  gl.useProgram(solid.p); { const u = solid.u; common(u); gl.uniformMatrix4fv(u.uVP, false, VP); gl.uniformMatrix3fv(u.uHead, false, hr); gl.uniformMatrix3fv(u.uBody, false, br); gl.uniform3fv(u.uHeadT, headT); gl.uniform3fv(u.uBodyT, bodyT); gl.uniform1i(u.uScalp, 3); gl.uniform3fv(u.uSkin, rgb(S.skin)); gl.uniform3fv(u.uCloth, cloth); gl.uniform1f(u.uStubble, mix(.94, .98, S.density));
     for (const [m, k] of [[headMesh, 0], [bodyMesh, 1]]) { gl.uniform1i(u.uKind, k); gl.bindVertexArray(m.vao); gl.drawElements(gl.TRIANGLES, m.count, gl.UNSIGNED_SHORT, 0); }
     gl.uniform1i(u.uKind, 2); gl.uniform3fv(u.uCloth, rgb('#c8261b')); gl.bindVertexArray(ringMesh.vao);
     const band = (p, d, r) => { const z = norm(d), x = norm(cross(Math.abs(z[1]) > .9 ? [1, 0, 0] : [0, 1, 0], z)), y = cross(z, x); gl.uniformMatrix3fv(u.uM, false, [...x, ...y, ...z].map(v => v * r)); gl.uniform3fv(u.uMT, p); gl.drawElements(gl.TRIANGLES, ringMesh.count, gl.UNSIGNED_SHORT, 0); };

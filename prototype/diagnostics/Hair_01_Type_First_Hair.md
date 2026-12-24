@@ -1,5 +1,5 @@
 # Hair 01: type-first hair
-Date: 2026-12-24. Page: [Hair Lab 0.5](../hair_lab.html).
+Date: 2026-12-24. Page: [Hair Lab 0.6](../hair_lab.html).
 
 ## The question
 Can hair be described the way it works in life (what grows, how long it is, how it is cut, then how it is worn) instead of picked from a list of finished hairstyles? And can it move like hair rather than sit like a helmet?
@@ -12,7 +12,7 @@ Can hair be described the way it works in life (what grows, how long it is, how 
 - **Drawing.** 4,000 to 42,000 visible strands follow the guides on the graphics card in locks that share a curl, with a shadow map for depth. The page draws fewer strands if frames stay slow.
 
 ## Checks
-`node prototype/checks/hair_lab.check.js` runs five independent parts side by side in Chromium. They cover: 13 looks settle, stay outside the head and body and keep their length; tails lag the head; hair does not tremble when the head turns; no strand twitches while the head is still; cling holds neighbours closer; wind carries the ends; slicked hair lies on the head; long hair clears the shoulders; twists hang close; the reach rules; and the controls, recipe loading, reload and page widths.
+`node prototype/checks/hair_lab.check.js` runs five independent parts side by side in Chromium. They cover: 13 looks settle, stay outside the head and body and keep their length; tails lag the head; hair does not tremble when the head turns; no strand twitches while the head is still; hair covers the scalp evenly at the lowest density; cling holds neighbours closer; wind carries the ends; slicked hair lies on the head; long hair clears the shoulders; twists hang close; the reach rules; and the controls, recipe loading, reload and page widths.
 
 Two faults found while building it, and why the code looks as it does:
 - Feeding 0.92 of the length correction back into velocity left free-hanging tails crumpled and never at rest. 0.5 settles.
@@ -51,8 +51,20 @@ Creator review: very long 3C hair with full density and layers twitched with the
 - **Why it was missed.** The rest check covers 13 looks and averages over all hair, which hides a few twitching strands. The new check follows the liveliest tip.
 - **Still moving.** Very long, fine hair combed straight up keeps a tremor of 1 to 3 mm per frame in its liveliest strand.
 
+## 0.6: how hair is spread over the scalp
+Creator review at 30% density: bare patches on the crown, a bald strip around the fringe, a wide zigzag parting and lone loops at the hairline. The number of strands is unchanged; only where they grow and which way they go.
+
+- **Bare patches.** Roots were scattered at random, which always leaves clumps and holes. Each root now goes where the largest gap is, and the hairs of a lock fan out evenly.
+- **Zigzag partings.** A lock took its side of the parting from the nearest guide strand, about 1 cm away. It now uses its own position.
+- **Bald strip at seams.** Hair on the two sides of a parting or fringe is combed apart. Hair beside a seam now starts at the seam, and overlaps around a fringe.
+- **Curls and partings.** Loose curls no longer split along a hard line; the direction turns gradually. Curls start short at the hairline.
+- **Scalp tint.** The painted scalp under thin hair is darker, which accounts for a small part of the gain.
+
+Bare scalp seen from above, 0.5 to 0.6: short 3C 5.8% to 0.3%, fringe 3.6% to 0.9%, centre parting 5.4% to 0.8%, short 4C 9.2% to 0.6%. The page takes about 0.7 s longer to load on the software renderer (5.6 to 6.2 s).
+
 ## Left open
-- Very long, fine hair combed straight up still trembles slightly at rest.
+- Very long, fine hair combed straight up takes many seconds to settle fully: 0.8 mm per frame after 5 s in one look, under 0.2 mm after 20 s.
+- Partings are now thin at every density. There is no setting for a wide, clean parting outside braids and twists.
 - Frame rate on a real graphics card has not been measured. Everything here ran on a software renderer.
 - Strands do not collide with each other. Volume comes from layered clearance and stiffness, so a crossed-over mass can pass through itself.
 - There are no shaped baby hairs.

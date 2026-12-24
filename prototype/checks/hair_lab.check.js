@@ -52,6 +52,18 @@ async function run() {
     check('the shoulder setting moves the ends front or back', lie.behind.front < .05 && lie.split.front > .1 && lie.front.front > lie.split.front + .15, [lie.behind, lie.split, lie.front].map(v => Math.round(v.front * 100) + '%').join(' ') + ' in front');
     check('twists hang close to the head instead of spreading', lie.twists < 1.12, `${(lie.twists * 12.3).toFixed(1)} cm out from the centre`);
     check('a ponytail swings behind the head instead of turning rigidly', r.lag > .25 && r.lag < 2, `${(r.lag * 57.3).toFixed(0)} degrees of lag`);
+    const bare = await page.evaluate(async () => { // share of the covered scalp showing skin from above, at the lowest density: skin painted green, hair black
+      const h = hairLab, out = {}, was = {...h.cam}, cut = {length: 10, layers: 0, sides: 'tapered', density: .3, skin: '#00ff00', color: '#000000'};
+      for (const [name, o] of Object.entries({'short 3C': {...cut, curl: 8, layers: 1}, 'fringe': {...cut, curl: 3, fringe: 'brow'}, 'centre parting': {...cut, curl: 3, comb: 'centre'}, 'short 4C': {...cut, curl: 11, length: 8}})) {
+        run(o, 1.2); Object.assign(h.cam, {yaw: Math.PI, pitch: 1.1, zoom: .5}); h.draw();
+        const v = document.getElementById('view'), c = document.createElement('canvas'), x = c.getContext('2d'); c.width = v.width; c.height = v.height; x.drawImage(v, 0, 0);
+        const d = x.getImageData(0, 0, c.width, c.height).data; let skin = 0, all = 0;
+        for (let i = 0; i < d.length; i += 4) { const g = d[i + 1] > 70 && d[i + 1] > 1.7 * d[i]; if (g) skin++; if (g || d[i] < 60 && d[i + 1] < 60 && d[i + 2] < 60) all++; }
+        out[name] = 100 * skin / all;
+      }
+      Object.assign(h.cam, was); run({skin: '#c98f6f', color: '#46291b'}, .1); return out;
+    });
+    check('hair covers the scalp evenly at the lowest density', Object.values(bare).every(v => v < 1.6), Object.entries(bare).map(([l, v]) => `${l} ${v.toFixed(1)}% bare`).join(', '));
     const twitch = await page.evaluate(() => { // the liveliest tip while nothing moves, in mm per frame: an average over all hair hides a few twitching strands
       const h = hairLab, N = h.N, out = {}, long = {curl: 8, density: 1, length: 95, layers: 1, sides: 'tapered'};
       for (const [name, o] of Object.entries({'very long 3C': long, 'the same, one length': {...long, layers: 0}, '70 cm 3C': {...long, length: 70, layers: .5}, 'straight, combed up': {curl: 0, strand: 'coarse', length: 45, layers: .1, comb: 'up', hold: .1, lift: 1, cling: .8}})) {
