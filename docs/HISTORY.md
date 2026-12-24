@@ -177,3 +177,6 @@ Trial reports name the git blobs they tested. Those exact files are still in the
 
 ## Hair 01 — Hair Lab 0.1
 [Hair Lab](../prototype/hair_lab.html) and [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md): hair described by type (curl pattern, strand, density), real length and cut, then styled by combing, tying, braiding or pinning simulated strands instead of choosing a finished hairstyle. Runs on Head 003R with no inputs and no libraries. Re-runnable browser checks are committed for the first time. A separate line of work: Trial 33 (second anatomical foundation) is still the next numbered trial. Not connected to the studios or the runtime.
+
+## Hair 01 — Hair Lab 0.2
+Inspected with ArtKit, then revised: strands are groomed along the scalp before they are simulated, so slicked hair lies flat, short hair stands and coily hair grows round; shoulders reshaped, with a choice of hair behind, in front or both. Findings and causes are in [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
