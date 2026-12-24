@@ -52,6 +52,12 @@ async function run() {
     check('the shoulder setting moves the ends front or back', lie.behind.front < .05 && lie.split.front > .1 && lie.front.front > lie.split.front + .15, [lie.behind, lie.split, lie.front].map(v => Math.round(v.front * 100) + '%').join(' ') + ' in front');
     check('twists hang close to the head instead of spreading', lie.twists < 1.12, `${(lie.twists * 12.3).toFixed(1)} cm out from the centre`);
     check('a ponytail swings behind the head instead of turning rigidly', r.lag > .25 && r.lag < 2, `${(r.lag * 57.3).toFixed(0)} degrees of lag`);
+    const shiver = await page.evaluate(() => { // how far tips tremble around their own smoothed path, seen from the head, while it turns and just after it stops
+      const h = hairLab, N = h.N, W = 9, record = n => { const all = []; for (let k = 0; k < n; k++) { h.step(1 / 120); const i = h.info(), R = i.headR, now = []; for (let g = 0; g < h.GUIDES; g += 5) { const a = (g * N + N - 1) * 3, w = [0, 1, 2].map(c => h.pos[a + c] - i.headT[c]); for (let c = 0; c < 3; c++) now.push(R[c] * w[0] + R[3 + c] * w[1] + R[6 + c] * w[2]); } all.push(now); } return all; };
+      const rough = all => { let s = 0, n = 0; for (let j = 0; j < all[0].length; j++) for (let k = W; k < all.length - W; k++) { let m = 0; for (let d = -W; d <= W; d++) m += all[k + d][j]; s += (all[k][j] - m / (2 * W + 1)) ** 2; n++; } return Math.sqrt(3 * s / n) * 123; };
+      const out = {}; for (const length of [5, 8, 20, 48]) { run({curl: 1, length}, 2); h.set({motion: 'look'}); const turn = rough(record(300)); h.set({motion: 'still'}); record(40); out[length] = Math.max(turn, rough(record(60))); } return out;
+    });
+    check('hair does not tremble when the head turns', shiver[5] < 1 && shiver[8] < 1 && shiver[20] < 2 && shiver[48] < 5, Object.entries(shiver).map(([l, v]) => `${l} cm hair ${v.toFixed(1)} mm`).join(', '));
     check('full cling holds neighbouring strands closer than none', r.cloth < r.loose * .9, `${(r.cloth * 12.3).toFixed(1)} cm against ${(r.loose * 12.3).toFixed(1)} cm apart`);
     check('wind carries the ends', r.windy - r.calm > .3, `${((r.windy - r.calm) * 12.3).toFixed(1)} cm`);
   }

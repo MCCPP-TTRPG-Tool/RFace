@@ -110,7 +110,7 @@ textarea{width:100%;height:110px;font:13px/1.4 ui-monospace,Consolas,monospace;b
 {
 'use strict';
 /* =====================================================================
-   RFace Hair Lab 0.3
+   RFace Hair Lab 0.4
    1. Recipe and hair physics derived from it
    2. Head: mesh, scalp region, collision shapes
    3. Styling: turns a recipe into guide strands (lengths, comb, ties)
@@ -427,6 +427,8 @@ function style() {
     g.kb = at(u => H.stiff * Math.exp(-u / (T ? S.tail === 'braid' ? .22 : H.stiffLen * .65 : H.stiffLen)));
     if (!T && g.over) for (let j = 1; j < N; j++) g.kb[j] = Math.max(g.kb[j], g.over[j] * (.12 + .75 * S.hold) * (1 - .8 * H.worn) * (1 - .5 * S.wet)); // how firmly each node keeps the direction before it
     g.gap = at((u, s) => g.off * (T ? 1 : smooth(0, Math.min(.6, g.L * .5), s))); // clearance from the skin, so upper layers lie on lower ones
+    const long = smooth(1.2, 5, T ? g.tail : g.L); g.calm = mix(0.5, 0.06, long); // short hair hardly swings; long hair does
+    g.keep = at(u => Math.exp(-(mix(3, .4, long) + 40 * Math.exp(-u / 0.5)) / 120)); // near the root a strand settles quickly
     if (T) g.room = at(u => T.radius * (.75 + (.95 + 2 * H.body + .7 * H.c) * smooth(0, .8, u) * (1 - .6 * smooth(.35, 1, u / g.tail))) * (.35 + .65 * g.rim)); // how far it may stray from its bundle
   });
   // Cloth links: neighbours on the same side of the part, joined node to node.
@@ -469,29 +471,29 @@ const toWorld = v => { const r = rot(v); return [r[0] + headT[0], r[1] + headT[1
 
 /* Push node a out of the head and body. Returns true on contact. */
 function collide(a, margin) {
-  let hit = false;
+  let hit = 0;
   const wx = pos[a] - headT[0], wy = pos[a + 1] - headT[1], wz = pos[a + 2] - headT[2], R = headR;
   if (wx * wx + wy * wy + wz * wz < 2.6) {
     const d = probe(headGrid, R[0] * wx + R[3] * wy + R[6] * wz, R[1] * wx + R[4] * wy + R[7] * wz, R[2] * wx + R[5] * wy + R[8] * wz) - margin;
     if (d < 0) {
-      const nx = hitN[0], ny = hitN[1], nz = hitN[2], m = Math.min(-d, .25) / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1); hit = true;
+      const nx = hitN[0], ny = hitN[1], nz = hitN[2], m = Math.min(-d, .25) / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1); hit = 1;
       pos[a] += (R[0] * nx + R[1] * ny + R[2] * nz) * m; pos[a + 1] += (R[3] * nx + R[4] * ny + R[5] * nz) * m; pos[a + 2] += (R[6] * nx + R[7] * ny + R[8] * nz) * m;
     }
   }
   if (pos[a + 1] < -.7) {
     const bx = pos[a] - bodyT[0], bz = pos[a + 2] - bodyT[2], d = probe(bodyGrid, bx * bodyC - bz * bodyS, pos[a + 1] - bodyT[1], bx * bodyS + bz * bodyC) - Math.min(margin, .12) - .015;
     if (d < 0) {
-      const nx = hitN[0], ny = hitN[1], nz = hitN[2], m = Math.min(-d, .2) / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1); hit = true;
+      const nx = hitN[0], ny = hitN[1], nz = hitN[2], m = Math.min(-d, .2) / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1); hit = 2;
       pos[a] += (nx * bodyC + nz * bodyS) * m; pos[a + 1] += ny * m; pos[a + 2] += (-nx * bodyS + nz * bodyC) * m;
     }
   }
   return hit;
 }
-const FEED = .5; // above about .9 free-hanging tails never settle; at 0 they whip
+const FEED = .5; // share of the length correction fed back up the strand. Above about .9 free-hanging tails never settle; at 0 they whip
 let hand = null; // {o, d, v, r}: pointer ray and velocity while ruffling
 const contact = new Uint8Array(G * N), fix = new Float32Array(G * N * 3);
 function step(dt) {
-  moveHead(dt); time += dt; old.set(pos); contact.fill(0);
+  const R0 = headR, T0 = headT; moveHead(dt); time += dt; old.set(pos); contact.fill(0);
   const drags = Math.exp(-dt * mix(4, 5, H.body)), gust = S.wind * 60 * (.55 + .45 * Math.sin(time * 1.3) * Math.sin(time * .7 + 1));
   // Predict, attach roots and ties
   for (let i = 0; i < G; i++) {
@@ -551,15 +553,22 @@ function step(dt) {
         const x = pos[a] - pos[a - 3], y = pos[a + 1] - pos[a - 2], z = pos[a + 2] - pos[a - 1], l = seg / (Math.sqrt(x * x + y * y + z * z) || 1e-6);
         if (!pass) fix[a] = fix[a + 1] = fix[a + 2] = 0; fix[a] += x * (l - 1); fix[a + 1] += y * (l - 1); fix[a + 2] += z * (l - 1);
         pos[a] = pos[a - 3] + x * l; pos[a + 1] = pos[a - 2] + y * l; pos[a + 2] = pos[a - 1] + z * l;
-        if (!pass && collide(a, g.gap[j])) contact[i * N + j] = 1;
+        if (!pass) contact[i * N + j] = collide(a, g.gap[j]);
       }
     }
   }
   // Velocities. Contact adds friction; the length correction is fed back up the strand so it swings instead of stiffening.
-  const inv = 1 / dt;
-  for (let i = 0; i < G; i++) for (let j = strand[i].first + 1; j < N; j++) {
-    const a = (i * N + j) * 3, fr = contact[i * N + j] ? .86 : 1;
-    for (let k = 0; k < 3; k++) { const v = (pos[a + k] - old[a + k] - (j < N - 1 ? fix[a + 3 + k] * FEED : 0)) * inv; vel[a + k] = clamp(v * fr, -26, 26); }
+  // Damping and friction work against the head's own motion, not the room: hair near the scalp is carried along, long ends stay free.
+  const inv = 1 / dt, R1 = headR, T1 = headT, Q = [0, 0, 0, 0, 0, 0, 0, 0, 0]; // Q turns last step's head into this one
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) Q[r * 3 + c] = R1[r * 3] * R0[c * 3] + R1[r * 3 + 1] * R0[c * 3 + 1] + R1[r * 3 + 2] * R0[c * 3 + 2];
+  for (let i = 0; i < G; i++) for (let g = strand[i], j = g.first + 1, held = 0, px = 0, py = 0, pz = 0; j < N; j++) {
+    const a = (i * N + j) * 3, tip = j < N - 1 ? FEED : 0, ox = old[a] - T0[0], oy = old[a + 1] - T0[1], oz = old[a + 2] - T0[2];
+    const cx = (Q[0] * ox + Q[1] * oy + Q[2] * oz + T1[0] - old[a]) * inv, cy = (Q[3] * ox + Q[4] * oy + Q[5] * oz + T1[1] - old[a + 1]) * inv, cz = (Q[6] * ox + Q[7] * oy + Q[8] * oz + T1[2] - old[a + 2]) * inv;
+    const touch = contact[i * N + j], keep = g.keep[j] * (touch === 1 ? .86 : 1), slow = touch === 2 ? .86 : 1;
+    let x = (pos[a] - old[a] - (tip && fix[a + 3] * tip)) * inv * slow - cx, y = (pos[a + 1] - old[a + 1] - (tip && fix[a + 4] * tip)) * inv * slow - cy, z = (pos[a + 2] - old[a + 2] - (tip && fix[a + 5] * tip)) * inv * slow - cz;
+    x = (x + (px - x) * g.calm * held) * keep; y = (y + (py - y) * g.calm * held) * keep; z = (z + (pz - z) * g.calm * held) * keep; held = 1; // a strand resists being bent quickly
+    px = x; py = y; pz = z;
+    vel[a] = clamp(x + cx, -26, 26); vel[a + 1] = clamp(y + cy, -26, 26); vel[a + 2] = clamp(z + cz, -26, 26);
   }
 }
 

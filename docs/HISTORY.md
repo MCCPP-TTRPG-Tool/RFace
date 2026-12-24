@@ -183,3 +183,6 @@ Inspected with ArtKit, then revised: strands are groomed along the scalp before 
 
 ## Hair 01 — Hair Lab 0.3
 Smooth, feathered hairline; shine that keeps the hair's colour; twists that hang close to the head. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
+
+## Hair 01 — Hair Lab 0.4
+Creator review found that hair wobbled and short hair vibrated when the head moved. Strands now damp their own bending, by length. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
