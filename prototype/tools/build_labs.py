@@ -32,6 +32,8 @@ script = swap(script, [
     (', bodyGrid = bake(bodyDist, [-1.8, -6.7, -1.2], [3.6, 6.1, 2.2], .08)', ''),
     ("if (part && pos[a + 1] < -.8 && pos[a + 1] > -2.5)", "const up = part ? pos[a + 1] - bodyT[1] : 0; if (part && up < -.8 && up > -2.5)"),
     ('smooth(-.8, -1, pos[a + 1]) * smooth(-2.5, -2.2, pos[a + 1])', 'smooth(-.8, -1, up) * smooth(-2.5, -2.2, up)'),
+    ('keep = g.keep[j] * (touch === 1 ? rub : 1), slow = touch === 2 ? rub : 1;', 'keep = g.keep[j] * (touch === 1 ? rub : 1), slow = touch === 2 ? rub : 1; let sx = 0, sy = 0, sz = 0; if (touch === 2) { const m = Host.carried(old[a], old[a + 1], old[a + 2]), k = inv * (1 - slow); sx = m[0] * k; sy = m[1] * k; sz = m[2] * k; }'),
+    ('inv * slow - cx,', 'inv * slow + sx - cx,'), ('inv * slow - cy,', 'inv * slow + sy - cy,'), ('inv * slow - cz;', 'inv * slow + sz - cz;'),
     ('br = [cb, 0, -sb, 0, 1, 0, sb, 0, cb];', 'C = Host.chest, br = [C[0], C[4], C[8], C[1], C[5], C[9], C[2], C[6], C[10]];'),
     ('const hr = cols(headR), cb = Math.cos(bodyYaw), sb = Math.sin(bodyYaw), ', 'gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tPos); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tNor); const hr = cols(headR), '),
     ('function drawHead({w, h, VP: world, key, size, depth, LP}, at) {', 'function drawHead({w, h, VP: world, key, size, depth, LP}, at, only = null) { // only: just the shadow it throws on everything else'),
