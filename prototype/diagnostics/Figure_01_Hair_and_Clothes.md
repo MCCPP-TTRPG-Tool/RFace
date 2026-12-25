@@ -53,8 +53,14 @@ Holes at the arms and chest, and folds (from two more of the user's pictures):
 - **Arms came out of their sleeves.** Changing from one movement to another moved the wrists about a metre in one frame, and the sleeves were left behind. In a crowd, that broken outfit was then copied onto everyone. Limbs now travel to the new movement over 0.9 seconds.
 - **Skin showed at the armhole and elbow.** Skin is tucked in where cloth covers it, but the test only looked at one piece of the garment at a time, and looked up and down even along an arm held out sideways. It now looks along the limb, and at every piece near the shoulder joint.
 - **Folds locked together.** Folds that had already crossed kept pushing on each other. They now let go, and folds are noticed a little earlier. Threads passing through their own garment, before and after: dress 7-8% to about 4-5%, full satin gown 28% to 15%, skirt 17% to 10%, very loose top unchanged at 9%. It costs 1 to 5 ms a frame. Crossings are fewer, not gone.
-- Still seen: a sliver of skin deep in the armpit of short sleeves with arms raised.
 - Tried and dropped: sliding crossed folds apart along the line where they cross (no better in either direction), a firmer push between folds, looking every frame (costs too much on a gown), and letting the whole armhole rest on the arm (loose sleeves twisted).
+
+Tangled gowns:
+- **The cause.** A gust went from nothing to full in one frame and threw one side of the skirt straight through the other. In life the air between two folds has to be squeezed out first. Folds now feel that cushion from about 4 cm apart, and a gust builds over about a second.
+- **Threads passing through their own garment**, average over sway in full wind, a turn, then standing: gown 15.7% to 2.6%, skirt 7.9% to 0.9%, dress 4.7% to 3.0%, coat over shirt 10.3% to 4.9%. The cost is the same: a faster search for crossed folds pays for the cushion.
+- **Hair under a dress in full wind** fell from about 9% to 1%, because the cloth no longer folds over it.
+- **Specks on the shoulder and elbow.** The test for covered skin looked up and down even on top of a shoulder, and only 2.7 cm around, about one thread point. It now looks across the shoulder, and 4 cm around. In 12 outfits standing, walking and reaching, no holes were found.
+- Tried and dropped: finding the whole patch that has passed through and drawing it back (no better, and one setting tore the gown apart), fewer steps a frame (stretches the gown), skipping body checks for cloth far away (no faster), a wider cushion (fewer crossings still, but the cloth stretches). No cushion between a sleeve and the body of the garment: it opened the armpit.
 
 Tried and dropped: having each point remember which side of a neighbouring fold it is on. It locked folds on the wrong side and pulled a wrap open.
 
