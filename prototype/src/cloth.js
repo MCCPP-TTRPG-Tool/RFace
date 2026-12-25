@@ -10,12 +10,12 @@ const CM = 1 / 12.3, METRE = .123, GRAVITY = 9.81 / METRE, F = Figure;
 /* Collects points, and the rules between them, while a garment is being cut and sewn. */
 function maker() {
   const P = [], uv = [], piece = [], stretch = [], bend = [], tris = [], area = [], free = [];
-  const m = {P, uv, piece, stretch, bend, tris, area, free, tags: {},
+  const m = {P, uv, piece, stretch, bend, tris, area, free, flat: [], tags: {},
     point(p, u, v, k) { P.push(...p); uv.push(u, v); piece.push(k); area.push(0); return P.length / 3 - 1; },
     // dir: 0 along the warp (down the garment), 1 along the weft (around it), 2 across both. ease > 1: longer cloth sewn into a shorter seam.
     join(a, b, rest, dir) { if (a !== b) stretch.push([a, b, rest, dir]); },
     fold(a, b, c, l0, l1, dir) { if (a !== b && b !== c && a !== c) bend.push([a, b, c, l0, l1, dir]); },
-    tri(a, b, c, s) { if (a !== b && b !== c && a !== c) { tris.push(a, b, c); for (const q of [a, b, c]) area[q] += s / 3; } },
+    tri(a, b, c, s, A = [0, 0], B = A, D = A) { if (a !== b && b !== c && a !== c) { tris.push(a, b, c); m.flat.push(...A, ...B, ...D); for (const q of [a, b, c]) area[q] += s / 3; } },
     /* A piece laid out as rows (down) by columns (across). ids[r][c] are points, flat[r][c] their place on the flat pattern in units. */
     sew(ids, flat, loop, cone = 0) {
       const from = tris.length;
@@ -26,13 +26,13 @@ function maker() {
         const right = c + 1 < C, below = r + 1 < R; if (right) m.join(ids[r][c], ids[r][c + 1], near(r, c, r, c + 1), 1); if (below) m.join(ids[r][c], ids[r + 1][c], near(r, c, r + 1, c), 0);
         if (right && below) { m.join(ids[r][c], ids[r + 1][c + 1], near(r, c, r + 1, c + 1), 2); m.join(ids[r][c + 1], ids[r + 1][c], near(r, c + 1, r + 1, c), 2);
           const s = (near(r, c, r, c + 1) + near(r + 1, c, r + 1, c + 1)) / 2 * (Math.abs(flat[r][c][1] - flat[r + 1][c][1]) + Math.abs(flat[r][c + 1][1] - flat[r + 1][c + 1][1])) / 4;
-          if ((r + c) & 1) { m.tri(ids[r][c], ids[r + 1][c], ids[r][c + 1], s); m.tri(ids[r][c + 1], ids[r + 1][c], ids[r + 1][c + 1], s); } else { m.tri(ids[r][c], ids[r + 1][c], ids[r + 1][c + 1], s); m.tri(ids[r][c], ids[r + 1][c + 1], ids[r][c + 1], s); } }
+          const a = ids[r][c], b = ids[r][c + 1], d = ids[r + 1][c], e = ids[r + 1][c + 1], A = flat[r][c], B = flat[r][c + 1], D = flat[r + 1][c], E = flat[r + 1][c + 1]; if ((r + c) & 1) { m.tri(a, d, b, s, A, D, B); m.tri(b, d, e, s, B, D, E); } else { m.tri(a, d, e, s, A, D, E); m.tri(a, e, b, s, A, E, B); } }
         if (r + 2 < R) m.fold(ids[r][c], ids[r + 1][c], ids[r + 2][c], near(r, c, r + 1, c), near(r + 1, c, r + 2, c), 0);
         if (c + 2 < C) m.fold(ids[r][c], ids[r][c + 1], ids[r][c + 2], near(r, c, r, c + 1), near(r, c + 1, r, c + 2), 1);
       }
       if (loop) for (let r = 0; r < R; r++) { const l = near(r, 0, r, 1); m.fold(ids[r][C - 2], ids[r][0], ids[r][1], l, l, 1); } // a tube: its last column is its first
       let out = 0; for (let t = from; t < tris.length; t += 3) { const p = k => P.slice(tris[t + k] * 3, tris[t + k] * 3 + 3), a = p(0), b = p(1), c = p(2), u = b.map((v, k) => v - a[k]), v = c.map((q, k) => q - a[k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], e = .02, [x, y, z] = [0, 1, 2].map(k => (a[k] + b[k] + c[k]) / 3); out += n[0] * (F.dist(x + e, y, z) - F.dist(x - e, y, z)) + n[1] * (F.dist(x, y + e, z) - F.dist(x, y - e, z)) + n[2] * (F.dist(x, y, z + e) - F.dist(x, y, z - e)); }
-      if (out < 0) for (let t = from; t < tris.length; t += 3) [tris[t + 1], tris[t + 2]] = [tris[t + 2], tris[t + 1]]; // every piece shows its right side outward
+      if (out < 0) for (let t = from; t < tris.length; t += 3) { [tris[t + 1], tris[t + 2]] = [tris[t + 2], tris[t + 1]]; const f = t * 2, F2 = this.flat; [F2[f + 2], F2[f + 3], F2[f + 4], F2[f + 5]] = [F2[f + 4], F2[f + 5], F2[f + 2], F2[f + 3]]; } // every piece shows its right side outward
     }};
   return m;
 }
@@ -40,13 +40,13 @@ const around = (y, th, gap) => { const [a, b, c] = F.ring(y); return [Math.sin(t
 let room = .34, layer = 0; // cloth rests a few millimetres off the skin and outside whatever is under it, so every piece is cut that much longer round
 const girth = y => F.girth(y) + room;
 const fitGap = (y, w) => Math.max(.04, (w - F.girth(y)) / (2 * Math.PI)); // how far off the body a ring of cloth of length w sits
-const SHOULDER = {neck: [.5, -1.27], tip: [1.46, -1.42]}, UNDERARM = -2.62, WAIST = -4.25, HIP = -5.7, CROTCH = -6.78;
+const SHOULDER = {neck: [.5, -1.27], tip: [1.44, -1.56]}, UNDERARM = -2.62, WAIST = -4.25, HIP = -5.7, CROTCH = -6.78;
 
 /* Body of a top, dress or coat, with its sleeves. Every garment that covers the chest is these pieces with different numbers. */
 function bodice(m, g, res) {
   const ease = g.ease * CM, chest = girth(-2.9) + ease, half = Math.max(8, Math.round(chest / 4 / res)), cols = half * 2, straight = g.sleeve === 'straight';
   const under = UNDERARM - clamp((g.ease - 6) / 40) * .55 - (straight ? .35 : 0), hem = Math.min(under - .5, -1.35 - g.length * CM), down = Math.max(4, Math.round((under - hem) / res)), up = Math.max(5, Math.round((SHOULDER.tip[1] - under) / res * .92)), rows = down + up;
-  const open = g.front !== 'closed', lap = g.front === 'wrap' ? .62 : g.front === 'open' ? -.02 : open ? .1 : 0; // how far each front reaches past the middle, as a share of the half width
+  const open = g.front !== 'closed', lap = g.front === 'wrap' ? .62 : g.front === 'open' ? -.02 : open ? .2 : 0; // how far each front reaches past the middle, as a share of the half width
   const tip = SHOULDER.tip[0] + clamp((g.ease - 8) / 40) * .55 + (straight ? .25 : 0), neckW = SHOULDER.neck[0] + .1 + g.neckWide * .55;
   // Width of a quarter of the garment at a height: straight from the chest, or taken in to the waist with darts; then flared or let out over the hip.
   const quarter = y => { const box = chest / 4, body = (girth(clamp(y, -5.7, -2.9)) + ease * (y < WAIST ? .75 : .9)) / 4, fit = mix(box, Math.min(body, box * 1.2), g.shape * smooth(-2.9, -3.4, y)), over = (girth(clamp(y, -5.75, WAIST)) + 4 * CM) / 4; return Math.max(fit, y < WAIST ? over : 0) + Math.max(0, (g.shape > .5 ? WAIST : -2.9) - y) * g.flare * Math.PI / 2; };
@@ -63,7 +63,7 @@ function bodice(m, g, res) {
         if (r > down) { // the top edge runs up the shoulder and dips around the neck
           const t = (r - down) / up, top = ax > neckW ? mix(SHOULDER.neck[1], SHOULDER.tip[1], clamp((ax - neckW) / Math.max(.1, tip - neckW))) : front && g.neck === 'v' ? mix(SHOULDER.neck[1] - g.neckDeep * 2.1 - .12, SHOULDER.neck[1], ax / neckW) : SHOULDER.neck[1] - (front ? .12 + g.neckDeep * 2.1 : .08 + g.neckDeep * .35) * Math.sqrt(Math.max(0, 1 - (ax / neckW) ** 2)); y = mix(under, top, t); if (part) y = mix(under, mix(SHOULDER.neck[1], SHOULDER.tip[1], clamp((ax - neckW) / Math.max(.1, tip - neckW))), t); }
         const wide = r <= down ? w * 4 : quarter(under) * 4, gap = fitGap(clamp(y, HIP - .3, -2.3), wide) + (part && u * part < .12 ? (part > 0 ? .1 : .04) : 0) + .03; let p;
-        if (y < -2.2) p = around(y, 0, gap); const th = u * Math.PI / 2; if (y < -2.2) p = around(Math.max(y, -6.4), front ? th : Math.PI - th, gap + Math.max(0, -6.4 - y) * (.02 + g.flare)), p[1] = y;
+        if (y < -2.2) p = around(y, 0, gap); const th = u * Math.PI / 2; if (y < -2.2) p = around(Math.max(y, -6.4), front ? th : Math.PI - th, gap), p[1] = y;
         const chestZ = (() => { const [a, b, q] = F.ring(clamp(y, -5, -1.7)); return q + z * (b + .1 + layer * .13) * Math.sqrt(Math.max(.04, 1 - (x / (a + .35 + layer * .13)) ** 2)); })(), flatP = [x, y, mix(chestZ, -.17 + z * (.06 + layer * .05), smooth(-1.95, -1.25, y) * (ax > neckW * .8 ? 1 : .55))], k = smooth(-2.75, -2.2, y); p = p ? p.map((q, i) => mix(q, flatP[i], k)) : flatP; p[1] += layer * .07 * k;
         row.push([p, x, y]); f.push([x, y]);
       }
@@ -75,39 +75,43 @@ function bodice(m, g, res) {
   const place = (Q, k) => { Q.ids = Q.ids.map(row => row.map(([p, x, y]) => m.point(p, x, y, k))); };
   place(back, 0);
   const seamL = [], seamR = []; // side and armhole edges, shared where they are sewn
-  const sewn = new Set(); fronts.forEach((Q, q) => { const left = !open || q === 1, right = !open || q === 0; // left: the wearer's left, +x
+  fronts.forEach((Q, q) => { const left = !open || q === 1, right = !open || q === 0; // left: the wearer's left, +x
     Q.ids = Q.ids.map((row, r) => row.map(([p, x, y], c) => { const sideSeam = r <= down, outer = c === Q.n && left ? back.ids[r][cols] : c === 0 && right ? back.ids[r][0] : -1; if (outer >= 0 && sideSeam) return outer;
-      if (r === rows && Math.abs(x) >= neckW - .03) { let best = 0, at = 9; back.ids[rows].forEach((id, k) => { const d = Math.abs(back.flat[rows][k][0] - x); if (d < at) { at = d; best = id; } }); if (at < res * .62 && !sewn.has(best + ',' + q)) { sewn.add(best + ',' + q); return best; } const id = m.point(m.P.slice(best * 3, best * 3 + 3), x, y, 1 + q); m.join(id, best, .04, 0); return id; } // shoulder seam
+      if (r === rows && Math.abs(x) >= neckW - .03) { let best = 0, at = 9; back.ids[rows].forEach((id, k) => { const d = Math.abs(back.flat[rows][k][0] - x); if (d < at) { at = d; best = id; } }); return best; } // shoulder seam
       return m.point(p, x, y, 1 + q); })); });
   // Uneven columns can leave two front points on one back point at the shoulder; the maker ignores such empty edges.
   m.sew(back.ids, back.flat, false, down); fronts.forEach(Q => m.sew(Q.ids, Q.flat, false, open ? 0 : down));
   for (let r = 0; r <= down; r++) { const A = back.ids[r], bL = open ? fronts[1] : fronts[0], bR = fronts[0], l = quarter(0) / half; m.fold(A[cols - 1], A[cols], bL.ids[r][bL.n - 1], l, l, 1); m.fold(A[1], A[0], bR.ids[r][1], l, l, 1); }
   m.tags.hem = [...back.ids[0], ...fronts.flatMap(Q => Q.ids[0])]; m.tags.waist = []; const wr = Math.round((WAIST - hem) / (under - hem) * down); if (wr >= 0 && wr <= down) m.tags.waist = [...back.ids[wr], ...fronts.flatMap(Q => Q.ids[wr])];
   const edgeL = [], edgeR = []; if (open) for (let q = 0; q <= rows; q++) if (fronts[1].flat[q][0][1] >= low - .02) { edgeR.push(fronts[0].ids[q][fronts[0].n]); edgeL.unshift(fronts[1].ids[q][0]); }
-  const nape = back.ids[rows].filter((_, c) => Math.abs(back.flat[rows][c][0]) < neckW + .05); m.tags.neck = open ? [...edgeR, ...nape, ...edgeL] : [...nape, ...fronts[0].ids[rows].filter((_, c) => Math.abs(fronts[0].flat[rows][c][0]) < neckW + .05)]; m.tags.top = {back, fronts, down, rows, neckW};
+  const nape = back.ids[rows].filter((_, c) => Math.abs(back.flat[rows][c][0]) < neckW + .05); if (open) { const i = nape.lastIndexOf(edgeR[edgeR.length - 1]); if (i >= 0) nape.splice(0, i + 1); const j = nape.indexOf(edgeL[0]); if (j >= 0) nape.splice(j); } // the front edges meet the back neck at the shoulder seam, once
+  m.tags.neck = open ? [...edgeR, ...nape, ...edgeL] : [...nape, ...fronts[0].ids[rows].filter((_, c) => Math.abs(fronts[0].flat[rows][c][0]) < neckW + .05)]; m.tags.top = {back, fronts, down, rows, neckW};
   if (open && g.front !== 'open') { // buttons down the middle, or a wrap held at the waist
-    const [A, B] = fronts, mid = Q => Q.ids.map((row, r) => { let b = 0; Q.flat[r].forEach((f, c) => { if (Math.abs(f[0]) < Math.abs(Q.flat[r][b][0])) b = c; }); return row[b]; }), a = mid(A), b = mid(B); m.tags.buttons = [];
-    const top = g.front === 'wrap' ? Math.round(rows * .62) : rows, step = Math.max(1, Math.round(8.5 * CM / res)), from = Math.round((1 - g.done) * (rows - 1)); for (let r = rows - (g.front === 'wrap' ? 0 : 1); r >= 0; r -= step) if (g.front === 'wrap' ? wr >= 0 && Math.abs(r - wr) <= step * .6 : r <= rows - 1 - Math.round((1 - g.done) * (rows - 1)) && r > 1) m.tags.buttons.push([a[r], b[r]]);
+    const [A, B] = fronts, mid = Q => Q.ids.map((row, r) => { let b = 0; Q.flat[r].forEach((f, c) => { if (Math.abs(f[0]) < Math.abs(Q.flat[r][b][0])) b = c; }); return row[b]; }), a = mid(A), b = mid(B); m.tags.buttons = []; m.tags.studs = [];
+    const top = g.front === 'wrap' ? Math.round(rows * .62) : rows, step = Math.max(1, Math.round(8.5 * CM / res)), last = Math.floor(rows - 1 - (1 - g.done) * (rows - 1)); let high = 0; for (let r = 0; r <= rows; r++) if (Math.abs(A.flat[r][A.n][0]) <= slit * halfAt(0, 0) + .2 && A.flat[r][A.n][1] <= low) high = r;
+    // Between buttons a placket lies flat, so every row up to the top button is held; the buttons themselves are drawn.
+    if (g.front === 'wrap') { for (let r = 0; r <= rows; r++) if (wr >= 0 && Math.abs(r - wr) <= 1) m.tags.buttons.push([a[r], b[r]]); } else for (let r = Math.min(last, high), k = 0; r > 1; r--, k++) { m.tags.buttons.push([a[r], b[r]]); if (k % step === 0) m.tags.studs.push(b[r]); }
     if (g.front === 'wrap' && !m.tags.buttons.length) m.tags.buttons.push([a[Math.max(0, wr)], b[Math.max(0, wr)]]);
   }
   if (g.sleeve !== 'none') for (const s of [1, -1]) { // sleeve: a tapering tube sewn into the armhole
     const fr = s > 0 ? fronts[fronts.length - 1] : fronts[0], bc = s > 0 ? cols : 0, fc = s > 0 ? fr.n : 0, loop = []; for (let r = down; r <= rows; r++) loop.push(back.ids[r][bc]); for (let r = rows - 1; r > down; r--) loop.push(fr.ids[r][fc]);
-    const seen = [...new Set(loop)], n = seen.length, bone = s > 0 ? F.L : F.R, len = Math.max(.35, g.sleeveLen * (straight ? 4.5 : 4.95)), wide = room + (straight ? 2.6 + g.sleeveWide * 3.4 : 2.85 + ease * .22 + g.sleeveWide * 2.4), cuff = straight ? wide : mix(room + 1.6 + g.sleeveWide * 3.2, wide, clamp(1.1 - g.sleeveLen)), cap = straight ? .02 : .95, k = Math.max(3, Math.round((len + cap * .7) / res));
+    const seen = [...new Set(loop)], n = seen.length, low = mix(under, SHOULDER.tip[1], .3); seen.forEach(i => { if (m.P[i * 3 + 1] > low) (m.tags.onArm ||= new Map()).set(i, s > 0 ? 1 : 2); }); const bone = s > 0 ? F.L : F.R, past = tip - SHOULDER.tip[0], len = Math.max(.35, g.sleeveLen * 4.95 - past), wide = room + (straight ? 2.6 + g.sleeveWide * 3.4 : 2.85 + ease * .22 + g.sleeveWide * 2.4), cuff = straight ? wide : mix(room + 1.6 + g.sleeveWide * 3.2, wide, clamp(1.1 - g.sleeveLen)), cap = straight ? .02 : .48, k = Math.max(3, Math.round((len + cap * .7) / res));
     const dir = [bone.E[0] - bone.S[0], bone.E[1] - bone.S[1], 0], dl = Math.hypot(...dir), ax = dir.map(v => v / dl), upv = [-ax[1] * s, ax[0] * s, 0], ids = [], flat = []; if (upv[1] < 0) { upv[0] *= -1; upv[1] *= -1; }
     for (let r = 0; r <= k; r++) { const t = r / k, w = mix(wide, cuff, smooth(0, 1, t)), row = [], f = [], rad = Math.max(w / (2 * Math.PI), .42 + layer * .09);
       for (let c = 0; c <= n; c++) { const q = c / n, a = q * 2 * Math.PI, crown = cap * Math.sin(q * Math.PI) ** 2; f.push([(q - .5) * w, crown - t * (len + crown)]);
         if (c === n) { row.push(row[0]); continue; } if (!r) { row.push(seen[c]); continue; }
-        const at = .42 + len - (1 - t) * (len + crown * .8), z = -Math.sin(a) * rad, uq = -Math.cos(a) * rad; row.push(m.point([0, 1, 2].map(i => bone.S[i] + ax[i] * at + upv[i] * uq + (i === 2 ? z : 0)), (q - .5) * w, crown - t * (len + crown), s > 0 ? 4 : 5)); }
+        const at = .42 + past * 1.15 + len - (1 - t) * (len + crown * .8), z = -Math.sin(a) * rad, uq = -Math.cos(a) * rad; row.push(m.point([0, 1, 2].map(i => bone.S[i] + ax[i] * at + upv[i] * uq + (i === 2 ? z : 0)), (q - .5) * w, crown - t * (len + crown), s > 0 ? 4 : 5)); }
       ids.push(row); flat.push(f); }
     m.sew(ids, flat, true); (m.tags.cuffs ||= []).push(ids[k].slice(0, n));
   }
-  if (g.collar > .02) { // a standing band on the neck edge, longer as it rises so it can fold over
-    const edge = open ? [...edgeR, ...nape, ...edgeL] : [...back.ids[rows].filter((_, c) => Math.abs(back.flat[rows][c][0]) < neckW), ...fronts[0].ids[rows].filter((_, c) => Math.abs(fronts[0].flat[rows][c][0]) < neckW).reverse()];
-    const line = edge.filter((v, i) => i === 0 || v !== edge[i - 1]), n = line.length - 1, k = Math.max(2, Math.round(g.collar * 9 * CM / res)), ids = [line], P = i => m.P.slice(i * 3, i * 3 + 3), len = [0]; for (let c = 1; c <= n; c++) { const a = P(line[c - 1]), b = P(line[c]); len.push(len[c - 1] + Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])); }
-    const flat = [len.map(l => [l, 0])]; for (let r = 1; r <= k; r++) { const h = r * g.collar * 9 * CM / k; ids.push(line.map((id, c) => { const p = P(id), o = Math.hypot(p[0], p[2] + .17) || 1; return m.point([p[0] + p[0] / o * h * .12, p[1] + h * .95, p[2] + (p[2] + .17) / o * h * .12], len[c], h, 6); })); flat.push(len.map(l => [l * (1 + .05 * r / k), h])); }
-    if (!open) { ids.forEach(row => row.push(row[0])); flat.forEach(row => row.push([row[n][0] + res, row[n][1]])); } m.sew(ids, flat, !open); m.tags.collar = ids.flat();
+  if (g.collar > .02) { // a collar stands up from the neck edge and, once tall enough, turns over and falls. Its lining holds that shape.
+    const edge = open ? m.tags.neck : [...back.ids[rows].filter((_, c) => Math.abs(back.flat[rows][c][0]) < neckW), ...fronts[0].ids[rows].filter((_, c) => Math.abs(fronts[0].flat[rows][c][0]) < neckW).reverse()], line = edge.filter((v, i) => i === 0 || v !== edge[i - 1]); if (!open && line[line.length - 1] === line[0]) line.pop();
+    const n = line.length, tall = g.collar * 9 * CM, stand = Math.min(tall, 2.2 * CM + tall * .16), k = Math.max(2, Math.round(tall / (res * .7))), P = i => m.P.slice(i * 3, i * 3 + 3), ids = [line.slice()], flat = [line.map((_, c) => [c * res, 0])]; m.tags.shape = [];
+    for (let r = 1; r <= k; r++) { const row = []; line.forEach((id, c) => { const p = P(id), end = open ? Math.min(c, n - 1 - c) / (n * .22) : 1, full = clamp(.25 + .75 * end), h = r / k * tall * full, st = stand * full, up = h <= st ? h : st - (h - st) * .82, away = h <= st ? h * .1 : .07 + st * .1 + (h - st) * .5, l = Math.hypot(p[0], p[2] + .17) || 1, off = [p[0] / l * away, up, (p[2] + .17) / l * away], i = m.point(p.map((v, q) => v + off[q]), c * res, h, 6); m.tags.shape.push([i, id, ...off]); row.push(i); }); ids.push(row); flat.push(line.map((_, c) => [c * res, r / k * tall])); }
+    if (!open) { ids.forEach(row => row.push(row[0])); flat.forEach(row => row.push([row[n - 1][0] + res, row[n - 1][1]])); } const from = stretch0(m), bends = m.bend.length; m.sew(ids, flat, !open); m.bend.length = bends; for (let e = from; e < m.stretch.length; e++) { const q = m.stretch[e], a = P(q[0]), b = P(q[1]); q[2] = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]); } m.tags.hem.push(...ids[k]);
   }
 }
+const stretch0 = m => m.stretch.length;
 /* Skirt: one ring of cloth from the waist. flare 0 is a tube over the hip, 1 a full circle; gathers sew extra width into the same waist. */
 function skirt(m, g, res, top) {
   const y0 = top ? top.y : WAIST - g.rise * CM, len = Math.max(.8, g.length * CM), band = girth(y0) + (top ? 0 : .06), full = 1 + g.gather * 1.6, hemW = band * full + 2 * Math.PI * len * g.flare, n = top ? top.ids.length : Math.max(24, Math.round(Math.min(hemW, band * 2.4) / res / 1.15)), k = Math.max(4, Math.round(len / res));
@@ -136,10 +140,10 @@ function trousers(m, g, res) {
 function build(g, fabric, res, order) {
   const m = maker(); layer = order; room = .34 + order * .5; const covers = g.covers; if (covers === 'swatch') g.make(m, res); else
   if (covers === 'top') bodice(m, g, res); else if (covers === 'skirt') skirt(m, g, res); else if (covers === 'legs') trousers(m, g, res);
-  const n = m.P.length / 3, X = Float32Array.from(m.P), E = m.stretch.length, B = m.bend.length, c = {g, fabric, n, order, pos: X, first: X.slice(), nudge: new Float32Array(n * 3), vel: new Float32Array(n * 3), nor: new Float32Array(n * 3), uv: Float32Array.from(m.uv), piece: Uint8Array.from(m.piece), tris: Uint32Array.from(m.tris), tags: m.tags,
+  const n = m.P.length / 3, X = Float32Array.from(m.P), E = m.stretch.length, B = m.bend.length, c = {g, fabric, n, order, pos: X, first: X.slice(), nudge: new Float32Array(n * 3), vel: new Float32Array(n * 3), nor: new Float32Array(n * 3), uv: Float32Array.from(m.uv), piece: Uint8Array.from(m.piece), tris: Uint32Array.from(m.tris), flat: Float32Array.from(m.flat), tags: m.tags,
     ei: new Uint32Array(E * 2), rest: new Float32Array(E), pull: new Float32Array(E), push: new Float32Array(E), bi: new Uint32Array(B * 3), bk: new Float32Array(B), bq: new Float32Array(B), inv: new Float32Array(n), area: Float32Array.from(m.area), hit: new Float32Array(n), wet: 0, sail: 1, lift: new Float32Array(n), res, dir: Uint8Array.from(m.stretch, e => e[3])};
   m.stretch.forEach(([a, b, l, d], i) => { c.ei[i * 2] = a; c.ei[i * 2 + 1] = b; c.rest[i] = Math.max(.01, l); }); m.bend.forEach(([a, b, d, l0, l1], i) => { c.bi.set([a, b, d], i * 3); c.bq[i] = l0 / Math.max(1e-4, l0 + l1); c.bk[i] = (l0 + l1) / 2; });
-  c.firm = new Set([...(m.tags.band || []), ...(m.tags.neck || [])]); c.span = c.bk.slice(); c.bdir = Uint8Array.from(m.bend, b => b[5]); c.masks = Array.from({length: n}, (_, i) => { const p = c.piece[i]; const low = m.P[i * 3 + 1] < -3.7 ? 64 : 0, far = -m.uv[i * 2 + 1] > 1.4 ? 32 : 0; return p === 4 ? 1 | far : p === 5 ? 2 | far : p === 9 ? 8 | 32 : p === 10 ? 16 | 32 : p === 8 ? 4 | 32 : 4 | 32 | low | (m.P[i * 3 + 1] > -2.15 && Math.abs(m.P[i * 3]) > .8 ? m.P[i * 3] > 0 ? 1 : 2 : 0); }); // cloth on top of the shoulder rests on the arm as well
+  c.firm = new Set([...(m.tags.band || []), ...(m.tags.neck || [])]); c.span = c.bk.slice(); c.bdir = Uint8Array.from(m.bend, b => b[5]); c.masks = Array.from({length: n}, (_, i) => { const p = c.piece[i]; const low = m.P[i * 3 + 1] < -3.7 ? 64 : 0, far = -m.uv[i * 2 + 1] > 1.4 ? 32 : 0; return p === 4 ? 1 | far : p === 5 ? 2 | far : p === 9 ? 8 | 32 : p === 10 ? 16 | 32 : p === 8 ? 4 | 32 : 4 | 32 | low | (m.P[i * 3 + 1] > -2.15 && Math.abs(m.P[i * 3]) > .8 ? m.P[i * 3] > 0 ? 1 : 2 : m.tags.onArm?.get(i) || 0); }); // cloth on top of the shoulder rests on the arm as well
   material(c, fabric, g.grain === 'bias'); normals(c); return c;
 }
 /* Fabrics. weight g/m2, thick mm, bend warp and weft uN m, shear N/m, give: percent stretch at 5 N/m along warp and weft. Sources and gaps: research/CLOTHING_01. */
@@ -213,12 +217,13 @@ function step(c, dt, k) {
     const i = ei[e * 2], j = ei[e * 2 + 1], a = i * 3, b = j * 3, x = p[b] - p[a], y = p[b + 1] - p[a + 1], z = p[b + 2] - p[a + 2], l = Math.sqrt(x * x + y * y + z * z) || 1e-6, r = rest[e], C = l - r, vn = (x * (v[b] - v[a]) + y * (v[b + 1] - v[a + 1]) + z * (v[b + 2] - v[a + 2])) / l, next = C + vn * dt;
     const tight = next - r * .05, k0 = pull[e], K = next < 0 ? push[e] : tight > 0 ? k0 * 6 : k0, J = dt * (tight > 0 ? k0 * next + k0 * 5 * tight : K * next) / (1 + K * dt2 * (w[i] + w[j])) / l, si = J * w[i], sj = J * w[j]; // cloth gives way to a push far sooner than to a pull, and stiffens as it stretches
     v[a] += x * si; v[a + 1] += y * si; v[a + 2] += z * si; v[b] -= x * sj; v[b + 1] -= y * sj; v[b + 2] -= z * sj; }
-  if (c.links) for (const [i, j, r] of c.links) { const a = i * 3, b = j * 3, x = p[b] - p[a], y = p[b + 1] - p[a + 1], z = p[b + 2] - p[a + 2], l = Math.sqrt(x * x + y * y + z * z) || 1e-6, next = l - r + (x * (v[b] - v[a]) + y * (v[b + 1] - v[a + 1]) + z * (v[b + 2] - v[a + 2])) / l * dt; if (next <= 0) continue; const J = Math.min(.5 * next / dt, 40) / (w[i] + w[j]) / l; v[a] += x * J * w[i]; v[a + 1] += y * J * w[i]; v[a + 2] += z * J * w[i]; v[b] -= x * J * w[j]; v[b + 1] -= y * J * w[j]; v[b + 2] -= z * J * w[j]; }
+  if (c.links) for (const [i, j, r] of c.links) { const a = i * 3, b = j * 3, x = p[b] - p[a], y = p[b + 1] - p[a + 1], z = p[b + 2] - p[a + 2], l = Math.sqrt(x * x + y * y + z * z) || 1e-6, next = l - r + (x * (v[b] - v[a]) + y * (v[b + 1] - v[a + 1]) + z * (v[b + 2] - v[a + 2])) / l * dt; if (next <= 0) continue; const J = Math.min(.2 * next / dt, 20) / (w[i] + w[j]) / l; v[a] += x * J * w[i]; v[a + 1] += y * J * w[i]; v[a + 2] += z * J * w[i]; v[b] -= x * J * w[j]; v[b + 1] -= y * J * w[j]; v[b + 2] -= z * J * w[j]; }
   if (c.belt) for (const {i, bone, at} of c.belt) { const M = k.M[bone], a = i * 3, y = M[4] * at[0] + M[5] * at[1] + M[6] * at[2] + M[7]; v[a + 1] += ((y - p[a + 1]) * .12 / dt - v[a + 1]) * .5; } // held up at the waist, free to slide round
+  if (c.tags.shape) { const M = k.M[1]; for (const [i, j, x, y, z] of c.tags.shape) { const a = i * 3, b = j * 3; for (let q = 0; q < 3; q++) { const want = p[b + q] + M[q * 4] * x + M[q * 4 + 1] * y + M[q * 4 + 2] * z; v[a + q] += ((want - p[a + q]) * .15 / dt + v[b + q] - v[a + q]) * .5; } } }
   if (c.pairs) for (let e = 0; e < c.pairs.length; e += 2) meet(p, v, w, nudge, c.pairs[e] * 3, p, v, w, nudge, c.pairs[e + 1] * 3, c.apart, dt); // folds against each other
   if (c.over) for (let i = 0; i < n; i++) { const j = c.over[i]; if (j < 0) continue; // resting on the garment beneath, which hardly feels it
     const o = c.inner[c.layer[i]], a = i * 3, b = j * 3, N = o.nor, nx = N[b], ny = N[b + 1], nz = N[b + 2], gap = (p[a] - o.pos[b]) * nx + (p[a + 1] - o.pos[b + 1]) * ny + (p[a + 2] - o.pos[b + 2]) * nz - c.gapTo; if (gap > reach || gap < -.7) continue;
-    const V = o.vel, x = v[a] - V[b], y = v[a + 1] - V[b + 1], z = v[a + 2] - V[b + 2], vn = x * nx + y * ny + z * nz, want = -Math.max(gap, 0) / dt, J = Math.max(0, want - vn), wo = o.inv[j] * .15, W = w[i] + wo, s = J * w[i] / W, tx = x - vn * nx, ty = y - vn * ny, tz = z - vn * nz, tl = Math.sqrt(tx * tx + ty * ty + tz * tz) || 1e-6, h = Math.min(1, Math.min(mu, o.fabric.grip) * J / tl) * w[i] / W, u = J * wo / W;
+    const V = o.vel, x = v[a] - V[b], y = v[a + 1] - V[b + 1], z = v[a + 2] - V[b + 2], vn = x * nx + y * ny + z * nz, want = -Math.max(gap, 0) / dt, J = Math.max(0, want - vn), wo = o.hit[j] > .3 ? 0 : w[i] * .1, W = w[i] + wo, s = J * w[i] / W, tx = x - vn * nx, ty = y - vn * ny, tz = z - vn * nz, tl = Math.sqrt(tx * tx + ty * ty + tz * tz) || 1e-6, h = Math.min(1, Math.min(mu, o.fabric.grip) * J / tl) * w[i] / W, u = J * wo / W;
     v[a] += nx * s - tx * h; v[a + 1] += ny * s - ty * h; v[a + 2] += nz * s - tz * h; V[b] -= nx * u; V[b + 1] -= ny * u; V[b + 2] -= nz * u; if (gap < 0) { const q = Math.min(-gap * .3, .03); nudge[a] += nx * q; nudge[a + 1] += ny * q; nudge[a + 2] += nz * q; } }
   for (let i = 0; i < n; i++) { // the body, last, so that nothing pushes cloth into it
     const a = i * 3, x = p[a], y = p[a + 1], z = p[a + 2]; hit[i] *= .97; const m = touch(x, y, z, margin0 + c.lift[i] + reach, masks[i]); if (!m) continue;
@@ -227,7 +232,8 @@ function step(c, dt, k) {
       if (pinched) { if (!q) { v[a] = v[a + 1] = v[a + 2] = 0; hit[i] = 1; } v[a] += sx / m; v[a + 1] += sy / m; v[a + 2] += sz / m; } // cloth caught between two parts of the body goes where they go
       else { const rx = v[a] - sx, ry = v[a + 1] - sy, rz = v[a + 2] - sz, vn = rx * nx + ry * ny + rz * nz, J = Math.max(0, -Math.max(gap, 0) / dt - vn); if (J > 0) { hit[i] = 1; const tx = rx - vn * nx, ty = ry - vn * ny, tz = rz - vn * nz, tl = Math.sqrt(tx * tx + ty * ty + tz * tz) || 1e-6, h = Math.min(1, mu * J / tl); v[a] += nx * J - tx * h; v[a + 1] += ny * J - ty * h; v[a + 2] += nz * J - tz * h; } }
       if (gap < 0) { const u = Math.min(-gap * (pinched ? .15 : .5), .08); nudge[a] += nx * u; nudge[a + 1] += ny * u; nudge[a + 2] += nz * u; } } }
-  const top = k.top; for (let a = 0; a < n * 3; a += 3) { let x = v[a], y = v[a + 1], z = v[a + 2]; const l = x * x + y * y + z * z; if (l > top * top) { const s = top / Math.sqrt(l); v[a] = x *= s; v[a + 1] = y *= s; v[a + 2] = z *= s; } p[a] += x * dt + nudge[a]; p[a + 1] += y * dt + nudge[a + 1]; p[a + 2] += z * dt + nudge[a + 2]; }
+  const top = k.top, calm = k.calm * k.calm; for (let a = 0; a < n * 3; a += 3) { let x = v[a], y = v[a + 1], z = v[a + 2]; const l = x * x + y * y + z * z; if (calm > 0) { const s = l / (l + calm); v[a] = x *= s; v[a + 1] = y *= s; v[a + 2] = z *= s; } // threads grip each other, so real cloth stops rather than creeping for ever
+    if (l > top * top) { const s = top / Math.sqrt(l); v[a] = x *= s; v[a + 1] = y *= s; v[a + 2] = z *= s; } p[a] += x * dt + nudge[a]; p[a + 1] += y * dt + nudge[a + 1]; p[a + 2] += z * dt + nudge[a + 2]; }
 }
 function meet(p, v, w, u, a, P, V, W, U, b, r, dt) { // two points of cloth that may not come closer than r
   const x = P[b] - p[a], y = P[b + 1] - p[a + 1], z = P[b + 2] - p[a + 2], q = x * x + y * y + z * z; if (q > r * r * 1.4) return; const l = Math.sqrt(q) || 1e-5, i = a / 3, j = b / 3, vn = (x * (V[b] - v[a]) + y * (V[b + 1] - v[a + 1]) + z * (V[b + 2] - v[a + 2])) / l, J = Math.max(0, -Math.max(l - r, 0) / dt - vn), s = J * .5 / (w[i] + W[j]) / l;
@@ -241,11 +247,12 @@ function air(c, dt, wind) {
 }
 const cell = (x, y, z) => ((Math.floor(x) * 73856093) ^ (Math.floor(y) * 19349663) ^ (Math.floor(z) * 83492791)) & 8191;
 const head = new Int32Array(8192), next = new Int32Array(40000);
+const arm = k => k === 4 ? 1 : k === 5 ? 2 : 0; // a sleeve rests on the sleeve inside it, never on the body of a garment beside it
 function near(c, inner) {
   const {pos: p, n, first: f} = c, h = .34; // each outer point rests on the closest point of the garment beneath it
   if (inner.length) { c.inner = inner; c.over ||= new Int32Array(n); c.face ||= new Int8Array(n); c.layer ||= new Uint8Array(n); c.over.fill(-1); c.gapTo = .035 + (c.fabric.thick + inner[0].fabric.thick) * .5e-3 / METRE; const best = new Float32Array(n).fill(h * h * 1.6);
     inner.forEach((o, k) => { head.fill(-1); for (let j = 0; j < o.n; j++) { const b = j * 3, q = cell(o.pos[b] / h, o.pos[b + 1] / h, o.pos[b + 2] / h); next[j] = head[q]; head[q] = j; }
-      for (let i = 0; i < n; i++) { const a = i * 3, x = p[a], y = p[a + 1], z = p[a + 2]; for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) for (let dz = -1; dz < 2; dz++) for (let j = head[cell(x / h + dx, y / h + dy, z / h + dz)]; j >= 0; j = next[j]) { const b = j * 3, d = (o.pos[b] - x) ** 2 + (o.pos[b + 1] - y) ** 2 + (o.pos[b + 2] - z) ** 2; if (d < best[i] && c.nor[a] * o.nor[b] + c.nor[a + 1] * o.nor[b + 1] + c.nor[a + 2] * o.nor[b + 2] > -.2) { best[i] = d; c.over[i] = j; c.layer[i] = k; c.face[i] = 1; } } } }); }
+      for (let i = 0; i < n; i++) { const a = i * 3, x = p[a], y = p[a + 1], z = p[a + 2]; for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) for (let dz = -1; dz < 2; dz++) for (let j = head[cell(x / h + dx, y / h + dy, z / h + dz)]; j >= 0; j = next[j]) { const b = j * 3, d = (o.pos[b] - x) ** 2 + (o.pos[b + 1] - y) ** 2 + (o.pos[b + 2] - z) ** 2; if (d < best[i] && (arm(c.piece[i]) === arm(o.piece[j]) || c.first[a + 1] > -2.2) && c.nor[a] * o.nor[b] + c.nor[a + 1] * o.nor[b + 1] + c.nor[a + 2] * o.nor[b + 2] > -.2) { best[i] = d; c.over[i] = j; c.layer[i] = k; c.face[i] = 1; } } } }); }
   const r = c.apart = c.res * .62, H = c.res; head.fill(-1); const pairs = []; // the same garment, folded against itself
   for (let i = 0; i < n; i++) { const a = i * 3, x = p[a], y = p[a + 1], z = p[a + 2]; for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) for (let dz = -1; dz < 2; dz++) for (let j = head[cell(x / H + dx, y / H + dy, z / H + dz)]; j >= 0; j = next[j]) { const b = j * 3, d = (p[b] - x) ** 2 + (p[b + 1] - y) ** 2 + (p[b + 2] - z) ** 2; if (d < H * H && (f[a] - f[b]) ** 2 + (f[a + 1] - f[b + 1]) ** 2 + (f[a + 2] - f[b + 2]) ** 2 > H * H * 5) pairs.push(i, j); } const q = cell(x / H, y / H, z / H); next[i] = head[q]; head[q] = i; }
   c.pairs = pairs;

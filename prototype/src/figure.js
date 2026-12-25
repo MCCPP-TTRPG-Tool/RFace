@@ -17,13 +17,13 @@ function ring(y) { const f = clamp((T0 - y) / TH, 0, TN - 1.001), i = f | 0, t =
 const girth = y => { const [a, b] = ring(y), h = ((a - b) / (a + b)) ** 2; return Math.PI * (a + b) * (1 + 3 * h / (10 + Math.sqrt(4 - 3 * h))); };
 
 /* Bones, in the pose the clothes are sewn in: arms 45 degrees out. */
-const ARM = Math.PI / 4, U = 2.35, F = 2.0, side = s => ({S: [1.3 * s, -1.75, -.16], E: [(1.3 + U * Math.sin(ARM)) * s, -1.75 - U * Math.cos(ARM), -.16], W: [(1.3 + (U + F) * Math.sin(ARM)) * s, -1.75 - (U + F) * Math.cos(ARM), -.16], H: [(1.3 + (U + F + .95) * Math.sin(ARM)) * s, -1.75 - (U + F + .95) * Math.cos(ARM), -.12], J: [.68 * s, -5.95, -.12], K: [.74 * s, -9.15, -.04], A: [.76 * s, -12.25, -.16], B: [.84 * s, -12.56, .72]});
+const ARM = Math.PI / 4, U = 2.35, F = 2.0, side = s => ({S: [1.3 * s, -1.88, -.16], E: [(1.3 + U * Math.sin(ARM)) * s, -1.88 - U * Math.cos(ARM), -.16], W: [(1.3 + (U + F) * Math.sin(ARM)) * s, -1.88 - (U + F) * Math.cos(ARM), -.16], H: [(1.3 + (U + F + .95) * Math.sin(ARM)) * s, -1.88 - (U + F + .95) * Math.cos(ARM), -.12], J: [.68 * s, -5.95, -.12], K: [.74 * s, -9.15, -.04], A: [.76 * s, -12.25, -.16], B: [.84 * s, -12.56, .72]});
 const L = side(1), R = side(-1), BONE = {pelvis: 0, chest: 1, head: 2, uL: 3, fL: 4, uR: 5, fR: 6, tL: 7, sL: 8, tR: 9, sR: 10}, NB = 11;
 const PARENT = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9], ORIGIN = [[0, -5.4, -.1], [0, -4.4, -.1], [0, -1.15, -.12], L.S, L.E, R.S, R.E, L.J, L.K, R.J, R.K];
 const cone = (bone, a, b, ra, rb, zone) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; return {bone, a, d, dd: d[0] ** 2 + d[1] ** 2 + d[2] ** 2, ra, rb, zone}; };
-const PARTS = [cone(BONE.chest, [0, -.75, -.1], [0, -1.65, -.2], .37, .42, 'top')];
+const PARTS = [cone(BONE.chest, [0, -.75, -.1], [0, -1.7, -.2], .37, .42, 'top')];
 for (const [q, u, f, t, s, z] of [[L, BONE.uL, BONE.fL, BONE.tL, BONE.sL, 'L'], [R, BONE.uR, BONE.fR, BONE.tR, BONE.sR, 'R']]) PARTS.push(
-  cone(BONE.chest, [q.S[0] * .2, -1.6, -.2], [q.S[0] * .97, -1.74, -.17], .3, .37, 'top'), cone(u, q.S, q.E, .42, .31, 'arm' + z), cone(f, q.E, q.W, .315, .21, 'arm' + z), cone(f, q.W, q.H, .2, .17, 'arm' + z),
+  cone(BONE.chest, [q.S[0] * .2, -1.62, -.2], [q.S[0] * .97, -1.87, -.17], .32, .36, 'top'), cone(u, q.S, q.E, .42, .31, 'arm' + z), cone(f, q.E, q.W, .315, .21, 'arm' + z), cone(f, q.W, q.H, .2, .17, 'arm' + z),
   cone(t, q.J, q.K, .73, .47, 'leg' + z), cone(s, q.K, [q.K[0], -10.2, -.14], .46, .45, 'leg' + z), cone(s, [q.K[0], -10.2, -.14], q.A, .45, .28, 'leg' + z), cone(s, [q.A[0], -12.5, -.2], q.B, .27, .2, 'leg' + z));
 
 const conef = (p, x, y, z) => { const {a, d} = p, px = x - a[0], py = y - a[1], pz = z - a[2], t = clamp((px * d[0] + py * d[1] + pz * d[2]) / p.dd); return Math.hypot(px - d[0] * t, py - d[1] * t, pz - d[2] * t) - mix(p.ra, p.rb, t); };

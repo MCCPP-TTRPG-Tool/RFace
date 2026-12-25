@@ -12,13 +12,13 @@ function cloth(g) { const f = FABRICS[g.fabric], w = 2 ** ((g.weight - .5) * 2),
 /* Only known settings with sensible values get through, whatever a recipe says. */
 function clean(raw) { const o = {...GARMENT}; if (raw && typeof raw === 'object') for (const k of Object.keys(GARMENT)) { const v = raw[k]; if (k in LIMITS) { if (Number.isFinite(v)) o[k] = clamp(v, ...LIMITS[k]); } else if (k in CHOICES) { if (CHOICES[k].includes(v)) o[k] = v; } else if (typeof v === 'string' && /^#[0-9a-f]{6}$/i.test(v)) o[k] = v.toLowerCase(); } return o; }
 /* What the cut can do in this cloth. The page tells the wearer when something had to give. */
-function possible(raw) {
+function possible(raw, under = true) {
   const g = {...raw}, f = cloth(g), why = {}, give = Math.max(...f.give);
   if (g.covers !== 'top' && g.length > 105) g.length = 105;
   const least = give > 6 ? -6 : g.covers === 'top' ? g.front === 'closed' ? 7 : 4 : 3; if (g.ease < least) { why.ease = give > 6 ? '' : g.covers === 'top' && g.front === 'closed' ? 'A woven top that does not open needs at least 7 cm of ease to go on' : 'Woven cloth needs a little ease to move in'; g.ease = least; }
   const most = clamp(1.25 - f.thick * .35, .3, 1); if (g.gather > most) { why.gather = 'This cloth is too thick to gather more than this'; g.gather = most; }
   if (g.covers === 'skirt' && g.flare < .06 && g.gather < .1 && g.length > 62) { why.flare = 'A narrow skirt this long needs a little flare to walk in'; g.flare = .06; }
-  if (g.covers === 'top') { g.gather = 0; g.sleeveLen *= 1 - .55 * g.rolled * (g.sleeve === 'none' ? 0 : 1); if (g.front === 'wrap') g.neck = 'v'; }
+  if (g.covers === 'top') { g.gather = 0; g.sleeveLen *= 1 - .55 * g.rolled * (g.sleeve === 'none' ? 0 : 1); if (g.front === 'wrap') g.neck = 'v'; if (g.tucked === 'in' && under) g.length = Math.min(g.length, 53); } // what is tucked in ends inside the waistband
   return {g, why};
 }
 const order = list => { const a = list.map((g, i) => ({g, i, rank: g.covers === 'top' ? i * 2 + 1 : i * 2 + (list.some((t, k) => t.covers === 'top' && t.tucked === 'in' && k > i && !list.some((u, m) => u.covers === 'top' && m < k && m > i)) ? 0 : 0)})); // a tucked top goes inside every waistband
@@ -27,14 +27,14 @@ const order = list => { const a = list.map((g, i) => ({g, i, rank: g.covers === 
 const LEVEL = {close: {res: .2, sub: 7}, room: {res: .34, sub: 4}};
 function dress(list, level = 'close') { // a figure wearing these garments
   const L = LEVEL[level], many = list.length > 2 ? 1.12 : 1, W = {list, level, sub: L.sub, time: 0, clock: 0, motion: 'still', go: 0, phase: 0, asleep: false, rest: 0, still: 0, wind: [0, 0, 0], windy: 0, garments: [], why: {}, turned: 0, M: null, sewn: 1, frame: 0};
-  order(list).forEach(({g, i}, k) => { const p = possible(g); W.why[i] = p.why; const c = Cloth.build(p.g, cloth(p.g), L.res * many, k); c.at = i; c.worn = p.g; hold(c, list); W.garments.push(c); });
+  order(list).forEach(({g, i}, k) => { const p = possible(g, list.some(q => q.covers !== 'top')); W.why[i] = p.why; const c = Cloth.build(p.g, cloth(p.g), L.res * many, k); c.at = i; c.worn = p.g; hold(c, list); W.garments.push(c); });
   W.garments.forEach((c, k) => { spread(c, k); c.lift.fill(.012 * k); });
   W.M = F.pose(F.angles('still', 0, 0), 1); W.start = W.garments.map(c => c.pos.slice()); return W;
 }
 /* What keeps a garment up: a waistband, a belt, buttons. */
 function hold(c, list) {
   const g = c.worn, p = c.pos; if (c.tags.band) c.belt = c.tags.band.map(i => ({i, bone: 0, at: [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]]}));
-  if (c.tags.buttons) c.links = c.tags.buttons.map(([a, b]) => [a, b, .04]);
+  if (c.tags.buttons) c.links = c.tags.buttons.map(([a, b]) => [a, b, g.front === 'wrap' ? .1 : c.res * .66]);
   const tuck = g.covers === 'top' && g.tucked === 'in' && list.some(q => q.covers !== 'top'), belt = g.covers === 'top' ? Math.max(g.belt, tuck ? .75 : 0) : 0; c.tucked = tuck;
   if (belt > .02 && c.tags.waist && c.tags.waist.length) { const ring = new Set(c.tags.waist); let now = 0; for (let e = 0; e < c.rest.length; e++) if (c.dir[e] === 1 && ring.has(c.ei[e * 2]) && ring.has(c.ei[e * 2 + 1])) now += c.rest[e]; const lap = g.front === 'wrap' ? 1.3 : g.front === 'open' ? 0 : 1, want = (F.girth(-4.25) + .35) * lap, k = Math.min(1, mix(1, want / now, belt)); if (lap) { for (let e = 0; e < c.rest.length; e++) if (c.dir[e] === 1 && ring.has(c.ei[e * 2]) && ring.has(c.ei[e * 2 + 1])) c.rest[e] *= k; c.belt = c.tags.waist.map(i => ({i, bone: 0, at: [0, -4.25, 0]})); c.belted = g.belt > .1; } }
 }
@@ -46,7 +46,7 @@ function tick(W, dt = 1 / 60) { // one frame of about 1/60 s
   const quiet = W.motion === 'still' && W.go < .002 && W.windy < .01 && !dressing && W.turned === 0; if (quiet) W.still += dt; else if (!W.asleep || W.motion !== 'still' || W.windy >= .01) wake(W); if (W.asleep) return false;
   if (!dressing) { W.go = clamp(W.go + (W.motion === 'still' ? -dt * 1.6 : dt * 1.6)); if (W.go > 0) W.phase += dt; else W.phase = 0; } if (W.motion !== 'still') W.last = W.motion;
   const g = W.go * W.go * (3 - 2 * W.go), next = F.pose(F.angles(W.last || 'still', W.phase, g), W.sewn), h = dt / W.sub, k = {margin: .04, fall: dressing ? smooth(0, .5, W.clock) * .9 + .1 : 1, top: 45, damp: 1, M: next};
-  k.damp = dressing ? mix(14, 2, W.clock / DRESSING) : .6 + 9 * smooth(1.2, 5, W.still);
+  k.calm = .9 * smooth(1, 4, W.still); k.damp = dressing ? mix(14, 2, W.clock / DRESSING) : .6 + 9 * smooth(1.2, 5, W.still);
   const gust = W.windy ? W.windy * (1 + .5 * Math.sin(W.clock * 2.3) + .35 * Math.sin(W.clock * 5.1 + 1)) : 0, wind = [-gust * 48, gust * 4, -gust * 22 * Math.sin(W.clock * .8)];
   W.garments.forEach((c, i) => { if ((W.frame + i) % 3 === 1 || !c.pairs) Cloth.near(c, W.garments.slice(0, i)); Cloth.air(c, dt, wind); });
   const from = W.M, now = from.map(m => m.slice()); let before = from;
