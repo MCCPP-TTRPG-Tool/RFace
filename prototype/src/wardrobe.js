@@ -52,9 +52,9 @@ function tick(W, dt = 1 / 60) { // one frame of about 1/60 s
   k.calm = .9 * smooth(1, 4, W.still); k.damp = dressing ? mix(14, 2, W.clock / DRESSING) : .6 + 9 * smooth(1.2, 5, W.still);
   // a gust builds over about a second
   W.blow = W.windy > (W.blow || 0) ? Math.min(W.windy, (W.blow || 0) + dt * 1) : W.windy; const gust = W.windy ? W.blow * (1 + .5 * Math.sin(W.clock * 2.3) + .35 * Math.sin(W.clock * 5.1 + 1)) : 0, wind = W.wind = [gust * 48, gust * 4, -gust * (17 + 12 * Math.sin(W.clock * .8))]; if (W.windy) Cloth.shelter(W.garments);
-  W.garments.forEach((c, i) => { if ((W.frame + i) % 3 === 1 || !c.pairs) Cloth.near(c, W.garments.slice(0, i), W.still > 2.5); Cloth.air(c, dt, wind); });
+  W.garments.forEach((c, i) => { if ((W.frame + i) % 3 === 1 || !c.pairs) Cloth.near(c, W.garments.slice(0, i), W.still > 2.5 || (W.frame + i) % 6 !== 1); Cloth.air(c, dt, wind); });
   const from = W.M, now = from.map(m => m.slice()); let before = from;
-  for (let s = 1; s <= W.sub; s++) { const t = s / W.sub, mid = s === W.sub ? next : now.map((m, b) => { const o = m.slice(); for (let q = 0; q < 12; q++) o[q] = mix(from[b][q], next[b][q], t); return o; }); Cloth.setPose(mid, before); before = mid; k.M = mid; for (const c of W.garments) Cloth.step(c, h, k); }
+  for (let s = 1; s <= W.sub; s++) { const t = s / W.sub, mid = s === W.sub ? next : now.map((m, b) => { const o = m.slice(); for (let q = 0; q < 12; q++) o[q] = mix(from[b][q], next[b][q], t); return o; }); Cloth.setPose(mid, before); before = mid; k.M = mid; k.turn = s - 1; for (const c of W.garments) Cloth.step(c, h, k); }
   W.M = next; let top = 0; for (const c of W.garments) { Cloth.normals(c); for (let a = 0; a < c.n * 3; a += 3) top = Math.max(top, c.vel[a] ** 2 + c.vel[a + 1] ** 2 + c.vel[a + 2] ** 2); } W.fast = Math.sqrt(top);
   if (quiet) { W.rest = W.fast < .12 ? W.rest + dt : 0; if (W.rest > .4 || W.still > 9) { W.asleep = true; for (const c of W.garments) c.vel.fill(0); } } return true;
 }

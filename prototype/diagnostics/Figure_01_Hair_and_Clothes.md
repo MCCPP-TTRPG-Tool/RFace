@@ -62,6 +62,13 @@ Tangled gowns:
 - **Specks on the shoulder and elbow.** The test for covered skin looked up and down even on top of a shoulder, and only 2.7 cm around, about one thread point. It now looks across the shoulder, and 4 cm around. In 12 outfits standing, walking and reaching, no holes were found.
 - Tried and dropped: finding the whole patch that has passed through and drawing it back (no better, and one setting tore the gown apart), fewer steps a frame (stretches the gown), skipping body checks for cloth far away (no faster), a wider cushion (fewer crossings still, but the cloth stretches). No cushion between a sleeve and the body of the garment: it opened the armpit.
 
+Faster cloth (milliseconds a frame for the cloth alone, on the test machine, same tangling and no cloth in the body): gown 21.6 to 13.5, dress 10.8 to 7.5, skirt 10.7 to 6.5, trousers, shirt and coat 28.9 to 21.5.
+- Each thread's direction and its answer to a pull are worked out once and used for both passes.
+- Each point keeps a short list of the body parts near it, renewed every fourth step, in place of testing the whole body each time. Compared with the old test at 160,000 spots: no difference. In 3.8 million contacts, none missed.
+- Folds that have crossed are searched for half as often, and fold contacts run in one plain loop.
+- A mistake caught on the way: the lists were first built before the body parts were labelled, so cloth felt only the torso, and looked faster than it was. A check now asks for every part of the body by itself.
+- Tried and dropped: skipping map squares too far off to matter when searching for the layer beneath (no faster).
+
 Tried and dropped: having each point remember which side of a neighbouring fold it is on. It locked folds on the wrong side and pulled a wrap open.
 
 Still wrong in full wind:
