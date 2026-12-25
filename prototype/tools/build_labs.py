@@ -47,7 +47,7 @@ const poses = [], sights = [sight], others = crowd; let figures = 1, gone = 0;
 /* A new neighbour starts with the first head's hair, carried over to its own place. */
 const carry = (a, b) => { const R = Host.head; for (let i = 0; i < G * N * 3; i += 3) { const x = pos[i] - a[2][3], y = pos[i + 1] - a[2][7], z = pos[i + 2] - a[2][11], A = a[2], B = b[2], u = A[0] * x + A[4] * y + A[8] * z, v = A[1] * x + A[5] * y + A[9] * z, w = A[2] * x + A[6] * y + A[10] * z; pos[i] = B[0] * u + B[1] * v + B[2] * w + B[3]; pos[i + 1] = B[4] * u + B[5] * v + B[6] * w + B[7]; pos[i + 2] = B[8] * u + B[9] * v + B[10] * w + B[11]; } vel.fill(0); fix.fill(0); };
 function advanceAll(M, dt, quiet, worn, wind) {
-  S.wind = wind; if (queued) flush(); faceClock += dt; const n = Math.max(1, Math.round(dt * 120 / pace)), h = dt / n; let mine = null;
+  S.wind = wind; if (queued && performance.now() >= busy) flush(); faceClock += dt; const n = Math.max(1, Math.round(dt * 120 / pace)), h = dt / n; let mine = null;
   for (let i = 0; i < Math.min(figures, M.length); i++) {
     const a = poses[i] || M[i], b = M[i]; poses[i] = b; if (i === 1) mine = keepHead(); if (i) { if (!others[i - 1]) { loadHead(mine); carry(poses[0], b); others[i - 1] = keepHead(); sights[i] = Host.sight(G * N); } else loadHead(others[i - 1]); }
     sight = sights[i]; Host.begin(a, b, n, quiet, worn); if (quiet && asleep) continue; if (!quiet) wake(); Host.scan(pos, q => !idle(q), N, G, sight, gone++ < 3); for (let k = 0; k < n; k++) { step(h); settle(h); } if (i) keepHead(others[i - 1]); }
@@ -55,6 +55,7 @@ function advanceAll(M, dt, quiet, worn, wind) {
 }
 const each = (people, fn) => { const mine = keepHead(); people.slice(0, figures).forEach((q, i) => { if (i && !others[i - 1]) return; if (i) loadHead(others[i - 1]); Host.begin(q.M, q.M, 1, true, []); headR = [q.M[2][0], q.M[2][1], q.M[2][2], q.M[2][4], q.M[2][5], q.M[2][6], q.M[2][8], q.M[2][9], q.M[2][10]]; headT = [q.M[2][3], q.M[2][7], q.M[2][11]]; fn(q); }); loadHead(mine); };
 window.hairPart = {
+  soak(change) { queued = {...queued, ...change}; }, // the same rain and dust that reach the clothes
   advance: advanceAll, wake, skin: () => { if (S.face !== 'rface' || !cardsReady) return S.skin; return '#' + TONE[0].map((v, k) => Math.round(255 * mix(v, TONE[1][k], S.photo)).toString(16).padStart(2, '0')).join(''); },
   level(detail, n) { figures = n; others.length = 0; poses.length = 0; set({detail}, false); }, // how closely it is worked out, and on how many heads
   cast(people, LP, key, size, px) { each(people, q => drawHead({w: px, h: px, VP: LP, key, size, depth: 1, LP}, q.at, px)); },

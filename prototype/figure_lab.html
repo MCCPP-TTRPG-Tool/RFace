@@ -112,6 +112,8 @@ header p[id=c-note]{margin:10px 0 0;font-size:14px;font-weight:600;background:va
    <label><span>Root lift <output id="o-lift"></output></span><input id="lift" type="range" min="0" max="1" step=".01" data-num="lift"></label>
    <label><span>Cling, from loose strands to cloth <output id="o-cling"></output></span><input id="cling" type="range" min="0" max="1" step=".01" data-num="cling"></label>
    <label><span>Wet <output id="o-wet"></output></span><input id="wet" type="range" min="0" max="1" step=".01" data-num="wet"></label>
+   <label><span>Dirt <output id="o-dirt"></output></span><input id="dirt" type="range" min="0" max="1" step=".01" data-num="dirt"></label>
+   <label><span>Weathered, from sound to split and dry <output id="o-worn"></output></span><input id="worn" type="range" min="0" max="1" step=".01" data-num="worn"></label>
    
   </section>
   <section>
@@ -754,7 +756,7 @@ const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ see
 
 /* ---------- 1. Recipe ---------- */
 const DEFAULT = {curl: 4, strand: 'medium', density: .75, color: '#46291b', skin: '#c98f6f', length: 48, layers: .45, sides: 'full', fringe: 'none',
-  comb: 'left', over: .34, partLine: 'straight', partEdge: .5, gather: 'down', tail: 'loose', allover: 'loose', hold: .2, lift: .3, cling: .4, wet: 0, fall: 'split', wind: .12, motion: 'look', drag: 'orbit', detail: 'close', crowd: 'one', face: 'plain', mood: 'rest', photo: 1, ears: 'over'};
+  comb: 'left', over: .34, partLine: 'straight', partEdge: .5, gather: 'down', tail: 'loose', allover: 'loose', hold: .2, lift: .3, cling: .4, wet: 0, dirt: 0, worn: 0, fall: 'split', wind: .12, motion: 'look', drag: 'orbit', detail: 'close', crowd: 'one', face: 'plain', mood: 'rest', photo: 1, ears: 'over'};
 const CURLS = ['1A', '1B', '1C', '2A', '2B', '2C', '3A', '3B', '3C', '4A', '4B', '4C'];
 const OPTIONS = {
   pattern: [['1', 'Straight'], ['4', 'Wavy'], ['7', 'Curly'], ['10', 'Coily']],
@@ -785,7 +787,7 @@ let S = {...DEFAULT};
 
 /* The physical character of the hair. Everything downstream reads this. */
 function character(s) {
-  const c = s.curl / 11, wet = s.wet, thick = {fine: 0, medium: .5, coarse: 1}[s.strand];
+  const c = s.curl / 11, wet = s.wet, dirt = s.dirt * (1 - .5 * s.wet), dry0 = s.worn * (1 - s.wet), thick = {fine: 0, medium: .5, coarse: 1}[s.strand];
   // Curl springs back: a coily strand hangs at about a third of its real length. Water relaxes it.
   const dry = 1 - .7 * smooth(.12, 1, c);
   const shrink = Math.max(mix(dry, Math.min(1, dry + (1 - dry) * .5), wet), {loose: 0, twists: .7, box: .93}[s.allover]);
@@ -799,11 +801,11 @@ function character(s) {
   return {c, thick, shrink, pitch, radius, body, worn, blend,
     stiffLen: (mix(.12, .34, thick) + .9 * body * (1 - .7 * worn) + 1.3 * s.hold * s.hold) * (1 - .6 * wet) * (1 - .8 * worn), // how far from the root a strand still holds its direction
     stiff: clamp(.35 + .3 * thick + .35 * body + .4 * s.hold - .3 * wet, 0, .96),
-    gravity: mix(50, 11, body) * (1 + .6 * wet),
+    gravity: mix(50, 11, body) * (1 + .6 * wet + .25 * dirt), // grease and dust weigh a little and stick strands together; weathered hair is rough and stands apart
     lift: clamp(mix(.12, .8, body) + (s.lift - .3) * .75 - .3 * wet, .03, 1) * (1 - .6 * worn),
-    volume: (.35 + s.density) * mix(.55, 1.3, c) * (.5 + 1.6 * s.lift) * (1 - .65 * wet) * (1 - .55 * worn),
-    frizz: (.012 + .05 * c) * (1 - .7 * s.hold) * (1 - .8 * wet) * mix(1.2, .8, thick),
-    clump: clamp(.1 + 1.1 * smooth(.3, .68, c) + .8 * wet, 0, .93)};
+    volume: (.35 + s.density) * mix(.55, 1.3, c) * (.5 + 1.6 * s.lift) * (1 - .65 * wet) * (1 - .55 * worn) * (1 - .4 * dirt) * (1 + .25 * dry0),
+    frizz: (.012 + .05 * c + .035 * dry0) * (1 - .55 * dirt) * (1 - .7 * s.hold) * (1 - .8 * wet) * mix(1.2, .8, thick),
+    clump: clamp(.1 + 1.1 * smooth(.3, .68, c) + .8 * wet + .5 * dirt - .12 * dry0, 0, .93)};
 }
 
 /* ---------- 2. Head ---------- */
@@ -1359,10 +1361,12 @@ void main(){
   float cover=W/px; W=cover<1.&&fract(aRoot.w*417.3+aChild.x*7.1)>max(cover,.22)?0.:max(W,px); vec3 V=uShadowPass>.5?uOrtho*vec3(1.,1.,0.)+vec3(0.,0.,1e-4):normalize(uEye-P); if(uShadowPass>.5)V=normalize(uEye);
   vec3 S3=normalize(cross(D,V)+vec3(1e-6)); vec3 E3=P+S3*side*W*.5; vPos=P; vTan=D; vS=s; vF=f; vSeed=aRoot.w; vEdge=side; gl_Position=uVP*vec4(E3,1.); }`;
 const hair = program(HAIRV, `
-in vec3 vPos,vTan; in float vS,vF,vSeed,vEdge; uniform vec3 uHair,uEye,uCore; uniform float uDepth,uWet,uShine,uDense; out vec4 o;` + LIGHT + `
+in vec3 vPos,vTan; in float vS,vF,vSeed,vEdge; uniform vec3 uHair,uEye,uCore; uniform float uDepth,uWet,uShine,uDense,uDirt,uWorn; out vec4 o;` + LIGHT + `
 void main(){ vec3 T=normalize(vTan),v=normalize(uEye-vPos),L=uKey; float rn=fract(vSeed*57.31),r2=fract(vSeed*113.7);
   vec3 out3=normalize(vPos-vec3(uCore.x,min(uCore.y,vPos.y*.6+uCore.y*.4),uCore.z)); vec3 n=normalize(out3-T*dot(out3,T)+cross(T,v)*vEdge*.35);
   vec3 base=lin(uHair)*mix(.72,1.3,rn); base=mix(base,base*vec3(1.1,.98,.88),r2*.6); base*=mix(.8,1.18,vF)*mix(1.,.5,uWet);
+  base=mix(base,vec3(dot(base,vec3(.35,.5,.15)))*vec3(1.7,1.2,.72)+vec3(.05,.032,.014),uWorn*smoothstep(.25,1.,vF)*(.35+.5*rn)); // sun and wear bleach the ends
+  base=mix(base,vec3(.13,.09,.055)*mix(1.,.5,uWet),uDirt*(.35+.5*r2)); float dull=(1.-.75*uDirt*(1.-.6*uWet))*(1.-.5*uWorn);
   float sh=open(vPos,uDense,1.6); float tl=dot(T,L),tv=dot(T,v),sl=sqrt(max(0.,1.-tl*tl)),sv=sqrt(max(0.,1.-tv*tv));
   float dif=sl*clamp(dot(n,L)*.6+.42,0.,1.); float shift=(rn-.5)*.42;
   float a1=clamp(tl*tv-sl*sv,-1.,1.); // cosine of the cone angle between reflected and viewed light
@@ -1370,7 +1374,7 @@ void main(){ vec3 T=normalize(vTan),v=normalize(uEye-vPos),L=uKey; float rn=frac
   vec3 warm=vec3(1.,.93,.86)*2.3; vec3 tint=min(lin(uHair)*1.7+.008,vec3(1.)); // the wide sheen has passed through the strand, so it carries its colour
   float ao=mix(.42,1.,smoothstep(0.,.5,vS))*mix(.75,1.,sh);
   vec3 sky=mix(vec3(.3,.18,.16),vec3(.72,.62,.62),n.y*.5+.5);
-  vec3 c=base*(warm*dif*sh*1.25+sky*.72*ao)+(g1*mix(.003,.02,r2*r2)*(uShine+uWet*2.4)+g2*tint*.36*uShine)*mix(.45,1.,smoothstep(.0,.35,vS))*face*sh*warm*sl;
+  vec3 c=base*(warm*dif*sh*1.25+sky*.72*ao)+(g1*mix(.003,.02,r2*r2)*(uShine+uWet*2.4)+g2*tint*.36*uShine)*dull*mix(.45,1.,smoothstep(.0,.35,vS))*face*sh*warm*sl;
   float back=pow(max(dot(-L,v)*.5+.5,0.),4.); c+=tint*back*sh*.12; // light coming through the strands
   vec3 rl=normalize(vec3(-.6,.35,-.8)); float rt=dot(T,rl); c+=tint*pow(max(0.,1.-rt*rt),6.)*max(0.,dot(n,rl))*.38*ao;
   c=mix(vec3(dot(c,vec3(.3,.6,.1))),c,.8); o=vec4(show(c),1.); }`);
@@ -1539,14 +1543,14 @@ function drawHead({w, h, VP: world, key, size, depth, LP}, at, only = null) { //
     const band = (p, d, r) => { const z = norm(d), x = norm(cross(Math.abs(z[1]) > .9 ? [1, 0, 0] : [0, 1, 0], z)), y = cross(z, x); gl.uniformMatrix3fv(u.uM, false, [...x, ...y, ...z].map(v => v * r)); gl.uniform3fv(u.uMT, p); gl.drawElements(gl.TRIANGLES, ringMesh.count, gl.UNSIGNED_SHORT, 0); };
     ties.forEach((T, t) => { if (S.tail !== 'bun') band(toWorld([0, 1, 2].map(k => T.p[k] + T.d[k] * .015)), rot(T.d), .075 + T.radius * .22);
       if (draw.braid) { const a = ((GUIDES + t) * N + K + Math.round((N - 1 - K) * .87)) * 3; band([pos[a], pos[a + 1], pos[a + 2]], [pos[a] - pos[a - 3], pos[a + 1] - pos[a - 2], pos[a + 2] - pos[a - 1]], T.radius * .5); } }); }
-  hairUniforms(hair, VP, false); { const u = hair.u; common(u); gl.uniform3fv(u.uCore, toWorld([0, .1, -.08])); gl.uniform1f(u.uWet, S.wet); gl.uniform1f(u.uShine, mix(1.15, .5, H.c) * mix(.9, 1.1, H.thick) + .3 * S.hold); gl.uniform1f(u.uDense, mix(2.4, 5, S.density) * mix(1, .75, H.body)); }
+  hairUniforms(hair, VP, false); { const u = hair.u; common(u); gl.uniform3fv(u.uCore, toWorld([0, .1, -.08])); gl.uniform1f(u.uWet, S.wet); gl.uniform1f(u.uDirt, S.dirt); gl.uniform1f(u.uWorn, S.worn); gl.uniform1f(u.uShine, mix(1.15, .5, H.c) * mix(.9, 1.1, H.thick) + .3 * S.hold); gl.uniform1f(u.uDense, mix(2.4, 5, S.density) * mix(1, .75, H.body)); }
   gl.bindVertexArray(hairVao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (draw.segs + 1) * 2, draw.count);
   if (draw.under) { gl.uniform1i(hair.u.uSegs, UNDERSEGS); gl.uniform1f(hair.u.uCurlR, 0); gl.bindVertexArray(underVao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, (UNDERSEGS + 1) * 2, draw.under); }
   gl.bindVertexArray(null);
 }
 
 /* ---------- 6. Interface ---------- */
-const NUMS = {photo: [0, 1], over: [0, 1], partEdge: [0, 1], density: [.3, 1], length: [1, 95], layers: [0, 1], hold: [0, 1], lift: [0, 1], cling: [0, 1], wet: [0, 1], wind: [0, 1], curl: [0, 11]};
+const NUMS = {photo: [0, 1], over: [0, 1], partEdge: [0, 1], density: [.3, 1], length: [1, 95], layers: [0, 1], hold: [0, 1], lift: [0, 1], cling: [0, 1], wet: [0, 1], dirt: [0, 1], worn: [0, 1], wind: [0, 1], curl: [0, 11]};
 const FREE = new Set(['motion', 'drag', 'wind', 'color', 'skin', 'crowd', 'face', 'mood', 'photo']); // these do not need a restyle
 const patternOf = c => c < 3 ? '1' : c < 6 ? '4' : c < 9 ? '7' : '10', bandOf = l => l < 15 ? '8' : l < 36 ? '26' : l < 62 ? '48' : '80';
 const label = (k, v) => OPTIONS[k].find(o => o[0] === v)[1];
@@ -1587,7 +1591,7 @@ function sync() {
   }
   for (const i of document.querySelectorAll('[data-num]')) i.value = S[i.dataset.num];
   for (const [box, k] of [['colours', 'color'], ['skins', 'skin']]) { for (const b of $(box).querySelectorAll('button')) b.setAttribute('aria-pressed', b.dataset.v === S[k]); const c = $(box).querySelector('input'); if (c) c.value = S[k]; }
-  $('o-curl').value = 'Type ' + CURLS[S.curl]; for (const k of ['density', 'layers', 'hold', 'lift', 'cling', 'wet', 'photo']) $('o-' + k).value = Math.round(S[k] * 100) + '%';
+  $('o-curl').value = 'Type ' + CURLS[S.curl]; for (const k of ['density', 'layers', 'hold', 'lift', 'cling', 'wet', 'dirt', 'worn', 'photo']) $('o-' + k).value = Math.round(S[k] * 100) + '%';
   $('photo').disabled = S.face !== 'rface'; for (const b of $('skins').querySelectorAll('button')) b.disabled = S.face === 'rface'; // the face brings its own skin
   const share = Math.round((.8 + Math.abs(partFront(S))) / .16) , edge = S.partEdge;
   $('over').disabled = !(S.comb in PART) || S.comb === 'centre'; $('partEdge').disabled = !(S.comb in PART); // hairdressers name a part by how it shares out the hair
@@ -1631,7 +1635,7 @@ const poses = [], sights = [sight], others = crowd; let figures = 1, gone = 0;
 /* A new neighbour starts with the first head's hair, carried over to its own place. */
 const carry = (a, b) => { const R = Host.head; for (let i = 0; i < G * N * 3; i += 3) { const x = pos[i] - a[2][3], y = pos[i + 1] - a[2][7], z = pos[i + 2] - a[2][11], A = a[2], B = b[2], u = A[0] * x + A[4] * y + A[8] * z, v = A[1] * x + A[5] * y + A[9] * z, w = A[2] * x + A[6] * y + A[10] * z; pos[i] = B[0] * u + B[1] * v + B[2] * w + B[3]; pos[i + 1] = B[4] * u + B[5] * v + B[6] * w + B[7]; pos[i + 2] = B[8] * u + B[9] * v + B[10] * w + B[11]; } vel.fill(0); fix.fill(0); };
 function advanceAll(M, dt, quiet, worn, wind) {
-  S.wind = wind; if (queued) flush(); faceClock += dt; const n = Math.max(1, Math.round(dt * 120 / pace)), h = dt / n; let mine = null;
+  S.wind = wind; if (queued && performance.now() >= busy) flush(); faceClock += dt; const n = Math.max(1, Math.round(dt * 120 / pace)), h = dt / n; let mine = null;
   for (let i = 0; i < Math.min(figures, M.length); i++) {
     const a = poses[i] || M[i], b = M[i]; poses[i] = b; if (i === 1) mine = keepHead(); if (i) { if (!others[i - 1]) { loadHead(mine); carry(poses[0], b); others[i - 1] = keepHead(); sights[i] = Host.sight(G * N); } else loadHead(others[i - 1]); }
     sight = sights[i]; Host.begin(a, b, n, quiet, worn); if (quiet && asleep) continue; if (!quiet) wake(); Host.scan(pos, q => !idle(q), N, G, sight, gone++ < 3); for (let k = 0; k < n; k++) { step(h); settle(h); } if (i) keepHead(others[i - 1]); }
@@ -1639,6 +1643,7 @@ function advanceAll(M, dt, quiet, worn, wind) {
 }
 const each = (people, fn) => { const mine = keepHead(); people.slice(0, figures).forEach((q, i) => { if (i && !others[i - 1]) return; if (i) loadHead(others[i - 1]); Host.begin(q.M, q.M, 1, true, []); headR = [q.M[2][0], q.M[2][1], q.M[2][2], q.M[2][4], q.M[2][5], q.M[2][6], q.M[2][8], q.M[2][9], q.M[2][10]]; headT = [q.M[2][3], q.M[2][7], q.M[2][11]]; fn(q); }); loadHead(mine); };
 window.hairPart = {
+  soak(change) { queued = {...queued, ...change}; }, // the same rain and dust that reach the clothes
   advance: advanceAll, wake, skin: () => { if (S.face !== 'rface' || !cardsReady) return S.skin; return '#' + TONE[0].map((v, k) => Math.round(255 * mix(v, TONE[1][k], S.photo)).toString(16).padStart(2, '0')).join(''); },
   level(detail, n) { figures = n; others.length = 0; poses.length = 0; set({detail}, false); }, // how closely it is worked out, and on how many heads
   cast(people, LP, key, size, px) { each(people, q => drawHead({w: px, h: px, VP: LP, key, size, depth: 1, LP}, q.at, px)); },
@@ -1684,6 +1689,7 @@ function put(change, save = true) { // change to the selected garment
 }
 const shapeChanged = was => { const a = JSON.parse(was), b = Wardrobe.possible(g()).g; return Object.keys(a).some(k => !CLOTHS.has(k) && a[k] !== b[k]); };
 function stuff() { for (const c of W.garments) Cloth.material(c, soaked(c.worn), c.worn.grain === 'bias'); } // put the fabric's numbers, wet or dry, into the cloth
+let weather = [0, 0]; // what the hair has been told
 function soaked(q) { const f = Wardrobe.cloth(q), w = S.wet; return {...f, weight: f.weight * (1 + w * f.soak), bend: f.bend.map(b => b * (1 - .55 * w * Math.min(1, f.soak)) * (1 - .4 * q.wear)), grip: f.grip * (1 + .6 * w), damp: Math.min(1, f.damp + .35 * w)}; }
 function all(change, save = true) { if (save) remember(); S = {...S, ...change}; if (W) { if ('wet' in change) { stuff(); sails(); Wardrobe.wake(W); } if (Hair && ('see' in change || 'crowd' in change)) Hair.level(S.crowd === 'many' ? 'crowd' : {close: 'close', room: 'mid', street: 'far'}[S.see], S.crowd === 'many' ? CROWD : 1); if ('see' in change) build(); if ('crowd' in change) { cam.zoom = S.crowd === 'many' ? 3.4 : 1; if (S.crowd === 'many') Object.assign(cam, {yaw: .3, pitch: .3}); baked = false; } } sync(); }
 const sails = () => { for (const c of W.garments) c.sail = 1 - .5 * S.wet; };
@@ -1692,7 +1698,7 @@ function remember() { const last = JSON.stringify(S); if (undo[undo.length - 1] 
 function build() { coming = Wardrobe.dress(S.layers, S.see === 'close' ? 'close' : 'room'); }
 let baked = false; function wearIt() { const phase = W && {go: W.go, phase: W.phase, last: W.last}; W = coming; coming = null; view.wear(W); if (Hair) Hair.wake(); W.motion = S.motion; if (phase && S.motion !== 'still') Object.assign(W, {phase: phase.phase, last: phase.last}); stuff(); sails(); baked = false; sync(); }
 
-function sync() {
+function sync() { if (Hair && (S.wet !== weather[0] || S.dirt !== weather[1])) { weather = [S.wet, S.dirt]; Hair.soak({wet: S.wet, dirt: S.dirt}); }
   for (const el of $('panel').querySelectorAll('[data-show]')) el.hidden = !shows[el.dataset.show](g());
   for (const b of $('panel').querySelectorAll('[data-k]')) b.setAttribute('aria-pressed', g()[b.dataset.k] === b.dataset.v);
   for (const i of document.querySelectorAll('input[data-cnum]')) { const k = i.dataset.cnum; i.value = g()[k]; $('o-' + k).value = i.read(g()[k], g()); } for (const i of document.querySelectorAll('input[data-all]')) { i.value = S[i.dataset.all]; $('o-' + i.dataset.all).value = pc(S[i.dataset.all]); }

@@ -33,6 +33,7 @@ function put(change, save = true) { // change to the selected garment
 }
 const shapeChanged = was => { const a = JSON.parse(was), b = Wardrobe.possible(g()).g; return Object.keys(a).some(k => !CLOTHS.has(k) && a[k] !== b[k]); };
 function stuff() { for (const c of W.garments) Cloth.material(c, soaked(c.worn), c.worn.grain === 'bias'); } // put the fabric's numbers, wet or dry, into the cloth
+let weather = [0, 0]; // what the hair has been told
 function soaked(q) { const f = Wardrobe.cloth(q), w = S.wet; return {...f, weight: f.weight * (1 + w * f.soak), bend: f.bend.map(b => b * (1 - .55 * w * Math.min(1, f.soak)) * (1 - .4 * q.wear)), grip: f.grip * (1 + .6 * w), damp: Math.min(1, f.damp + .35 * w)}; }
 function all(change, save = true) { if (save) remember(); S = {...S, ...change}; if (W) { if ('wet' in change) { stuff(); sails(); Wardrobe.wake(W); } if (Hair && ('see' in change || 'crowd' in change)) Hair.level(S.crowd === 'many' ? 'crowd' : {close: 'close', room: 'mid', street: 'far'}[S.see], S.crowd === 'many' ? CROWD : 1); if ('see' in change) build(); if ('crowd' in change) { cam.zoom = S.crowd === 'many' ? 3.4 : 1; if (S.crowd === 'many') Object.assign(cam, {yaw: .3, pitch: .3}); baked = false; } } sync(); }
 const sails = () => { for (const c of W.garments) c.sail = 1 - .5 * S.wet; };
@@ -41,7 +42,7 @@ function remember() { const last = JSON.stringify(S); if (undo[undo.length - 1] 
 function build() { coming = Wardrobe.dress(S.layers, S.see === 'close' ? 'close' : 'room'); }
 let baked = false; function wearIt() { const phase = W && {go: W.go, phase: W.phase, last: W.last}; W = coming; coming = null; view.wear(W); if (Hair) Hair.wake(); W.motion = S.motion; if (phase && S.motion !== 'still') Object.assign(W, {phase: phase.phase, last: phase.last}); stuff(); sails(); baked = false; sync(); }
 
-function sync() {
+function sync() { if (Hair && (S.wet !== weather[0] || S.dirt !== weather[1])) { weather = [S.wet, S.dirt]; Hair.soak({wet: S.wet, dirt: S.dirt}); }
   for (const el of $('panel').querySelectorAll('[data-show]')) el.hidden = !shows[el.dataset.show](g());
   for (const b of $('panel').querySelectorAll('[data-k]')) b.setAttribute('aria-pressed', g()[b.dataset.k] === b.dataset.v);
   for (const i of document.querySelectorAll('input[data-cnum]')) { const k = i.dataset.cnum; i.value = g()[k]; $('o-' + k).value = i.read(g()[k], g()); } for (const i of document.querySelectorAll('input[data-all]')) { i.value = S[i.dataset.all]; $('o-' + i.dataset.all).value = pc(S[i.dataset.all]); }
