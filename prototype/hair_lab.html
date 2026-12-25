@@ -449,7 +449,7 @@ function style() {
   guides.forEach((q, i) => {
     if (idle(i)) return void Object.assign(strand[i], {q, tie: -1, dir: q.n, L: .01, d: 0, off: 0, side: -1, over: null});
     const g = strand[i], L = strandLength(q, S), fringe = inFringe(q, S), fade = clamp(L / (5 * CM)), sleek = S.comb === 'back' || ties.length ? 1 - .6 * S.hold : 1;
-    g.q = q; g.tie = -1; g.off = (.012 + .085 * H.volume * smooth(-.6, 1, q.p[1]) * (.4 + .6 * q.h[1])) * fade * sleek; g.off = Math.max(g.off, .02);
+    g.was = started && g.tie < 0 && g.L > .5 ? g.side : null; g.q = q; g.tie = -1; g.off = (.012 + .085 * H.volume * smooth(-.6, 1, q.p[1]) * (.4 + .6 * q.h[1])) * fade * sleek; g.off = Math.max(g.off, .02);
     g.fall = S.fall === 'split' ? (q.p[2] + (q.h[3] - .5) * .3 > .12 ? 1 : -1) : S.fall === 'front' ? (q.p[2] > -.35 ? 1 : -1) : -1;
     g.side = sideOf(q, S);
     const t = ties.length > 1 && q.p[0] < 0 ? 1 : 0;
@@ -507,7 +507,10 @@ for (const [d, j] of around[i]) if (strand[j].key === strand[i].key) near.push([
     started = true; moveHead(0);
     strand.forEach((g, i) => { for (let j = 0; j < N; j++) pos.set(toWorld(g.tie >= 0 ? g.route[Math.min(j, K)] : [0, 1, 2].map(k => g.q.p[k] + g.dir[k] * g.seg * j)), (i * N + j) * 3); });
     for (let k = 0; k < 160; k++) step(1 / 120);
-  }
+  } else strand.forEach((g, i) => { // hair combed to the other side of a part is lifted over and laid down there; dragged across, it would go through the neck
+    if (i >= GUIDES || idle(i) || g.tie >= 0 || g.was === null || g.was === undefined || g.was === g.side || !g.rest) return;
+    let p = [...g.q.p]; const z = g.fall > 0 ? 1.05 : -1.15; for (let j = 0; j < N; j++) { if (j) { let d = [...g.rest.subarray(j * 3, j * 3 + 3)]; if (p[1] < -.95 && (z - p[2]) * g.fall > 0) d = norm([0, -.7, g.fall]); p = p.map((v, k) => v + d[k] * g.seg); } pos.set(toWorld(p), (i * N + j) * 3); vel.fill(0, (i * N + j) * 3, (i * N + j) * 3 + 3); } g.was = null;
+  });
   buildLocks();
 }
 
@@ -748,7 +751,7 @@ layout(location=2) in vec4 aRoot;   // lock root offset from the guides, seed
 layout(location=3) in vec4 aChild;  // place in the lock, length factor, braid strand
 layout(location=4) in vec3 aLock;   // lock phase, lock seed, distance in from the hairline
 uniform sampler2D uPos,uNor; uniform mat4 uVP; uniform mat3 uHead; uniform vec3 uEye; uniform vec2 uPix; uniform int uSegs; uniform float uWidth,uLift,uLockR,uCurlR,uPitch,uClump,uFrizz,uFlat;
-uniform float uLeadSeg[2]; uniform float uBundle[2]; uniform float uLeadLen[2]; uniform int uMode,uBraid; uniform vec3 uOrtho,uHeadC; uniform float uShadowPass;
+uniform float uLeadSeg[2]; uniform float uBundle[2]; uniform float uLeadLen[2]; uniform int uMode,uBraid; uniform vec3 uOrtho,uHeadC; uniform vec4 uNeckA,uNeckB; uniform float uShadowPass;
 out vec3 vPos,vTan; out float vS,vF,vSeed,vEdge;
 const float NODES=${N}.; const float KN=${K}.;
 void take(float row,float x,out vec4 p,out vec3 t,out vec4 n){ int r=int(row); x=clamp(x,0.,NODES-1.001); int i=int(x); float f=x-float(i);
@@ -764,7 +767,8 @@ vec2 weave(float s,float len,float k,bool three,vec2 sub){ float w=6.28318/len;
 void main(){
   int node=gl_VertexID>>1; float side=float(gl_VertexID&1)*2.-1.; float f=float(node)/float(uSegs)*aChild.z, x=f*(NODES-1.);
   vec4 p,q; vec3 t,u; vec4 n,m; take(aGuide.x,x,p,t,n);
-  if(aWeight.x<.999){ p*=aWeight.x;t*=aWeight.x;n*=aWeight.x; take(aGuide.y,x,q,u,m); p+=q*aWeight.y;t+=u*aWeight.y;n+=m*aWeight.y; take(aGuide.z,x,q,u,m); p+=q*aWeight.z;t+=u*aWeight.z;n+=m*aWeight.z; }
+  if(aWeight.x<.999){ vec3 own=p.xyz; float w=aWeight.x,sum=w; p*=w;t*=w;n*=w; // guides that have swung apart, as to either side of the neck, no longer share a hair between them
+    take(aGuide.y,x,q,u,m); w=aWeight.y*smoothstep(.8,.4,distance(q.xyz,own)); sum+=w; p+=q*w;t+=u*w;n+=m*w; take(aGuide.z,x,q,u,m); w=aWeight.z*smoothstep(.8,.4,distance(q.xyz,own)); sum+=w; p+=q*w;t+=u*w;n+=m*w; p/=sum;t/=sum;n/=sum; }
   float s=p.w,loose=clamp(n.w,0.,1.); bool tied=aWeight.w>=0.;
   vec3 T=normalize(t+vec3(1e-6)),Nn=normalize(n.xyz-T*dot(n.xyz,T)),B=cross(T,Nn);
   vec3 P=p.xyz+uHead*aRoot.xyz*(tied?mix(1.,.12,clamp(x/KN,0.,1.)):mix(1.,.8,f));
@@ -786,6 +790,7 @@ void main(){
         vec2 sub=c*.95, w=weave(d,len,aChild.w,true,sub), w2=weave(d+.01,len,aChild.w,true,sub); w=mix(w,c*.8,end); w2=mix(w2,c*.8,end);
         vec3 Q=cp.xyz+(F*w.x+J*w.y)*Rb*1.25; vec3 D2=normalize(E+(F*(w2.x-w.x)+J*(w2.y-w.y))*Rb*1.25/.01); float h=smoothstep(0.,.16,d); P=mix(P,Q,h); D=normalize(mix(D,D2,h)); } }
   }
+  { vec3 ax=uNeckB.xyz-uNeckA.xyz, r=P-uNeckA.xyz; float h=clamp(dot(r,ax)/dot(ax,ax),0.,1.); r-=ax*h; float l=length(r), need=mix(uNeckA.w,uNeckB.w,h); if(l<need) P+=r*(need/max(l,1e-3)-1.)*smoothstep(.55,.8,l/need); } // hair that grazes the neck is drawn on it
   float W=uWidth*mix(.75,1.25,aRoot.w)*mix(1.,.3,smoothstep(.7,1.,f/aChild.z))*mix(mix(.25,1.,smoothstep(0.,.55,s)),1.,aLock.z)
     *mix(smoothstep(0.,.05,s-fract(aRoot.w*91.7+aChild.y*3.1)*.2),1.,aLock.z); // hairs along the hairline start at staggered places, so a lock never ends in a straight row
   vec4 C=uVP*vec4(P,1.); float px=2./(uPix.y*uOrtho.z)*(uShadowPass>.5?1.:C.w); // world size of one pixel here
@@ -872,6 +877,7 @@ gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER,
 /* Visible strands. Neighbours share a lock, and each lock rides on up to three guides. */
 const hairVao = gl.createVertexArray(), hairBuf = gl.createBuffer(), STRIDE = 19;
 gl.bindVertexArray(hairVao); gl.bindBuffer(gl.ARRAY_BUFFER, hairBuf); const underVao = gl.createVertexArray();
+const neck = () => [[0, -.8, -.04, .36], [0, -1.55, -.12, .36]].map(([x, y, z, r]) => [x * bodyC + z * bodyS + bodyT[0], y + bodyT[1], z * bodyC - x * bodyS + bodyT[2], r]);
 const hairAt = first => [[0, 4], [1, 4], [2, 4], [3, 4], [4, 3]].forEach(([i, n]) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, n, gl.FLOAT, false, STRIDE * 4, i * 16 + first * STRIDE * 4); gl.vertexAttribDivisor(i, 1); });
 hairAt(0);
 gl.bindVertexArray(null);
@@ -979,7 +985,7 @@ function drawHead({w, h, VP: world, key, size, depth, LP}, at) {
   const hairUniforms = (p, vp, shadow) => {
     gl.useProgram(p.p); const u = p.u; gl.uniform1i(u.uPos, 0); gl.uniform1i(u.uNor, 1); gl.uniformMatrix4fv(u.uVP, false, vp); gl.uniformMatrix3fv(u.uHead, false, hr);
     gl.uniform3fv(u.uEye, shadow ? key : eye); gl.uniform2f(u.uPix, shadow ? SHADOW : w, shadow ? SHADOW : h); gl.uniform3f(u.uOrtho, 0, 0, shadow ? 1 / size : 1 / TANF); gl.uniform1f(u.uShadowPass, +shadow);
-    gl.uniform1i(u.uSegs, draw.segs); gl.uniform3fv(u.uHeadC, toWorld(HC)); gl.uniform1f(u.uWidth, draw.width * (shadow ? 1.4 : 1)); gl.uniform1f(u.uLift, mix(.045, .02, smooth(2, 6, S.length))); gl.uniform1f(u.uLockR, draw.lockR); gl.uniform1f(u.uCurlR, draw.radius); gl.uniform1f(u.uPitch, draw.pitch); gl.uniform1f(u.uClump, H.clump); gl.uniform1f(u.uFrizz, H.frizz);
+    gl.uniform1i(u.uSegs, draw.segs); gl.uniform3fv(u.uHeadC, toWorld(HC)); const nk = neck(); gl.uniform4fv(u.uNeckA, nk[0]); gl.uniform4fv(u.uNeckB, nk[1]); gl.uniform1f(u.uWidth, draw.width * (shadow ? 1.4 : 1)); gl.uniform1f(u.uLift, mix(.045, .02, smooth(2, 6, S.length))); gl.uniform1f(u.uLockR, draw.lockR); gl.uniform1f(u.uCurlR, draw.radius); gl.uniform1f(u.uPitch, draw.pitch); gl.uniform1f(u.uClump, H.clump); gl.uniform1f(u.uFrizz, H.frizz);
     gl.uniform1f(u.uFlat, mix(.35, 1, smooth(.4, .6, H.c))); gl.uniform1i(u.uMode, draw.mode); gl.uniform1i(u.uBraid, draw.braid);
     const T = [ties[0] || {}, ties[1] || {}]; gl.uniform1fv(u['uLeadSeg[0]'], [strand[GUIDES].seg || 1, strand[GUIDES + 1].seg || 1]); gl.uniform1fv(u['uBundle[0]'], T.map(t => t.radius || .1)); gl.uniform1fv(u['uLeadLen[0]'], [strand[GUIDES].tail || 1, strand[GUIDES + 1].tail || 1]);
   };

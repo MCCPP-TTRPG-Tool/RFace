@@ -106,7 +106,7 @@ for (const [q, u, f, t, s, z] of [[L, BONE.uL, BONE.fL, BONE.tL, BONE.sL, 'L'], 
 const conef = (p, x, y, z) => { const {a, d} = p, px = x - a[0], py = y - a[1], pz = z - a[2], t = clamp((px * d[0] + py * d[1] + pz * d[2]) / p.dd); return Math.hypot(px - d[0] * t, py - d[1] * t, pz - d[2] * t) - mix(p.ra, p.rb, t); };
 const torsof = (x, y, z) => { const [a, b, c] = ring(clamp(y, -6.62, -1.3)), k = Math.hypot(x / a, (z - c) / b) || 1e-6, g = Math.hypot(x / (a * a), (z - c) / (b * b)) / k, d = k < .15 ? -Math.min(a, b) * .85 : (k - 1) / g; return Math.max(d, y + 1.3, -6.62 - y) ; };
 const smin = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * .25; };
-const dist = (x, y, z) => { let d = torsof(x, y, z); for (const p of PARTS) d = smin(d, conef(p, x, y, z), .11); return d; };
+const dist = (x, y, z) => { let d = torsof(x, y, z) + .15 * (1 - clamp((y + 6.62) * 3)); /* rounded off underneath, as the shape cloth rests on is; a flat end would stick out through a skirt */ for (const p of PARTS) d = smin(d, conef(p, x, y, z), .11); return d; };
 
 /* Drawn skin: the zero surface of that description, found cell by cell (surface nets), each corner tied to its bones. */
 function skin(h = .1) {

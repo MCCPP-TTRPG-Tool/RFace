@@ -44,6 +44,11 @@ Turning the wind right up showed faults that no check had covered. Found and cor
 - **Layers blew through each other.** Clothes under a coat felt the full wind. Covered cloth is now sheltered, and the side away from the wind is pushed less. Worst depth for trousers and shirt under a buttoned front went from 34 to 5 mm.
 - **Skin showed at the top of the legs** where wind wedged a skirt between them. Hanging skirts are now held only between parts that face each other.
 
+Then, from the user's own pictures:
+- **Skin still showed at the top of the legs.** The real cause: the drawn body ended in a flat edge there, up to 15 mm outside the shape cloth rests on. The drawn body is now rounded off to match (2 mm at most), and a check compares the two.
+- **Hair went through the neck while "How far over" was moved.** Strands changing side were dragged straight across, up to 44 mm deep. They are now lifted over and laid down on the new side, and hair always feels the neck, even beside a neckline. Now 0 mm.
+- A small skin speck on the shoulder in the same pictures could not be reproduced and is not known to be fixed.
+
 Tried and dropped: having each point remember which side of a neighbouring fold it is on. It locked folds on the wrong side and pulled a wrap open.
 
 Still wrong in full wind:

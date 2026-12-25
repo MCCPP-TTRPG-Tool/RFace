@@ -35,6 +35,7 @@ script = swap(script, [
     ('keep = j > f ? g.keep[j] * (touch === 1 ? rub : 1) : 1, slow = touch === 2 ? rub : 1,', 'keep = j > f ? g.keep[j] * (touch === 1 ? rub : 1) : 1, slow = touch === 2 ? rub : 1, ride = touch === 2 ? Host.carried(pos[a], pos[a + 1], pos[a + 2]) : null, sk = inv * (1 - slow), sx = ride ? ride[0] * sk : 0, sy = ride ? ride[1] * sk : 0, sz = ride ? ride[2] * sk : 0,'),
     ('* slow - cx,', '* slow + sx - cx,'), ('* slow - cy,', '* slow + sy - cy,'), ('* slow - cz;', '* slow + sz - cz;'),
     ("const breeze = () => [S.wind * 60 * (.55 + .45 * Math.sin(time * 1.3) * Math.sin(time * .7 + 1)), -.35];", "let air = [0, 0]; const breeze = () => air; // the same wind as the clothes"),
+    ("const neck = () => [[0, -.8, -.04, .36], [0, -1.55, -.12, .36]].map(([x, y, z, r]) => [x * bodyC + z * bodyS + bodyT[0], y + bodyT[1], z * bodyC - x * bodyS + bodyT[2], r]);", "const neck = () => [[0, -.75, -.1, .385], [0, -1.7, -.2, .435]].map(([x, y, z, r]) => { const C = Host.chest; return [C[0] * x + C[1] * y + C[2] * z + C[3], C[4] * x + C[5] * y + C[6] * z + C[7], C[8] * x + C[9] * y + C[10] * z + C[11], r]; });"),
     ('press(a, d, inv, .2)', 'press(a, d, inv, .12)'),
     ('out.curl = Math.round(out.curl); return out;', "out.curl = Math.round(out.curl); return Object.assign(out, shared());"),
     ("set({...DEFAULT}); drag", "set({...DEFAULT, ...shared()}); drag"),
