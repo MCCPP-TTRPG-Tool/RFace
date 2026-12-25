@@ -10,20 +10,27 @@ const CM = 1 / 12.3, METRE = .123, GRAVITY = 9.81 / METRE, F = Figure;
 /* Collects points, and the rules between them, while a garment is being cut and sewn. */
 function maker() {
   const P = [], uv = [], piece = [], stretch = [], bend = [], tris = [], area = [], free = [];
-  const m = {P, uv, piece, stretch, bend, tris, area, free, flat: [], tags: {},
+  const m = {P, uv, piece, stretch, bend, tris, area, free, flat: [], tags: {}, side: [], now: 0,
     point(p, u, v, k) { P.push(...p); uv.push(u, v); piece.push(k); area.push(0); return P.length / 3 - 1; },
     // dir: 0 along the warp (down the garment), 1 along the weft (around it), 2 across both. ease > 1: longer cloth sewn into a shorter seam.
-    join(a, b, rest, dir) { if (a !== b) stretch.push([a, b, rest, dir]); },
-    fold(a, b, c, l0, l1, dir) { if (a !== b && b !== c && a !== c) bend.push([a, b, c, l0, l1, dir]); },
-    tri(a, b, c, s, A = [0, 0], B = A, D = A) { if (a !== b && b !== c && a !== c) { tris.push(a, b, c); m.flat.push(...A, ...B, ...D); for (const q of [a, b, c]) area[q] += s / 3; } },
+    join(a, b, rest, dir) { if (a !== b) stretch.push([a, b, rest, dir, m.now]); },
+    fold(a, b, c, l0, l1, dir) { if (a !== b && b !== c && a !== c) bend.push([a, b, c, l0, l1, dir, m.now]); },
+    tri(a, b, c, s, A = [0, 0], B = A, D = A) { if (a !== b && b !== c && a !== c) { tris.push(a, b, c); m.side.push(m.now); m.flat.push(...A, ...B, ...D); for (const q of [a, b, c]) area[q] += s / 3; } },
+    /* A seam that has come open: the points along it are doubled, and everything on one side of it takes the new ones. */
+    open(run, side) {
+      const twin = new Map(run.slice(1, -1).map(i => [i, m.point(P.slice(i * 3, i * 3 + 3), uv[i * 2], uv[i * 2 + 1], piece[i])])), get = i => twin.get(i) ?? i; twin.forEach((t, i) => { area[t] = area[i] /= 2; });
+      for (let t = 0; t < tris.length; t++) if (m.side[t / 3 | 0] === side) tris[t] = get(tris[t]);
+      for (let e = bend.length; e-- > 0;) { const b = bend[e], at = b.slice(0, 3).map(i => twin.has(i)); if (b[5] === 1 && at[1]) bend.splice(e, 1); else if (b[6] === side) for (let k = 0; k < 3; k++) b[k] = get(b[k]); } // cloth no longer bends as one across the gap
+      const edge = []; for (const e of stretch) { if (e[4] === side) { e[0] = get(e[0]); e[1] = get(e[1]); } else if (side % 1 && e[3] === 0 && run.includes(e[0]) && run.includes(e[1])) edge.push([get(e[0]), get(e[1]), e[2], 0, side]); } stretch.push(...edge);
+    },
     /* A piece laid out as rows (down) by columns (across). ids[r][c] are points, flat[r][c] their place on the flat pattern in units. */
-    sew(ids, flat, loop, cone = 0) {
-      const from = tris.length;
+    sew(ids, flat, loop, cone = 0, cut = 0) { // cut: a column of a tube along which it may come open
+      const from = tris.length, name = m.now = Math.floor(m.now) + 1;
       const R = ids.length, C = ids[0].length, wide = flat.map(f => Math.abs(f[C - 1][0] - f[0][0]) / (C - 1)), straight = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
       // A tube that widens is cut as a curved piece, so each column runs straight down its own middle.
       const near = (r, c, q, e) => { const a = flat[r][c], b = flat[q][e]; if (!loop && Math.max(r, q) > cone) return straight(a, b); const x = c === e ? 0 : (wide[r] + wide[q]) / 2 * Math.abs(c - e); return Math.hypot(x, a[1] - b[1]); };
       for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
-        const right = c + 1 < C, below = r + 1 < R; if (right) m.join(ids[r][c], ids[r][c + 1], near(r, c, r, c + 1), 1); if (below) m.join(ids[r][c], ids[r + 1][c], near(r, c, r + 1, c), 0);
+        m.now = name + (c < cut ? .5 : 0); const right = c + 1 < C, below = r + 1 < R; if (right) m.join(ids[r][c], ids[r][c + 1], near(r, c, r, c + 1), 1); if (below) m.join(ids[r][c], ids[r + 1][c], near(r, c, r + 1, c), 0);
         if (right && below) { m.join(ids[r][c], ids[r + 1][c + 1], near(r, c, r + 1, c + 1), 2); m.join(ids[r][c + 1], ids[r + 1][c], near(r, c + 1, r + 1, c), 2);
           const s = (near(r, c, r, c + 1) + near(r + 1, c, r + 1, c + 1)) / 2 * (Math.abs(flat[r][c][1] - flat[r + 1][c][1]) + Math.abs(flat[r][c + 1][1] - flat[r + 1][c + 1][1])) / 4;
           const a = ids[r][c], b = ids[r][c + 1], d = ids[r + 1][c], e = ids[r + 1][c + 1], A = flat[r][c], B = flat[r][c + 1], D = flat[r + 1][c], E = flat[r + 1][c + 1]; if ((r + c) & 1) { m.tri(a, d, b, s, A, D, B); m.tri(b, d, e, s, B, D, E); } else { m.tri(a, d, e, s, A, D, E); m.tri(a, e, b, s, A, E, B); } }
@@ -31,7 +38,7 @@ function maker() {
         if (c + 2 < C) m.fold(ids[r][c], ids[r][c + 1], ids[r][c + 2], near(r, c, r, c + 1), near(r, c + 1, r, c + 2), 1);
       }
       if (loop) for (let r = 0; r < R; r++) { const l = near(r, 0, r, 1); m.fold(ids[r][C - 2], ids[r][0], ids[r][1], l, l, 1); } // a tube: its last column is its first
-      let out = 0; for (let t = from; t < tris.length; t += 3) { const p = k => P.slice(tris[t + k] * 3, tris[t + k] * 3 + 3), a = p(0), b = p(1), c = p(2), u = b.map((v, k) => v - a[k]), v = c.map((q, k) => q - a[k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], e = .02, [x, y, z] = [0, 1, 2].map(k => (a[k] + b[k] + c[k]) / 3); out += n[0] * (F.dist(x + e, y, z) - F.dist(x - e, y, z)) + n[1] * (F.dist(x, y + e, z) - F.dist(x, y - e, z)) + n[2] * (F.dist(x, y, z + e) - F.dist(x, y, z - e)); }
+      m.now = name; let out = 0; for (let t = from; t < tris.length; t += 3) { const p = k => P.slice(tris[t + k] * 3, tris[t + k] * 3 + 3), a = p(0), b = p(1), c = p(2), u = b.map((v, k) => v - a[k]), v = c.map((q, k) => q - a[k]), n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], e = .02, [x, y, z] = [0, 1, 2].map(k => (a[k] + b[k] + c[k]) / 3); out += n[0] * (F.dist(x + e, y, z) - F.dist(x - e, y, z)) + n[1] * (F.dist(x, y + e, z) - F.dist(x, y - e, z)) + n[2] * (F.dist(x, y, z + e) - F.dist(x, y, z - e)); }
       if (out < 0) for (let t = from; t < tris.length; t += 3) { [tris[t + 1], tris[t + 2]] = [tris[t + 2], tris[t + 1]]; const f = t * 2, F2 = this.flat; [F2[f + 2], F2[f + 3], F2[f + 4], F2[f + 5]] = [F2[f + 4], F2[f + 5], F2[f + 2], F2[f + 3]]; } // every piece shows its right side outward
     }};
   return m;
@@ -59,7 +66,7 @@ function bodice(m, g, res) {
     for (let r = 0; r <= rows; r++) {
       const v = r / rows, base = r <= down ? mix(hem, under, r / down) : mix(under, SHOULDER.tip[1], (r - down) / up), w = halfAt(base, r), row = [], f = [];
       for (let c = 0; c <= n; c++) {
-        let y = base; const a0 = part ? inner(base, w) / w : 0, u = part ? (part > 0 ? mix(a0, 1, c / n) : mix(-1, -a0, c / n)) : c / n * 2 - 1, x = u * w, ax = Math.abs(x);
+        let y = base; const a0 = part ? inner(r <= down ? base : mix(under, SHOULDER.neck[1], (r - down) / up), w) / w : 0, u = part ? (part > 0 ? mix(a0, 1, c / n) : mix(-1, -a0, c / n)) : c / n * 2 - 1, x = u * w, ax = Math.abs(x);
         if (r > down) { // the top edge runs up the shoulder and dips around the neck
           const t = (r - down) / up, top = ax > neckW ? mix(SHOULDER.neck[1], SHOULDER.tip[1], clamp((ax - neckW) / Math.max(.1, tip - neckW))) : front && g.neck === 'v' ? mix(SHOULDER.neck[1] - g.neckDeep * 2.1 - .12, SHOULDER.neck[1], ax / neckW) : SHOULDER.neck[1] - (front ? .12 + g.neckDeep * 2.1 : .08 + g.neckDeep * .35) * Math.sqrt(Math.max(0, 1 - (ax / neckW) ** 2)); y = mix(under, top, t); if (part) y = mix(under, mix(SHOULDER.neck[1], SHOULDER.tip[1], clamp((ax - neckW) / Math.max(.1, tip - neckW))), t); }
         const wide = r <= down ? w * 4 : quarter(under) * 4, gap = fitGap(clamp(y, HIP - .3, -2.3), wide) + (part && u * part < .12 ? (part > 0 ? .1 : .04) : 0) + .03; let p;
@@ -104,6 +111,7 @@ function bodice(m, g, res) {
       ids.push(row); flat.push(f); }
     m.sew(ids, flat, true); (m.tags.cuffs ||= []).push(ids[k].slice(0, n));
   }
+  if (g.split) { const a = down - Math.round(3 * CM / res), run = back.ids.slice(Math.max(1, a - Math.round((5 + g.split * 16) * CM / res)), a + 1).map(row => row[cols]); if (run.length > 2) m.open(run, open ? 3 : 2); } // the side seam, below the arm
   if (g.collar > .02) { // a collar stands up from the neck edge and, once tall enough, turns over and falls. Its lining holds that shape.
     const edge = open ? m.tags.neck : [...back.ids[rows].filter((_, c) => Math.abs(back.flat[rows][c][0]) < neckW), ...fronts[0].ids[rows].filter((_, c) => Math.abs(fronts[0].flat[rows][c][0]) < neckW).reverse()], line = edge.filter((v, i) => i === 0 || v !== edge[i - 1]); if (!open && line[line.length - 1] === line[0]) line.pop();
     const n = line.length, tall = g.collar * 9 * CM, stand = Math.min(tall, 2.2 * CM + tall * .16), k = Math.max(2, Math.round(tall / (res * .7))), P = i => m.P.slice(i * 3, i * 3 + 3), ids = [line.slice()], flat = [line.map((_, c) => [c * res, 0])]; m.tags.shape = [];
@@ -119,19 +127,19 @@ function skirt(m, g, res, top) {
   for (let r = 0; r <= k; r++) { const l = r / k * len, w = width(l), row = [], f = []; for (let c = 0; c <= n; c++) { f.push([(c / n - .5) * w, -l]); if (c === n) { row.push(row[0]); continue; } if (!r && top) { row.push(top.ids[c]); continue; }
       const th = c / n * 2 * Math.PI, y = y0 - l * (1 - .25 * g.flare), folds = Math.max(3, Math.round(n / 7)), extra = clamp(g.flare * .8 + g.gather * .4) * smooth(0, 1.5, l), p = around(Math.max(y, HIP - .2), th, .05 + l * (.04 + g.flare * .55) + extra * .12 * Math.sin(th * folds)); p[1] = y; row.push(m.point(p, (c / n - .5) * w, -l, 7)); }
     ids.push(row); flat.push(f); }
-  m.sew(ids, flat, true); m.tags.hem = ids[k].slice(0, n); if (!top) m.tags.band = ids[0].slice(0, n); m.tags.waist = ids[0].slice(0, n);
+  const cut = Math.round(n * .25); m.sew(ids, flat, true, 0, cut); if (g.split) { const run = ids.slice(1, 3 + Math.round((5 + g.split * 16) * CM / res)).map(row => row[cut]); if (run.length > 2) m.open(run, m.now + .5); } m.tags.hem = ids[k].slice(0, n); if (!top) m.tags.band = ids[0].slice(0, n); m.tags.waist = ids[0].slice(0, n);
 }
 /* Trousers: one tube over the hips that divides at the crotch into two. The back is cut longer than the front, as a tailor does, so there is room to bend. */
 function trousers(m, g, res) {
   const y0 = WAIST - g.rise * CM, crotch = CROTCH - clamp(g.ease / 30) * .5, band = girth(y0) + .06, q = Math.max(9, Math.round((girth(HIP) + g.ease * CM) / 4 / res)), n = q * 4, k = Math.max(4, Math.round((y0 - crotch) / res)), ids = [], flat = [];
   for (let r = 0; r <= k; r++) { const y = mix(y0, crotch, r / k), w = r ? Math.max(band, girth(Math.max(HIP, y)) + g.ease * CM * smooth(0, .5, r / k)) : band, row = [], f = []; for (let c = 0; c <= n; c++) { const seat = Math.max(0, -Math.cos(c / n * 2 * Math.PI)), curve = smooth(.3, 1, r / k) * seat * (.28 + g.ease * CM * .12); f.push([(c / n - .5) * w, -(y0 - y) - curve]); if (c === n) { row.push(row[0]); continue; } const th = c / n * 2 * Math.PI, p = around(y, th, fitGap(Math.max(HIP, y), w)); row.push(m.point(p, (c / n - .5) * w, -(y0 - y), 8)); } ids.push(row); flat.push(f); }
-  m.sew(ids, flat, true); m.tags.band = ids[0].slice(0, n); m.tags.waist = ids[0].slice(0, n); m.tags.hem = [];
+  m.sew(ids, flat, true, 0, n / 2); if (g.split) { const end = Math.max(3, k - 1), run = ids.slice(Math.max(1, end - Math.round((5 + g.split * 10) * CM / res)), end + 1).map(row => row[n / 2]); if (run.length > 2) m.open(run, m.now + .5); } m.tags.band = ids[0].slice(0, n); m.tags.waist = ids[0].slice(0, n); m.tags.hem = []; // the seat seam is the one that goes
   const low = ids[k], cq = Math.max(3, Math.round(q * .45)), front = low[0], rear = low[n / 2], pf = m.P.slice(front * 3, front * 3 + 3), pr = m.P.slice(rear * 3, rear * 3 + 3), bridge = [front]; for (let c = 1; c < cq; c++) { const t = c / cq; bridge.push(m.point([0, mix(pf[1], pr[1], t) - .22 * Math.sin(t * Math.PI), mix(pf[2], pr[2], t)], 0, -(y0 - crotch), 8)); } bridge.push(rear);
   const len = g.length * CM - (y0 - crotch), rowsL = Math.max(2, Math.round(len / res)), hipW = girth(HIP) + g.ease * CM;
   if (len > .3) for (const s of [1, -1]) { // each leg: half of the hip ring and the crotch seam
     const loop = []; if (s > 0) for (let c = 0; c <= n / 2; c++) loop.push(low[c]); else for (let c = 0; c <= n / 2; c++) loop.push(low[(n - c) % n]); for (let c = cq - 1; c > 0; c--) loop.push(bridge[c]);
-    const N = loop.length, thigh = Math.max(hipW / 2 + 1.35, room + 4.75), knee = room + Math.max(3.05, 3.0 + g.ease * CM * .5) + g.flare * 1.2, hem = room + Math.max(2.3, 2.6 + g.ease * CM * .45) + g.flare * 5.2 * Math.min(1, len / 5), leg = [loop.concat(loop[0])], fl = [], J = s > 0 ? F.L : F.R, width = l => l < 2.6 ? mix(thigh, knee, smooth(0, 2.6, l)) : mix(knee, hem, smooth(2.4, 5.6, l)), row0 = []; for (let c = 0; c <= N; c++) row0.push([(c / N - .5) * width(0), 0]); fl.push(row0);
-    for (let r = 1; r <= rowsL; r++) { const l = r / rowsL * len, w = width(l), y = crotch - l, t = clamp((J.J[1] - y) / (J.J[1] - J.A[1])), cx = mix(J.J[0], J.A[0], t), cz = -.1, rad = Math.max(w / (2 * Math.PI), .3), row = [], f = []; for (let c = 0; c <= N; c++) { f.push([(c / N - .5) * w, -l]); if (c === N) { row.push(row[0]); continue; } const span = n / 2 / N, u = c / N, a = u < span ? u / span * Math.PI : Math.PI + (u - span) / (1 - span) * Math.PI; row.push(m.point([cx + s * Math.sin(a) * rad, y, cz + Math.cos(a) * rad], (c / N - .5) * w, -(y0 - crotch) - l, s > 0 ? 9 : 10)); } leg.push(row); fl.push(f); }
+    const N = loop.length, thigh = Math.max(hipW / 2 + 1.35, room + 4.75), knee = room + Math.max(3.05, 3.0 + g.ease * CM * .5) + g.flare * 1.2, hem = room + Math.max(2.3, 2.6 + g.ease * CM * .45) + g.flare * 5.2 * Math.min(1, len / 5), leg = [loop.concat(loop[0])], fl = [], J = s > 0 ? F.L : F.R, width = l => l < 2.6 ? mix(thigh, knee, smooth(0, 2.6, l)) : mix(knee, hem, smooth(2.4, 5.6, l)), row0 = []; const beside = (c, w) => s * (c / N * w - hipW / 2), below = -(y0 - crotch); for (let c = 0; c <= N; c++) row0.push([beside(c, width(0)), below]); fl.push(row0); // measured on from the hip, so a pattern runs through
+    for (let r = 1; r <= rowsL; r++) { const l = r / rowsL * len, w = width(l), y = crotch - l, t = clamp((J.J[1] - y) / (J.J[1] - J.A[1])), cx = mix(J.J[0], J.A[0], t), cz = -.1, rad = Math.max(w / (2 * Math.PI), .3), row = [], f = []; for (let c = 0; c <= N; c++) { f.push([beside(c, w), below - l]); if (c === N) { row.push(row[0]); continue; } const span = n / 2 / N, u = c / N, a = u < span ? u / span * Math.PI : Math.PI + (u - span) / (1 - span) * Math.PI; row.push(m.point([cx + s * Math.sin(a) * rad, y, cz + Math.cos(a) * rad], (c / N - .5) * w, -(y0 - crotch) - l, s > 0 ? 9 : 10)); } leg.push(row); fl.push(f); }
     m.sew(leg, fl, true); m.tags.hem.push(...leg[rowsL].slice(0, N)); (m.tags.legs ||= []).push(leg[rowsL].slice(0, N));
   }
 }
@@ -159,7 +167,8 @@ const FABRICS = {
   velvet: {weight: 210, thick: .53, bend: [1.6, 1.2], shear: 25, give: [1.5, 3], damp: .35, grip: .6, soak: 1.2},
   fleece: {weight: 200, thick: 2, bend: [3, 2], shear: 15, give: [6, 15], damp: .5, grip: .65, soak: .6},
   coating: {weight: 400, thick: 2.3, bend: [73, 41], shear: 40, give: [1, 1.5], damp: .45, grip: .6, soak: .6},
-  leather: {weight: 500, thick: 1, bend: [20, 20], shear: 300, give: [.5, .5], damp: .4, grip: .55, soak: .1}};
+  leather: {weight: 500, thick: .8, bend: [110, 110], shear: 300, give: [.5, .5], damp: .4, grip: .55, soak: .1},
+  hide: {weight: 1450, thick: 3, bend: [110, 110], shear: 300, give: [.7, .7], damp: .5, grip: .65, soak: .4}}; // reindeer, fur outward. Weight from two rough figures that agree; stiffness borrowed from garment leather: research/CLOTHING_02
 const bendingLength = f => (Math.sqrt(f.bend[0] * f.bend[1]) * 1e-6 / (f.weight / 1000 * 9.81)) ** (1 / 3) * 100; // cm: this sets the size of folds
 function material(c, f, bias = false) { // puts a fabric's measured numbers into the rules
   c.fabric = f; f.crease = .002 + .01 * f.damp; const w = f.weight / 1000, h2 = METRE * METRE, mean = Math.sqrt(f.bend[0] * f.bend[1]);

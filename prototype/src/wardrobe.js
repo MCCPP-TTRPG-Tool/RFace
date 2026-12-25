@@ -4,8 +4,8 @@
 const Wardrobe = (() => {
 const {clamp, mix, smooth, CM, METRE, FABRICS} = Cloth, F = Figure;
 const GARMENT = {fabric: 'shirting', weight: .5, crisp: .5, stretch: .5, color: '#d9d4c8', pattern: 'plain', color2: '#4a5a73', scale: .4, covers: 'top', grain: 'straight', length: 66, ease: 12, shape: 0, flare: 0, gather: 0, rise: 0,
-  sleeve: 'set', sleeveLen: 1, sleeveWide: .2, neck: 'round', neckWide: .15, neckDeep: .08, collar: 0, front: 'closed', done: 1, tucked: 'out', belt: 0, rolled: 0};
-const LIMITS = {weight: [0, 1], crisp: [0, 1], stretch: [0, 1], scale: [0, 1], length: [20, 150], ease: [-6, 60], shape: [0, 1], flare: [0, 1], gather: [0, 1], rise: [-18, 10], sleeveLen: [.12, 1], sleeveWide: [0, 1], neckWide: [0, 1], neckDeep: [0, 1], collar: [0, 1], done: [0, 1], belt: [0, 1], rolled: [0, 1]};
+  sleeve: 'set', sleeveLen: 1, sleeveWide: .2, neck: 'round', neckWide: .15, neckDeep: .08, collar: 0, front: 'closed', done: 1, tucked: 'out', belt: 0, rolled: 0, wear: 0, split: 0};
+const LIMITS = {weight: [0, 1], crisp: [0, 1], stretch: [0, 1], scale: [0, 1], length: [20, 150], ease: [-6, 60], shape: [0, 1], flare: [0, 1], gather: [0, 1], rise: [-18, 10], sleeveLen: [.12, 1], sleeveWide: [0, 1], neckWide: [0, 1], neckDeep: [0, 1], collar: [0, 1], done: [0, 1], belt: [0, 1], rolled: [0, 1], wear: [0, 1], split: [0, 1]};
 const CHOICES = {fabric: Object.keys(FABRICS), pattern: ['plain', 'stripe', 'check', 'dot'], covers: ['top', 'skirt', 'legs'], grain: ['straight', 'bias'], sleeve: ['none', 'set', 'straight'], neck: ['round', 'v'], front: ['closed', 'buttons', 'open', 'wrap'], tucked: ['out', 'in']};
 /* A fabric with its three sliders applied: the middle is the measured cloth. */
 function cloth(g) { const f = FABRICS[g.fabric], w = 2 ** ((g.weight - .5) * 2), c = 4 ** ((g.crisp - .5) * 2), s = 3 ** ((g.stretch - .5) * 2); return {...f, weight: f.weight * w, thick: f.thick * Math.sqrt(w), bend: f.bend.map(b => b * c * w), give: f.give.map(q => q * s), shear: f.shear / s}; }
