@@ -1,5 +1,5 @@
 # Hair 01: type-first hair
-Date: 2026-12-24. Page: [Hair Lab 0.7](../hair_lab.html).
+Date: 2026-12-24. Page: [Hair Lab 0.10](../hair_lab.html).
 
 ## The question
 Can hair be described the way it works in life (what grows, how long it is, how it is cut, then how it is worn) instead of picked from a list of finished hairstyles? And can it move like hair rather than sit like a helmet?
@@ -15,7 +15,7 @@ Can hair be described the way it works in life (what grows, how long it is, how 
 `node prototype/checks/hair_lab.check.js` runs five independent parts side by side in Chromium. They cover: 13 looks settle, stay outside the head and body and keep their length; tails lag the head; hair does not tremble when the head turns; no strand twitches while the head is still; hair covers the scalp evenly at the lowest density; cling holds neighbours closer; wind carries the ends; slicked hair lies on the head; long hair clears the shoulders; twists hang close; the reach rules; and the controls, recipe loading, reload and page widths.
 
 Two faults found while building it, and why the code looks as it does:
-- Feeding 0.92 of the length correction back into velocity left free-hanging tails crumpled and never at rest. 0.5 settles.
+- Feeding 0.92 of the length correction back into velocity left free-hanging tails crumpled and never at rest. 0.5 settles. (Replaced in 0.10.)
 - Fading strands thinner than a pixel made thick hair see-through on small screens, because equal fades hit the same samples. A matching share of strands is now drawn one pixel wide.
 
 ## 0.2: what the ArtKit inspection found
@@ -112,8 +112,25 @@ The mannequin was already Head 003R without a face, so the scalp, hairline, ears
 - **Tucked behind the ears.** Hair in front of the ear is drawn back over it and dropped behind. Of the guide strands, 13 fall in front of the ears when loose and none when tucked, also after a hard shake. It needs a part, 16 cm of hanging length, and hair that is not too springy.
 - **Rights.** The portraits are generated pictures of a fictional person made for this project. The archive calls them provisional and not approved character designs; check the terms of the tool that made them before shipping them in a game.
 
+## 0.10: hair moves by forces, as the clothes do
+Until 0.9 each step guessed where every point would go, corrected the guess, and took the speed from the corrected place. NVIDIA holds active US patents on that recipe. The step was rewritten, not reworded:
+
+| | Up to 0.9 | 0.10 |
+| --- | --- | --- |
+| What a rule changes | Where a point is | Only how fast it moves |
+| When points move | Several times a step | Once, at the end |
+| Where speed comes from | The corrected position | Forces: weight, air, springs, tension, contact |
+| Length of a strand | Each point put back at its exact distance, root to tip | A stiff thread. The tension in the whole strand is solved together and pulls on both ends of each segment, so hair gives up to about half a percent when shaken |
+
+- **Same styles.** Ten looks were pictured side by side. The six at rest match.
+- **Tension carries the hair.** With the tension solve switched off, 48 cm hair trembles about ten times as much.
+- **Found on the way.** A strong pull threw very short segments past upright and back, so a pulled segment now resists turning. Light ends cracked like a whip after a hard turn, so air now holds back fast hair more than slow hair. Hair folded flat on itself in fast turns, so tight bends in hanging hair now spring back. Very short pieces are now stiffer than long ones, as in life. Strands in a tail or braid rub against each other, or a few tips circled for ever.
+- **Independent review.** A reviewer who had not seen the reasoning found no place left where a position is guessed and corrected. It proved one defect: long hair combed up stood in a pile instead of falling back. Fixed, with a check. It also called the first length rule too close to the old one, so that rule was replaced by the thread described above. The replacement came after the review and has had only the automatic checks and about 1,800 random setting changes, none of which broke.
+- **Calmer.** In hard shakes the ends swing a little less than before. That comes from the added air drag and bend damping.
+- **Cost.** 24 walking figures take about 10 ms, as before.
+- **What this does and does not settle.** The new step doesn't follow the recipe in the claims as I read them. It is still a reading by a non-lawyer, and a thread keeps each point near its neighbour, down to the roots, which the third patent (long range attachments) words broadly. Have a lawyer look before the game is sold. See [Clothing 01 research](../../research/CLOTHING_01_Fabric_Cut_and_Layers.md).
+
 ## Left open
-- The way hair moves (positions are corrected and speed is taken from them) may fall under active NVIDIA patents in the US. Take legal advice before shipping, or move hair to the cloth's method. See [Clothing 01 research](../../research/CLOTHING_01_Fabric_Cut_and_Layers.md).
 - Only one face is included. The male set has no expressions, and the sides and back of the head carry a plain skin tone because the portraits are frontal.
 - The levels are chosen by hand. A game would pick them by distance and blend between them; the switch is visible up close.
 - Box braids and twists keep one braid per guide, so they save less at the far levels.

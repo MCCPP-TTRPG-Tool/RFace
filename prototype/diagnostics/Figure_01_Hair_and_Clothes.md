@@ -20,9 +20,10 @@ Hair Lab's hair and Clothing Lab's clothes on the same body, with both sets of c
 
 ## Sweep
 Eight outfits, four kinds of hair, four movements: 32 combinations, each hair type with each movement.
-- Hair under cloth: 5.8% of low points at worst (braids, arms raised). In 24 of 32 combinations, none.
-- Hair in skin: 3.3% at worst, in a fast turn.
-- Strands folded back: 11.7% at worst (braids over a coat, arms raised).
+- Hair under cloth: 6.0% of low points at worst (curls over a hide top, arms raised). None in 16 of 32. Average 0.6%, from 0.8% before.
+- Hair in skin: 0.1% at worst, from 3.3%. Hair beside clothes now also notices a bare arm swinging through it.
+- Strands folded back: 8.3% at worst (braids over a coat, arms raised), from 27%. Average 0.7%, from 2.8%.
+- "Before" is the older hair movement, measured the same way. **Correction:** the first version of this sweep kept a tied-back style from one combination to the next, so some rows were too easy, and the worst folding was given as 11.7%.
 - Cloth crossing the layer below: 2% of points at worst, in deep squats.
 
 ## Independent review
@@ -43,7 +44,7 @@ In the cloud computer's single thread, walking, one figure with a dress and 48 c
 `node prototype/checks/figure_lab.check.js`. Needs Playwright.
 
 ## Left open
-- **Patents and hair.** The hair movement corrects positions and takes its speed from them. That may fall under the same NVIDIA patents the cloth avoids. Ask a lawyer before shipping, or move hair to the cloth's method.
+- **Patents.** Hair now moves by forces, as the cloth does (Hair Lab 0.10). That is my reading of the claims, not legal advice. Ask a lawyer before the game is sold.
 - Hair does not press on cloth, get caught under a coat being put on, or tuck into a collar.
 - Raised arms gather braids at the shoulder.
 - Crowd figures share one outfit and one hairstyle.

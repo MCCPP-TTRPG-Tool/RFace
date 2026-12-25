@@ -23,7 +23,7 @@ script = cut(script, 'function moveHead(dt) {', 'const rot = v =>', '''function 
 let sight = Host.sight(G * N);
 ''')
 script = cut(script, 'const quiet = () =>', 'function settle(dt)', 'const quiet = () => Host.quiet() && !hand;\n')
-script = cut(script, '  if (pos[a + 1] < -.7) {\n    const bx', '  return hit;\n}\nconst FEED', '  if (Host.push(pos, a, margin, sight)) hit = 2; // clothes, or bare skin\n')
+script = cut(script, 'function bodyGap(a, margin) {', '/* The push of a surface', 'const bodyGap = (a, margin) => Host.gap(pos, a, margin, sight, out); // clothes, or bare skin\n')
 script = cut(script, 'const bodyMesh = loft(', 'const ringMesh')
 script = cut(script, 'let bottom = -1;\nfunction render(dt) {', 'let sent = null;', 'let bottom = -1;\n')
 script = cut(script, 'let pinch = 0;\ncanvas.onpointerdown', 'try { const kept', '')
@@ -32,8 +32,9 @@ script = swap(script, [
     (', bodyGrid = bake(bodyDist, [-1.8, -6.7, -1.2], [3.6, 6.1, 2.2], .08)', ''),
     ("if (part && pos[a + 1] < -.8 && pos[a + 1] > -2.5)", "const up = part ? pos[a + 1] - bodyT[1] : 0; if (part && up < -.8 && up > -2.5)"),
     ('smooth(-.8, -1, pos[a + 1]) * smooth(-2.5, -2.2, pos[a + 1])', 'smooth(-.8, -1, up) * smooth(-2.5, -2.2, up)'),
-    ('keep = g.keep[j] * (touch === 1 ? rub : 1), slow = touch === 2 ? rub : 1;', 'keep = g.keep[j] * (touch === 1 ? rub : 1), slow = touch === 2 ? rub : 1; let sx = 0, sy = 0, sz = 0; if (touch === 2) { const m = Host.carried(old[a], old[a + 1], old[a + 2]), k = inv * (1 - slow); sx = m[0] * k; sy = m[1] * k; sz = m[2] * k; }'),
-    ('inv * slow - cx,', 'inv * slow + sx - cx,'), ('inv * slow - cy,', 'inv * slow + sy - cy,'), ('inv * slow - cz;', 'inv * slow + sz - cz;'),
+    ('keep = j > f ? g.keep[j] * (touch === 1 ? rub : 1) : 1, slow = touch === 2 ? rub : 1,', 'keep = j > f ? g.keep[j] * (touch === 1 ? rub : 1) : 1, slow = touch === 2 ? rub : 1, ride = touch === 2 ? Host.carried(pos[a], pos[a + 1], pos[a + 2]) : null, sk = inv * (1 - slow), sx = ride ? ride[0] * sk : 0, sy = ride ? ride[1] * sk : 0, sz = ride ? ride[2] * sk : 0,'),
+    ('* slow - cx,', '* slow + sx - cx,'), ('* slow - cy,', '* slow + sy - cy,'), ('* slow - cz;', '* slow + sz - cz;'),
+    ('press(a, d, inv, .2)', 'press(a, d, inv, .12)'),
     ('out.curl = Math.round(out.curl); return out;', "out.curl = Math.round(out.curl); return Object.assign(out, shared());"),
     ("set({...DEFAULT}); drag", "set({...DEFAULT, ...shared()}); drag"),
     ("let S = {...DEFAULT};", "let S = {...DEFAULT}; const shared = () => ({detail: S.detail, wet: S.wet, dirt: S.dirt, motion: 'still', drag: 'orbit', crowd: 'one', wind: 0}); // these belong to the clothes' side of the page"),
@@ -48,7 +49,7 @@ script = script.rstrip() + r'''
 /* ---------- What the page with the clothes asks for ---------- */
 const poses = [], sights = [sight], others = crowd; let figures = 1, gone = 0;
 /* A new neighbour starts with the first head's hair, carried over to its own place. */
-const carry = (a, b) => { const R = Host.head; for (let i = 0; i < G * N * 3; i += 3) { const x = pos[i] - a[2][3], y = pos[i + 1] - a[2][7], z = pos[i + 2] - a[2][11], A = a[2], B = b[2], u = A[0] * x + A[4] * y + A[8] * z, v = A[1] * x + A[5] * y + A[9] * z, w = A[2] * x + A[6] * y + A[10] * z; pos[i] = B[0] * u + B[1] * v + B[2] * w + B[3]; pos[i + 1] = B[4] * u + B[5] * v + B[6] * w + B[7]; pos[i + 2] = B[8] * u + B[9] * v + B[10] * w + B[11]; } vel.fill(0); fix.fill(0); };
+const carry = (a, b) => { const R = Host.head; for (let i = 0; i < G * N * 3; i += 3) { const x = pos[i] - a[2][3], y = pos[i + 1] - a[2][7], z = pos[i + 2] - a[2][11], A = a[2], B = b[2], u = A[0] * x + A[4] * y + A[8] * z, v = A[1] * x + A[5] * y + A[9] * z, w = A[2] * x + A[6] * y + A[10] * z; pos[i] = B[0] * u + B[1] * v + B[2] * w + B[3]; pos[i + 1] = B[4] * u + B[5] * v + B[6] * w + B[7]; pos[i + 2] = B[8] * u + B[9] * v + B[10] * w + B[11]; } vel.fill(0); };
 function advanceAll(M, dt, quiet, worn, wind) {
   S.wind = wind; if (queued && performance.now() >= busy) flush(); faceClock += dt; const n = Math.max(1, Math.round(dt * 120 / pace)), h = dt / n; let mine = null; Host.frame();
   for (let i = 0; i < Math.min(figures, M.length); i++) {

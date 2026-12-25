@@ -725,22 +725,22 @@ function scan(pos, live, N, G, seen, all) { // seen: {kind, cloth, skin} for thi
       for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) for (let dz = -1; dz < 2; dz++) for (let e = R.first[cell(lx + dx * H, ly + dy * H, lz + dz * H)]; e >= 0; e = R.after[e]) { const b = e * 3, p = A[b] - lx, q = A[b + 1] - ly, r = A[b + 2] - lz, l = p * p + q * q + r * r; if (l > H * H * 1.5) continue; const d = l - R.layer[e] * .02; if (d < best) { best = d; hit = b; } }
       if (hit >= 0) { const s = i * 6; seen.kind[i] = 3; for (let c = 0; c < 3; c++) { seen.skin[s + c] = A[hit + c]; seen.skin[s + 3 + c] = O[hit + c]; } continue; } }
     let best = H * H * 1.5, hit = -1; if (!R) for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) for (let dz = -1; dz < 2; dz++) for (let e = first[cell(x + dx * H, y + dy * H, z + dz * H)]; e >= 0; e = after[e]) { const k = ref[e] >> 16, b = (ref[e] & 65535) * 3, p = garments[k].pos, d = (p[b] - x) ** 2 + (p[b + 1] - y) ** 2 + (p[b + 2] - z) ** 2 - k * .02; if (d < best) { best = d; hit = ref[e]; } } // of two layers, the outer one
-    if (hit >= 0) { seen.kind[i] = 1; seen.cloth[i] = hit; continue; }
-    const m = Cloth.touch(x, y, z, .3, 127); if (!m) continue; let k = 0; for (let q = 1; q < m; q++) if (Cloth.out[q * 5 + 3] > Cloth.out[k * 5 + 3]) k = q; const o = Cloth.out.subarray(k * 5, k * 5 + 4), d = .3 - o[3], M = to[1], s = i * 6, px = x - o[0] * d - M[3], py = y - o[1] * d - M[7], pz = z - o[2] * d - M[11]; seen.kind[i] = 2; for (let c = 0; c < 3; c++) { seen.skin[s + c] = M[c] * px + M[4 + c] * py + M[8 + c] * pz; seen.skin[s + 3 + c] = M[c] * o[0] + M[4 + c] * o[1] + M[8 + c] * o[2]; } } } // kept in the chest's own frame
+    if (hit >= 0) { seen.kind[i] = 1; seen.cloth[i] = hit; }
+    const near = hit < 0 ? .3 : .03, m = Cloth.touch(x, y, z, near, 127); /* beside clothes, only skin it already touches: a bare arm swinging through */ if (!m) continue; let k = 0; for (let q = 1; q < m; q++) if (Cloth.out[q * 5 + 3] > Cloth.out[k * 5 + 3]) k = q; const o = Cloth.out.subarray(k * 5, k * 5 + 4), d = near - o[3], M = to[1], s = i * 6, px = x - o[0] * d - M[3], py = y - o[1] * d - M[7], pz = z - o[2] * d - M[11]; seen.kind[i] = 2; for (let c = 0; c < 3; c++) { seen.skin[s + c] = M[c] * px + M[4 + c] * py + M[8 + c] * pz; seen.skin[s + 3 + c] = M[c] * o[0] + M[4 + c] * o[1] + M[8 + c] * o[2]; } } } // kept in the chest's own frame
 }
 const sight = n => ({fresh: true, kind: new Uint8Array(n), cloth: new Int32Array(n), skin: new Float32Array(n * 6)});
-/* Keeps strand point a (index times three) outside what it rests on. True when it touches. */
-function push(pos, a, margin, seen) { const i = a / 3, kind = seen.kind[i]; if (!kind) return false; let x, y, z, d;
-  if (kind === 1) { const c = garments[seen.cloth[i] >> 16]; if (!c) return false; const b = (seen.cloth[i] & 65535) * 3, p = c.pos, N = c.nor; if (b >= p.length) return false; x = N[b]; y = N[b + 1]; z = N[b + 2];
+/* How far strand point a (index times three) is outside what it may rest on, 9 when nothing is near. The way out is left in out. */
+function gap(pos, a, margin, seen, out) { const i = a / 3, kind = seen.kind[i]; if (!kind) return 9; let x, y, z, d;
+  if (kind === 1) { const c = garments[seen.cloth[i] >> 16]; if (!c) return 9; const b = (seen.cloth[i] & 65535) * 3, p = c.pos, N = c.nor; if (b >= p.length) return 9; x = N[b]; y = N[b + 1]; z = N[b + 2];
     if (c.piece[b / 3] === 6) { const M = chest, u = p[b] - M[3], v = p[b + 1] - M[7], w = p[b + 2] - M[11], lx = M[0] * u + M[4] * v + M[8] * w, lz = M[2] * u + M[6] * v + M[10] * w + .17, l = Math.sqrt(lx * lx + lz * lz) || 1, a = lx / l, e = lz / l; if (x * (M[0] * a + M[1] * .5 + M[2] * e) + y * (M[4] * a + M[5] * .5 + M[6] * e) + z * (M[8] * a + M[9] * .5 + M[10] * e) < 0) { x = -x; y = -y; z = -z; } x += (M[0] * a + M[2] * e) * .7; y += (M[4] * a + M[6] * e) * .7; z += (M[8] * a + M[10] * e) * .7; const s = 1 / (Math.sqrt(x * x + y * y + z * z) || 1); x *= s; y *= s; z *= s; } // a collar that has turned over shows its lining: outside is away from the neck, and it slopes outward so hair slides off
     const u = pos[a] - p[b], v = pos[a + 1] - p[b + 1], w = pos[a + 2] - p[b + 2], up = u * x + v * y + w * z, side = Math.sqrt(Math.max(0, u * u + v * v + w * w - up * up)); d = up - Math.min(margin, .1) - .045 + Math.max(0, side - .17) * 1.3; // past its own patch the surface falls away, so hair drops over a hem or a collar's edge instead of lying on air
-    if (d < -.6) return false; }
+    if (d < -.6) return 9; }
   else { const s = i * 6, k = seen.skin, M = chest; x = M[0] * k[s + 3] + M[1] * k[s + 4] + M[2] * k[s + 5]; y = M[4] * k[s + 3] + M[5] * k[s + 4] + M[6] * k[s + 5]; z = M[8] * k[s + 3] + M[9] * k[s + 4] + M[10] * k[s + 5]; d = (pos[a] - M[0] * k[s] - M[1] * k[s + 1] - M[2] * k[s + 2] - M[3]) * x + (pos[a + 1] - M[4] * k[s] - M[5] * k[s + 1] - M[6] * k[s + 2] - M[7]) * y + (pos[a + 2] - M[8] * k[s] - M[9] * k[s + 1] - M[10] * k[s + 2] - M[11]) * z - Math.min(margin, .1) - (kind === 3 ? .045 : .015); }
-  if (d >= 0) return false; const m = Math.min(-d, .12); pos[a] += x * m; pos[a + 1] += y * m; pos[a + 2] += z * m; return true; }
+  out[0] = x; out[1] = y; out[2] = z; return d; }
 /* How far the chest carried a point resting on it in the last step. Hair is held by friction against the body, not against the room. */
 const ride = new Float64Array(3);
 function carried(x, y, z) { const A = was, B = chest, u = x - A[3], v = y - A[7], w = z - A[11], p = A[0] * u + A[4] * v + A[8] * w, q = A[1] * u + A[5] * v + A[9] * w, r = A[2] * u + A[6] * v + A[10] * w; ride[0] = B[0] * p + B[1] * q + B[2] * r + B[3] - x; ride[1] = B[4] * p + B[5] * q + B[6] * r + B[7] - y; ride[2] = B[8] * p + B[9] * q + B[10] * r + B[11] - z; return ride; }
-return {frame() { turn = (turn + 1) % EVERY; }, shell, carried, begin, next, scan, sight, push, quiet: () => still, get head() { return head; }, get chest() { return chest; }};
+return {frame() { turn = (turn + 1) % EVERY; }, shell, carried, begin, next, scan, sight, gap, quiet: () => still, get head() { return head; }, get chest() { return chest; }};
 })();
 
 </script>
@@ -748,7 +748,7 @@ return {frame() { turn = (turn + 1) % EVERY; }, shell, carried, begin, next, sca
 {
 'use strict';
 /* =====================================================================
-   RFace Hair Lab 0.9
+   RFace Hair Lab 0.10
    1. Recipe and hair physics derived from it
    2. Head: mesh, scalp region, collision shapes
    3. Styling: turns a recipe into guide strands (lengths, comb, ties)
@@ -1056,7 +1056,7 @@ function reach(s, gather) { // share of hair that gets to the tie, and how much 
   return {share: all ? ok / all : 0, spare: ok ? spare / ok : 0};
 }
 
-const pos = new Float32Array(G * N * 3), vel = new Float32Array(G * N * 3), old = new Float32Array(G * N * 3);
+const pos = new Float32Array(G * N * 3), vel = new Float32Array(G * N * 3);
 const strand = Array.from({length: G}, () => ({}));
 let live = GUIDES, pace = 1; // guides in use, and how many 1/120 s ticks one step covers
 const idle = i => i >= live && i < GUIDES;
@@ -1114,6 +1114,7 @@ function style() {
     if (!T && g.over) for (let j = 1; j < N; j++) g.kb[j] = Math.max(g.kb[j], g.over[j] > 1 ? .8 : 0, Math.min(1, g.over[j]) * (.12 + .75 * S.hold) * (1 - .8 * H.worn) * (1 - .5 * S.wet)); // how firmly each node keeps the direction before it
     g.gap = at((u, s) => g.off * (T ? 1 : smooth(0, Math.min(.6, g.L * .5), s))); // clearance from the skin, so upper layers lie on lower ones
     if (pace > 1) g.kb = g.kb.map(per);
+    const fine = Math.min(1, g.seg / (3 * H.gravity * (pace / 120) ** 2)); if (fine < 1) g.kb = g.kb.map(k => 1 - (1 - k) * fine); // the shorter a piece of hair, the stiffer it is: weight can't swing a fifth of a millimetre about
     const long = smooth(1.2, 5, T ? g.tail : g.L); g.calm = per(mix(0.5, 0.06, long)); // short hair hardly swings; long hair does
     g.keep = at(u => Math.exp(-(mix(3, .4, long) + 40 * Math.exp(-u / 0.5)) * pace / 120)); // near the root a strand settles quickly
     if (T) g.room = at(u => T.radius * (.75 + (.95 + 2 * H.body + .7 * H.c) * smooth(0, .8, u) * (1 - .6 * smooth(.35, 1, u / g.tail))) * (.35 + .65 * g.rim)); // how far it may stray from its bundle
@@ -1128,7 +1129,7 @@ for (const [d, j] of around[i]) if (strand[j].key === strand[i].key) near.push([
   if (!started) {
     started = true; moveHead(0);
     strand.forEach((g, i) => { for (let j = 0; j < N; j++) pos.set(toWorld(g.tie >= 0 ? g.route[Math.min(j, K)] : [0, 1, 2].map(k => g.q.p[k] + g.dir[k] * g.seg * j)), (i * N + j) * 3); });
-    old.set(pos); for (let k = 0; k < 160; k++) step(1 / 120);
+    for (let k = 0; k < 160; k++) step(1 / 120);
   }
   buildLocks();
 }
@@ -1150,14 +1151,13 @@ let rest = 0, asleep = false, still = 0; // still: how long nothing has disturbe
 const wake = () => { rest = still = 0; asleep = false; };
 const quiet = () => Host.quiet() && !hand;
 function settle(dt) {
-  if (!quiet()) return wake(); let most = 0; still += dt; const far = (mix(.045, .2, smooth(2, 4, still)) * dt) ** 2;
-  for (let i = 0; i < G && most <= far; i++) if (!idle(i)) for (let j = N - 1; j > 8; j -= 7) { const a = (i * N + j) * 3; most = Math.max(most, (pos[a] - old[a]) ** 2 + (pos[a + 1] - old[a + 1]) ** 2 + (pos[a + 2] - old[a + 2]) ** 2); }
+  if (!quiet()) return wake(); still += dt; const far = mix(.045, .2, smooth(2, 4, still)) ** 2;
   rest = most <= far ? rest + dt : 0; asleep = rest > .5;
 }
 /* The crowd test: more heads in the same style, each with its own movement. Only one is loaded at a time, the others are kept here. */
 const CROWD = 24, crowd = [];
-const keepHead = (o = {pos: new Float32Array(pos.length), vel: new Float32Array(vel.length), fix: new Float32Array(fix.length)}) => { o.pos.set(pos); o.vel.set(vel); o.fix.set(fix); return Object.assign(o, {time, clock, headR, headT, bodyYaw, bodyC, bodyS, bodyT: [...bodyT], cur: {...cur}, rest, asleep, still}); };
-const loadHead = o => { pos.set(o.pos); vel.set(o.vel); fix.set(o.fix); ({time, clock, headR, headT, bodyYaw, bodyC, bodyS, rest, asleep, still} = o); bodyT = [...o.bodyT]; cur = {...o.cur}; };
+const keepHead = (o = {pos: new Float32Array(pos.length), vel: new Float32Array(vel.length)}) => { o.pos.set(pos); o.vel.set(vel); return Object.assign(o, {time, clock, headR, headT, bodyYaw, bodyC, bodyS, bodyT: [...bodyT], cur: {...cur}, rest, asleep, still}); };
+const loadHead = o => { pos.set(o.pos); vel.set(o.vel); ({time, clock, headR, headT, bodyYaw, bodyC, bodyS, rest, asleep, still} = o); bodyT = [...o.bodyT]; cur = {...o.cur}; };
 function fillCrowd() { crowd.length = 0; if (S.crowd === 'many') { const mine = keepHead(); for (let i = 1; i < CROWD; i++) { clock = mine.clock + i * 1.37; crowd.push(keepHead()); } loadHead(mine); } }
 function advance(n, dt) { // every head, n steps
   for (let k = 0; k < n && !asleep; k++) { step(dt); settle(dt); }
@@ -1166,36 +1166,41 @@ function advance(n, dt) { // every head, n steps
   hand = h; loadHead(mine);
 }
 
-/* Push node a out of the head and body. Returns true on contact. */
-function collide(a, margin) {
-  let hit = 0;
-  const wx = pos[a] - headT[0], wy = pos[a + 1] - headT[1], wz = pos[a + 2] - headT[2], R = headR;
-  if (wx * wx + wy * wy + wz * wz < 2.6) {
-    const d = probe(headGrid, R[0] * wx + R[3] * wy + R[6] * wz, R[1] * wx + R[4] * wy + R[7] * wz, R[2] * wx + R[5] * wy + R[8] * wz) - margin;
-    if (d < 0) {
-      const nx = hitN[0], ny = hitN[1], nz = hitN[2], m = Math.min(-d, .25) / (Math.sqrt(nx * nx + ny * ny + nz * nz) || 1); hit = 1;
-      pos[a] += (R[0] * nx + R[1] * ny + R[2] * nz) * m; pos[a + 1] += (R[3] * nx + R[4] * ny + R[5] * nz) * m; pos[a + 2] += (R[6] * nx + R[7] * ny + R[8] * nz) * m;
-    }
-  }
-  if (Host.push(pos, a, margin, sight)) hit = 2; // clothes, or bare skin
-  return hit;
+/* What a strand point must not move into. gap: how far outside it is, 9 when nothing is near; the way out is left in out. */
+const out = [0, 0, 0];
+function headGap(a, margin) {
+  const wx = pos[a] - headT[0], wy = pos[a + 1] - headT[1], wz = pos[a + 2] - headT[2], R = headR; if (wx * wx + wy * wy + wz * wz > 2.6) return 9;
+  const d = probe(headGrid, R[0] * wx + R[3] * wy + R[6] * wz, R[1] * wx + R[4] * wy + R[7] * wz, R[2] * wx + R[5] * wy + R[8] * wz) - margin; if (d > REACH) return 9;
+  const x = hitN[0], y = hitN[1], z = hitN[2], m = 1 / (Math.sqrt(x * x + y * y + z * z) || 1);
+  out[0] = (R[0] * x + R[1] * y + R[2] * z) * m; out[1] = (R[3] * x + R[4] * y + R[5] * z) * m; out[2] = (R[6] * x + R[7] * y + R[8] * z) * m; return d;
 }
-const FEED = .5; // share of the length correction fed back up the strand. Above about .9 free-hanging tails never settle; at 0 they whip
+const bodyGap = (a, margin) => Host.gap(pos, a, margin, sight, out); // clothes, or bare skin
+/* The push of a surface: it takes away the speed that would carry the point through, and lifts out a point that is already in. */
+function press(a, gap, inv, most) {
+  if (gap > REACH) return false; const push = Math.min(-gap, most) * inv - (vel[a] * out[0] + vel[a + 1] * out[1] + vel[a + 2] * out[2]); if (push <= 0) return false;
+  vel[a] += out[0] * push; vel[a + 1] += out[1] * push; vel[a + 2] += out[2] * push; return true;
+}
+const REACH = .3, BEND = 1.6, TAPER = .5; // each point of a strand weighs this share of the one above it, so the pull of the hair below reaches the root without dragging a style flat
 let hand = null; // {o, d, v, r}: pointer ray and velocity while ruffling
-const contact = new Uint8Array(G * N), fix = new Float32Array(G * N * 3);
+const contact = new Uint8Array(G * N), up = new Float64Array(N * 3), lift = (j, d) => { for (let k = 0; k < 3; k++) up[j * 3 + k] = d < 0 ? out[k] : 0; }, // up: the way out for points that were inside something
+   way = new Float64Array(N * 3), size = new Float64Array(N), P = new Float64Array(N + 1), Q = new Float64Array(N + 1), C = new Float64Array(N + 1);
+/* A segment is a stiff thread: a share of any stretch is pulled in each step, so hair gives a hair's breadth when yanked and is never set to a length. */
+const THREAD = .5;
+/* One step, in forces and speeds, as the clothes do it. Every rule below reads where the hair is and changes only how fast it moves. The points then move once, at the end. */
 function step(dt) {
-  const R0 = headR, T0 = headT; moveHead(dt); time += dt; old.set(pos); contact.fill(0);
+  const R0 = headR, T0 = headT, inv = 1 / dt; moveHead(dt); time += dt; contact.fill(0);
   const drags = Math.exp(-dt * (mix(4, 5, H.body) + 90 * smooth(1.5, 5, still))), gust = S.wind * 60 * (.55 + .45 * Math.sin(time * 1.3) * Math.sin(time * .7 + 1));
-  // Predict, attach roots and ties
+  // Weight, air and wind; roots and ties go where the head takes them
   for (let i = 0; i < G; i++) {
     if (idle(i)) continue;
-    const g = strand[i], b = i * N * 3;
-    if (g.tie >= 0) for (let j = 0; j <= K; j++) pos.set(toWorld(g.route[j]), b + j * 3);
-    else { const r = toWorld(g.q.p), d = rot(g.dir); for (let k = 0; k < 3; k++) { pos[b + k] = r[k]; pos[b + 3 + k] = r[k] + d[k] * g.seg; } }
+    const g = strand[i], b = i * N * 3, ride = (q, a) => { for (let k = 0; k < 3; k++) vel[a + k] = (q[k] - pos[a + k]) * inv; };
+    if (g.tie >= 0) for (let j = 0; j <= K; j++) ride(toWorld(g.route[j]), b + j * 3);
+    else { const r = toWorld(g.q.p), d = rot(g.dir); ride(r, b); ride(r.map((v, k) => v + d[k] * g.seg), b + 3); }
     const sway = .12 * Math.sin(time * 3 + i), part = g.tie < 0 && g.L > 1.6 ? g.fall * (g.fall > 0 ? 26 : 46) * (1 - H.body) : 0;
     for (let j = g.first + 1; j < N; j++) {
       const a = b + j * 3, t = j / N, flow = gust < .01 ? 0 : gust * (.35 + .65 * t) * (.7 + .3 * Math.sin(time * 5 + pos[a] * 2.3 + pos[a + 1] * 1.7 + g.q.h[0] * 2));
       vel[a] = (vel[a] + flow * dt) * drags; vel[a + 1] = (vel[a + 1] + (-H.gravity + flow * sway) * dt) * drags; vel[a + 2] = (vel[a + 2] - flow * .35 * dt) * drags;
+      const slow = 1 / (1 + Math.sqrt(vel[a] ** 2 + vel[a + 1] ** 2 + vel[a + 2] ** 2) * dt); vel[a] *= slow; vel[a + 1] *= slow; vel[a + 2] *= slow; // air holds back fast hair far more than slow hair, or light ends would crack like a whip
       const up = part ? pos[a + 1] - bodyT[1] : 0; if (part && up < -.8 && up > -2.5) { // hair slides off the ridge of the shoulder, to the front or the back
         const bx = pos[a] - bodyT[0], bz = pos[a + 2] - bodyT[2], w = part * dt * smooth(-.8, -1, up) * smooth(-2.5, -2.2, up) * smooth(.62, .3, g.fall * (bx * bodyS + bz * bodyC + .15));
         vel[a] += bodyS * w; vel[a + 2] += bodyC * w;
@@ -1205,64 +1210,83 @@ function step(dt) {
         const q = Math.hypot(ox - hand.d[0] * s, oy - hand.d[1] * s, oz - hand.d[2] * s), f = smooth(.42, .05, q) * .35;
         if (f > 0) for (let k = 0; k < 3; k++) vel[a + k] += (hand.v[k] - vel[a + k]) * f;
       }
-      pos[a] += vel[a] * dt; pos[a + 1] += vel[a + 1] * dt; pos[a + 2] += vel[a + 2] * dt;
     }
   }
-  // Cloth links keep neighbouring strands travelling together, like the threads of a fabric
+  // Cloth links keep neighbouring strands travelling together, like the threads of a fabric: springs that act only outside their slack. Damping them makes still hair twitch as they catch and let go
   const cling = 1 - (1 - (.02 + .5 * S.cling * S.cling) * (1 - .3 * H.body)) ** pace;
   for (const {i, j, min, max} of links) {
+    const fi = strand[i].first, fj = strand[j].first;
     for (let n = 2, a = (i * N + 2) * 3, b = (j * N + 2) * 3; n < N; n++, a += 3, b += 3) {
       const x = pos[b] - pos[a], y = pos[b + 1] - pos[a + 1], z = pos[b + 2] - pos[a + 2], q = x * x + y * y + z * z, hi = max[n]; if (q <= hi * hi && q >= min * min) continue;
-      const l = Math.sqrt(q) || 1e-6, k = .5 * cling * (l > hi ? l - hi : l - min) / l;
-      pos[a] += x * k; pos[a + 1] += y * k; pos[a + 2] += z * k; pos[b] -= x * k; pos[b + 1] -= y * k; pos[b + 2] -= z * k;
+      const l = Math.sqrt(q) || 1e-6, k = .5 * cling * (l > hi ? l - hi : l - min) * inv / l;
+      if (n > fi) { vel[a] += x * k; vel[a + 1] += y * k; vel[a + 2] += z * k; } if (n > fj) { vel[b] -= x * k; vel[b + 1] -= y * k; vel[b + 2] -= z * k; }
     }
   }
-  // Each strand: gather, stiffness, length, collision, from root to tip
+  // Damping and friction work against the head's own motion, not the room: hair near the scalp is carried along, long ends stay free.
+  const R1 = headR, T1 = headT, W = [0, 0, 0, 0, 0, 0, 0, 0, 0], rub = .86 ** pace; // W turns last step's head into this one
+  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) W[r * 3 + c] = R1[r * 3] * R0[c * 3] + R1[r * 3 + 1] * R0[c * 3 + 1] + R1[r * 3 + 2] * R0[c * 3 + 2];
+  most = 0;
   for (let i = 0; i < G; i++) {
     if (idle(i)) continue;
     const g = strand[i], b = i * N * 3, T = g.tie >= 0 ? ties[g.tie] : null, bun = T && S.tail === 'bun' && T.spare > .55 * BUN_TAIL * H.shrink;
     const seg = g.seg, f = g.first, lead = T ? (GUIDES + g.tie) * N * 3 : 0, leadSeg = T ? strand[GUIDES + g.tie].seg : 1;
-    let R0 = 0, bc; if (bun) { R0 = .15 + .045 * Math.min(5, T.spare); bc = [0, 1, 2].map(k => T.p[k] + T.d[k] * .06); }
-    for (let j = f + 1; j < N; j++) {
-      const a = b + j * 3, u = (j - f) * seg;
-      if (bun) { // wound around the tie; follows the head with a little lag
-        const th = g.disc[0] * 9 + Math.min(u / R0, 15) , ph = g.disc[1] * 7 + th * .6, m = R0 * .72 * Math.sqrt(g.q.h[1]), w = smooth(0, .25, u), rr = (R0 + m * Math.cos(ph)) * w, h = (m * Math.sin(ph) + .04) * w;
-        const p = toWorld([0, 1, 2].map(k => bc[k] + (T.t1[k] * Math.cos(th) + T.t2[k] * Math.sin(th)) * rr + T.d[k] * h));
-        for (let k = 0; k < 3; k++) { pos[a + k] = mix(pos[a + k], p[k], .45); fix[a + k] = 0; } continue;
+    if (bun) { // wound around the tie; follows the head with a little lag
+      const R0 = .15 + .045 * Math.min(5, T.spare), bc = [0, 1, 2].map(k => T.p[k] + T.d[k] * .06);
+      for (let j = f + 1; j < N; j++) {
+        const a = b + j * 3, u = (j - f) * seg, th = g.disc[0] * 9 + Math.min(u / R0, 15), ph = g.disc[1] * 7 + th * .6, m = R0 * .72 * Math.sqrt(g.q.h[1]), w = smooth(0, .25, u), rr = (R0 + m * Math.cos(ph)) * w, h = (m * Math.sin(ph) + .04) * w;
+        const p = toWorld([0, 1, 2].map(k => bc[k] + (T.t1[k] * Math.cos(th) + T.t2[k] * Math.sin(th)) * rr + T.d[k] * h)); for (let k = 0; k < 3; k++) vel[a + k] += ((p[k] - pos[a + k]) * inv - vel[a + k]) * .45;
       }
-      // Stiffness: keep going the way the previous segment went, fading with distance from the root
-      let dx, dy, dz;
-      if (j === f + 1 && T) { const fan = S.tail === 'braid' ? .1 : mix(.5, 1.5, H.body); [dx, dy, dz] = rot(norm([0, 1, 2].map(k => T.out[k] + (T.t1[k] * g.disc[0] + T.t2[k] * g.disc[1]) * fan))); }
-      else { dx = pos[a - 3] - pos[a - 6]; dy = pos[a - 2] - pos[a - 5]; dz = pos[a - 1] - pos[a - 4]; const l = Math.sqrt(dx * dx + dy * dy + dz * dz) || 1; dx /= l; dy /= l; dz /= l;
-        if (!T && g.rest) { const o = j * 3, x = g.rest[o], y = g.rest[o + 1], z = g.rest[o + 2], R = headR; dx = dx * .25 + (R[0] * x + R[1] * y + R[2] * z) * .75; dy = dy * .25 + (R[3] * x + R[4] * y + R[5] * z) * .75; dz = dz * .25 + (R[6] * x + R[7] * y + R[8] * z) * .75; } }
-      const kb = g.kb[j];
-      pos[a] += (pos[a - 3] + dx * seg - pos[a]) * kb; pos[a + 1] += (pos[a - 2] + dy * seg - pos[a + 1]) * kb; pos[a + 2] += (pos[a - 1] + dz * seg - pos[a + 2]) * kb;
-      if (T && i < GUIDES) { // stay with the bundle
-        const c = Math.min(K + u / leadSeg, N - 1.001), c0 = Math.floor(c), cf = c - c0, q = lead + c0 * 3;
-        const x = mix(pos[q], pos[q + 3], cf) - pos[a], y = mix(pos[q + 1], pos[q + 4], cf) - pos[a + 1], z = mix(pos[q + 2], pos[q + 5], cf) - pos[a + 2], l = Math.sqrt(x * x + y * y + z * z) || 1;
-        const room = g.room[j]; if (l > room) { const k = (l - room) / l * .3; pos[a] += x * k; pos[a + 1] += y * k; pos[a + 2] += z * k; }
+    } else {
+      // Tension. Hair doesn't stretch, so the pull in every segment is worked out together, and each pull acts on both of its ends. A swinging point needs a pull inward to follow its circle.
+      for (let j = f; j < N; j++) { const a = b + j * 3, q = j * 3, x = pos[a] - pos[a - 3], y = pos[a + 1] - pos[a - 2], z = pos[a + 2] - pos[a - 1], l = Math.sqrt(x * x + y * y + z * z) || 1e-6; way[q] = x / l; way[q + 1] = y / l; way[q + 2] = z / l; size[j] = l; C[j] = j > f + 1 ? way[q] * way[q - 3] + way[q + 1] * way[q - 2] + way[q + 2] * way[q - 1] : 0; }
+      P[N] = Q[N] = C[N] = 0;
+      for (let j = N - 1; j > f; j--) {
+        const a = b + j * 3, q = j * 3, x = vel[a] - vel[a - 3], y = vel[a + 1] - vel[a - 2], z = vel[a + 2] - vel[a - 1], along = x * way[q] + y * way[q + 1] + z * way[q + 2], r = TAPER * C[j + 1], D = 1 / ((j > f + 1 ? 1 + TAPER : 1) - r * Q[j + 1]);
+        P[j] = (along + (size[j] - seg) * THREAD * inv + (x * x + y * y + z * z - along * along) * dt / (2 * size[j]) + r * P[j + 1]) * D; Q[j] = C[j] * D;
       }
-      for (let pass = 0; pass < 2; pass++) {
-        const x = pos[a] - pos[a - 3], y = pos[a + 1] - pos[a - 2], z = pos[a + 2] - pos[a - 1], l = seg / (Math.sqrt(x * x + y * y + z * z) || 1e-6);
-        if (!pass) fix[a] = fix[a + 1] = fix[a + 2] = 0; if (l < 1) { fix[a] += x * (l - 1); fix[a + 1] += y * (l - 1); fix[a + 2] += z * (l - 1); } // only a taut strand pulls back: fed back from slack hair, this shakes it forever
-        pos[a] = pos[a - 3] + x * l; pos[a + 1] = pos[a - 2] + y * l; pos[a + 2] = pos[a - 1] + z * l;
-        if (!pass) contact[i * N + j] = collide(a, g.gap[j]);
+      for (let j = f + 1, pull = 0; j < N; j++) { // hair can pull but not push
+        const a = b + j * 3, q = j * 3; pull = Math.max(0, P[j] + Q[j] * pull); const x = way[q] * pull, y = way[q + 1] * pull, z = way[q + 2] * pull;
+        vel[a] -= x; vel[a + 1] -= y; vel[a + 2] -= z; if (j > f + 1) { vel[a - 3] += x * TAPER; vel[a - 2] += y * TAPER; vel[a - 1] += z * TAPER; }
+      }
+      // Stiffness, the bundle, and what the strand rests on, from root to tip
+      for (let j = f + 1; j < N; j++) {
+        const a = b + j * 3, u = (j - f) * seg, kb = g.kb[j];
+        let dx, dy, dz; // the way this segment wants to point: on from the one before, or as it was combed
+        if (j === f + 1 && T) { const fan = S.tail === 'braid' ? .1 : mix(.5, 1.5, H.body); [dx, dy, dz] = rot(norm([0, 1, 2].map(k => T.out[k] + (T.t1[k] * g.disc[0] + T.t2[k] * g.disc[1]) * fan))); }
+        else { const q = j * 3 - 3; dx = way[q]; dy = way[q + 1]; dz = way[q + 2];
+          if (!T && g.rest) { const o = j * 3, x = g.rest[o], y = g.rest[o + 1], z = g.rest[o + 2], R = headR; dx = dx * .25 + (R[0] * x + R[1] * y + R[2] * z) * .75; dy = dy * .25 + (R[3] * x + R[4] * y + R[5] * z) * .75; dz = dz * .25 + (R[6] * x + R[7] * y + R[8] * z) * .75; } }
+        vel[a] += ((pos[a - 3] + dx * seg - pos[a]) * inv + vel[a - 3] - vel[a]) * kb; vel[a + 1] += ((pos[a - 2] + dy * seg - pos[a + 1]) * inv + vel[a - 2] - vel[a + 1]) * kb; vel[a + 2] += ((pos[a - 1] + dz * seg - pos[a + 2]) * inv + vel[a - 1] - vel[a + 2]) * kb;
+        if (T && i < GUIDES) { // stay with the bundle
+          const c = Math.min(K + u / leadSeg, N - 1.001), c0 = Math.floor(c), cf = c - c0, q = lead + c0 * 3;
+          const x = mix(pos[q], pos[q + 3], cf) - pos[a], y = mix(pos[q + 1], pos[q + 4], cf) - pos[a + 1], z = mix(pos[q + 2], pos[q + 5], cf) - pos[a + 2], l = Math.sqrt(x * x + y * y + z * z) || 1;
+          vel[a] += (mix(vel[q], vel[q + 3], cf) - vel[a]) * .05; vel[a + 1] += (mix(vel[q + 1], vel[q + 4], cf) - vel[a + 1]) * .05; vel[a + 2] += (mix(vel[q + 2], vel[q + 5], cf) - vel[a + 2]) * .05; // strands in a bundle rub against each other
+          const room = g.room[j]; if (l > room) { const k = .2 * (l - room) * inv / l; vel[a] += x * k; vel[a + 1] += y * k; vel[a + 2] += z * k; }
+        }
+        if (j > f + 1 && C[j] < .4 && pos[a + 1] < headT[1]) { // hanging hair won't take a sharp fold: past about 65 degrees it springs back, harder the tighter it is bent. Over the head it may, or long hair combed up would stand in a pile
+          const o = j * 3 - 3, k = (.4 - C[j]) * .4 * smooth(0, -.5, pos[a + 1] - headT[1]); vel[a] += ((pos[a - 3] + way[o] * seg - pos[a]) * inv + vel[a - 3] - vel[a]) * k; vel[a + 1] += ((pos[a - 2] + way[o + 1] * seg - pos[a + 1]) * inv + vel[a - 2] - vel[a + 1]) * k; vel[a + 2] += ((pos[a - 1] + way[o + 2] * seg - pos[a + 2]) * inv + vel[a - 1] - vel[a + 2]) * k;
+        }
+        const q = j * 3, nx = way[q], ny = way[q + 1], nz = way[q + 2];
+        for (let pass = 0; pass < 2; pass++) {
+          let x = vel[a] - vel[a - 3], y = vel[a + 1] - vel[a - 2], z = vel[a + 2] - vel[a - 1]; const along = x * nx + y * ny + z * nz; x -= nx * along; y -= ny * along; z -= nz * along;
+          const across = x * x + y * y + z * z, top = seg * .98 * inv, s = Math.min(1 / (1 + Math.max(0, along) * dt / size[j]), top / (Math.sqrt(across) || 1e-9)), // a rod that is being pulled resists turning, so a strong pull lines it up and never swings it past
+             e = (seg - size[j]) * THREAD * inv;
+          vel[a] = vel[a - 3] + x * s + nx * e; vel[a + 1] = vel[a - 2] + y * s + ny * e; vel[a + 2] = vel[a - 1] + z * s + nz * e;
+          if (!pass) { const m = g.gap[j]; let hit = 0; let d = headGap(a, m); if (press(a, d, inv, .25)) { hit = 1; lift(j, d); } d = bodyGap(a, m); if (press(a, d, inv, .12)) { hit = 2; lift(j, d); } contact[i * N + j] = hit; if (!hit) break; }
+        }
       }
     }
-  }
-  // Velocities. Contact adds friction; the length correction is fed back up the strand so it swings instead of stiffening.
-  // Damping and friction work against the head's own motion, not the room: hair near the scalp is carried along, long ends stay free.
-  const inv = 1 / dt, R1 = headR, T1 = headT, Q = [0, 0, 0, 0, 0, 0, 0, 0, 0]; // Q turns last step's head into this one
-  for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) Q[r * 3 + c] = R1[r * 3] * R0[c * 3] + R1[r * 3 + 1] * R0[c * 3 + 1] + R1[r * 3 + 2] * R0[c * 3 + 2];
-  const rub = .86 ** pace;
-  for (let i = 0; i < G; i++) if (!idle(i)) for (let g = strand[i], j = g.first + 1, held = 0, px = 0, py = 0, pz = 0; j < N; j++) {
-    const a = (i * N + j) * 3, tip = j < N - 1 ? FEED : 0, ox = old[a] - T0[0], oy = old[a + 1] - T0[1], oz = old[a + 2] - T0[2];
-    const cx = (Q[0] * ox + Q[1] * oy + Q[2] * oz + T1[0] - old[a]) * inv, cy = (Q[3] * ox + Q[4] * oy + Q[5] * oz + T1[1] - old[a + 1]) * inv, cz = (Q[6] * ox + Q[7] * oy + Q[8] * oz + T1[2] - old[a + 2]) * inv;
-    const touch = contact[i * N + j], keep = g.keep[j] * (touch === 1 ? rub : 1), slow = touch === 2 ? rub : 1; let sx = 0, sy = 0, sz = 0; if (touch === 2) { const m = Host.carried(old[a], old[a + 1], old[a + 2]), k = inv * (1 - slow); sx = m[0] * k; sy = m[1] * k; sz = m[2] * k; }
-    let x = (pos[a] - old[a] - (tip && fix[a + 3] * tip)) * inv * slow + sx - cx, y = (pos[a + 1] - old[a + 1] - (tip && fix[a + 4] * tip)) * inv * slow + sy - cy, z = (pos[a + 2] - old[a + 2] - (tip && fix[a + 5] * tip)) * inv * slow + sz - cz;
-    x = (x + (px - x) * g.calm * held) * keep; y = (y + (py - y) * g.calm * held) * keep; z = (z + (pz - z) * g.calm * held) * keep; held = 1; // a strand resists being bent quickly
-    px = x; py = y; pz = z;
-    vel[a] = clamp(x + cx, -26, 26); vel[a + 1] = clamp(y + cy, -26, 26); vel[a + 2] = clamp(z + cz, -26, 26);
+    // The points move, once, no faster than a set speed. What speed is left after rubbing and bending is carried into the next step.
+    for (let j = 0, held = 0, px = 0, py = 0, pz = 0; j < N; j++) {
+      const a = b + j * 3, ox = pos[a] - T0[0], oy = pos[a + 1] - T0[1], oz = pos[a + 2] - T0[2]; if (j > 8 && (N - 1 - j) % 7 === 0) most = Math.max(most, vel[a] ** 2 + vel[a + 1] ** 2 + vel[a + 2] ** 2);
+      const cx = (W[0] * ox + W[1] * oy + W[2] * oz + T1[0] - pos[a]) * inv, cy = (W[3] * ox + W[4] * oy + W[5] * oz + T1[1] - pos[a + 1]) * inv, cz = (W[6] * ox + W[7] * oy + W[8] * oz + T1[2] - pos[a + 2]) * inv;
+      const touch = contact[i * N + j], keep = j > f ? g.keep[j] * (touch === 1 ? rub : 1) : 1, slow = touch === 2 ? rub : 1, ride = touch === 2 ? Host.carried(pos[a], pos[a + 1], pos[a + 2]) : null, sk = inv * (1 - slow), sx = ride ? ride[0] * sk : 0, sy = ride ? ride[1] * sk : 0, sz = ride ? ride[2] * sk : 0, bend = Math.min(.9, g.calm * BEND);
+      const u = j * 3; if (j > f) { vel[a] = clamp(vel[a], -26, 26); vel[a + 1] = clamp(vel[a + 1], -26, 26); vel[a + 2] = clamp(vel[a + 2], -26, 26); }
+      let x = vel[a] * slow + sx - cx, y = vel[a + 1] * slow + sy - cy, z = vel[a + 2] * slow + sz - cz; pos[a] += vel[a] * dt; pos[a + 1] += vel[a + 1] * dt; pos[a + 2] += vel[a + 2] * dt; if (j <= f) continue;
+      if (touch) { const n = x * up[u] + y * up[u + 1] + z * up[u + 2]; if (n > 0) { x -= up[u] * n; y -= up[u + 1] * n; z -= up[u + 2] * n; } } // being lifted out of a surface moves a point but gives it no speed
+      x = (x + (px - x) * bend * held) * keep; y = (y + (py - y) * bend * held) * keep; z = (z + (pz - z) * bend * held) * keep; held = 1; // a strand resists being bent quickly
+      px = x; py = y; pz = z;
+      vel[a] = clamp(x + cx, -26, 26); vel[a + 1] = clamp(y + cy, -26, 26); vel[a + 2] = clamp(z + cz, -26, 26);
+    }
   }
 }
 
@@ -1647,7 +1671,7 @@ let spent = 0, frames = 0, tally = 0, last = 0, bank = 0, slow = 0, manual = fal
 /* ---------- What the page with the clothes asks for ---------- */
 const poses = [], sights = [sight], others = crowd; let figures = 1, gone = 0;
 /* A new neighbour starts with the first head's hair, carried over to its own place. */
-const carry = (a, b) => { const R = Host.head; for (let i = 0; i < G * N * 3; i += 3) { const x = pos[i] - a[2][3], y = pos[i + 1] - a[2][7], z = pos[i + 2] - a[2][11], A = a[2], B = b[2], u = A[0] * x + A[4] * y + A[8] * z, v = A[1] * x + A[5] * y + A[9] * z, w = A[2] * x + A[6] * y + A[10] * z; pos[i] = B[0] * u + B[1] * v + B[2] * w + B[3]; pos[i + 1] = B[4] * u + B[5] * v + B[6] * w + B[7]; pos[i + 2] = B[8] * u + B[9] * v + B[10] * w + B[11]; } vel.fill(0); fix.fill(0); };
+const carry = (a, b) => { const R = Host.head; for (let i = 0; i < G * N * 3; i += 3) { const x = pos[i] - a[2][3], y = pos[i + 1] - a[2][7], z = pos[i + 2] - a[2][11], A = a[2], B = b[2], u = A[0] * x + A[4] * y + A[8] * z, v = A[1] * x + A[5] * y + A[9] * z, w = A[2] * x + A[6] * y + A[10] * z; pos[i] = B[0] * u + B[1] * v + B[2] * w + B[3]; pos[i + 1] = B[4] * u + B[5] * v + B[6] * w + B[7]; pos[i + 2] = B[8] * u + B[9] * v + B[10] * w + B[11]; } vel.fill(0); };
 function advanceAll(M, dt, quiet, worn, wind) {
   S.wind = wind; if (queued && performance.now() >= busy) flush(); faceClock += dt; const n = Math.max(1, Math.round(dt * 120 / pace)), h = dt / n; let mine = null; Host.frame();
   for (let i = 0; i < Math.min(figures, M.length); i++) {

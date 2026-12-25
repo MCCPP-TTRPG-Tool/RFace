@@ -263,7 +263,7 @@ I am not a lawyer. Google Patents states that its status lines are not legal con
 | [US 11,270,041][p2], granted 2022-03-08 | The XPBD idea: running multipliers tied to an elastic energy | About 2040-04 (calc: 20 years from filing plus 560 days) | I could not open its status page |
 | [US 9,070,220][p3], granted 2015 | Long range attachments. Claim 1: free points kept within a set distance of fixed ones | 2033-03-05 | Avoid tethers |
 
-I read the independent claims in part, not the full files. Google Patents lists only US versions of the first and third. I did not search patents on projective dynamics, vertex block descent, layered cloth or image stand-ins. **The Hair Lab's solver may raise the same question; I did not inspect it.**
+I read the independent claims in part, not the full files. Google Patents lists only US versions of the first and third. I did not search patents on projective dynamics, vertex block descent, layered cloth or image stand-ins. **Update, 2026-12-25:** Hair Lab up to 0.9 used the loop in the first row. From 0.10 it works with forces and velocities, like the cloth. Google Patents that day listed all three as active, the second to 2040-04-06.
 
 ### Code and data
 | Item | Licence | Closed commercial game? |
