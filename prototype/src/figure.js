@@ -34,7 +34,7 @@ const dist = (x, y, z) => { let d = torsof(x, y, z); for (const p of PARTS) d = 
 
 /* Drawn skin: the zero surface of that description, found cell by cell (surface nets), each corner tied to its bones. */
 function skin(h = .1) {
-  const lo = [-4.9, -12.95, -1.5], n = [99, 121, 29].map((v, i) => Math.ceil([9.8, 12.1, 2.8][i] / h) + 1), g = new Float32Array(n[0] * n[1] * n[2]).fill(9), id = (i, j, k) => (k * n[1] + j) * n[0] + i;
+  const lo = [-5.8, -12.95, -1.5], n = [11.6, 12.1, 2.8].map(v => Math.ceil(v / h) + 1), g = new Float32Array(n[0] * n[1] * n[2]).fill(9), id = (i, j, k) => (k * n[1] + j) * n[0] + i;
   for (let k = 0; k < n[2]; k++) for (let j = 0; j < n[1]; j++) for (let i = 0; i < n[0]; i += 1) g[id(i, j, k)] = dist(lo[0] + i * h, lo[1] + j * h, lo[2] + k * h);
   const at = new Int32Array(g.length).fill(-1), P = [], idx = [];
   for (let k = 0; k < n[2] - 1; k++) for (let j = 0; j < n[1] - 1; j++) for (let i = 0; i < n[0] - 1; i++) {
