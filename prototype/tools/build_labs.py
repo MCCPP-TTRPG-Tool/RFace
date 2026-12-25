@@ -34,6 +34,7 @@ script = swap(script, [
     ('smooth(-.8, -1, pos[a + 1]) * smooth(-2.5, -2.2, pos[a + 1])', 'smooth(-.8, -1, up) * smooth(-2.5, -2.2, up)'),
     ('keep = j > f ? g.keep[j] * (touch === 1 ? rub : 1) : 1, slow = touch === 2 ? rub : 1,', 'keep = j > f ? g.keep[j] * (touch === 1 ? rub : 1) : 1, slow = touch === 2 ? rub : 1, ride = touch === 2 ? Host.carried(pos[a], pos[a + 1], pos[a + 2]) : null, sk = inv * (1 - slow), sx = ride ? ride[0] * sk : 0, sy = ride ? ride[1] * sk : 0, sz = ride ? ride[2] * sk : 0,'),
     ('* slow - cx,', '* slow + sx - cx,'), ('* slow - cy,', '* slow + sy - cy,'), ('* slow - cz;', '* slow + sz - cz;'),
+    ("const breeze = () => [S.wind * 60 * (.55 + .45 * Math.sin(time * 1.3) * Math.sin(time * .7 + 1)), -.35];", "let air = [0, 0]; const breeze = () => air; // the same wind as the clothes"),
     ('press(a, d, inv, .2)', 'press(a, d, inv, .12)'),
     ('out.curl = Math.round(out.curl); return out;', "out.curl = Math.round(out.curl); return Object.assign(out, shared());"),
     ("set({...DEFAULT}); drag", "set({...DEFAULT, ...shared()}); drag"),
@@ -50,8 +51,8 @@ script = script.rstrip() + r'''
 const poses = [], sights = [sight], others = crowd; let figures = 1, gone = 0;
 /* A new neighbour starts with the first head's hair, carried over to its own place. */
 const carry = (a, b) => { const R = Host.head; for (let i = 0; i < G * N * 3; i += 3) { const x = pos[i] - a[2][3], y = pos[i + 1] - a[2][7], z = pos[i + 2] - a[2][11], A = a[2], B = b[2], u = A[0] * x + A[4] * y + A[8] * z, v = A[1] * x + A[5] * y + A[9] * z, w = A[2] * x + A[6] * y + A[10] * z; pos[i] = B[0] * u + B[1] * v + B[2] * w + B[3]; pos[i + 1] = B[4] * u + B[5] * v + B[6] * w + B[7]; pos[i + 2] = B[8] * u + B[9] * v + B[10] * w + B[11]; } vel.fill(0); };
-function advanceAll(M, dt, quiet, worn, wind) {
-  S.wind = wind; if (queued && performance.now() >= busy) flush(); faceClock += dt; const n = Math.max(1, Math.round(dt * 120 / pace)), h = dt / n; let mine = null; Host.frame();
+function advanceAll(M, dt, quiet, worn, wind, blow) {
+  S.wind = wind; air = [blow[0] * .7, blow[2] / Math.max(1, blow[0])]; if (queued && performance.now() >= busy) flush(); faceClock += dt; const n = Math.max(1, Math.round(dt * 120 / pace)), h = dt / n; let mine = null; Host.frame();
   for (let i = 0; i < Math.min(figures, M.length); i++) {
     const a = poses[i] || M[i], b = M[i]; poses[i] = b; if (i === 1) mine = keepHead(); if (i) { if (!others[i - 1]) { loadHead(mine); carry(poses[0], b); others[i - 1] = keepHead(); sights[i] = Host.sight(G * N); } else loadHead(others[i - 1]); }
     sight = sights[i]; Host.begin(a, b, n, quiet, worn); if (quiet && asleep) continue; if (!quiet) wake(); Host.scan(pos, q => !idle(q), N, G, sight, gone++ < 3); sight.fresh = false; for (let k = 0; k < n; k++) { step(h); settle(h); } if (i) keepHead(others[i - 1]); }

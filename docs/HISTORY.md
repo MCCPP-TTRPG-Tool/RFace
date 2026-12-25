@@ -213,3 +213,6 @@ Hair moves by forces and speeds, like the clothes, instead of correcting positio
 
 ## Figure 01 — Figure Lab
 [Figure Lab](../prototype/figure_lab.html) and [Figure 01](../prototype/diagnostics/Figure_01_Hair_and_Clothes.md): hair and clothes together on one moving figure, with levels of detail and 24 figures at once. Creator review pending.
+
+## Full wind: Hair, Clothing and Figure Labs
+Hair and clothes share one wind. Wide hems have more points and the body is checked between them. Covered layers are sheltered. New wind checks. What is still wrong is listed in [Figure 01](../prototype/diagnostics/Figure_01_Hair_and_Clothes.md).

@@ -37,6 +37,22 @@ A reviewer who had not seen the work written proved nine faults by running the p
 
 The first version of the crowd fix still failed its check, because each head only ever looked up the same quarter of its strands. That was corrected.
 
+## Full wind
+Turning the wind right up showed faults that no check had covered. Found and corrected:
+- **Hair and clothes blew in opposite directions.** Each had its own wind. They now share one, gusts included.
+- **A leg came through a full skirt.** Points at a wide hem were up to 14.5 cm apart, further than a calf is wide. Wide hems now have more points, and the body is also checked between points that are far apart. In a full gown, threads through a leg went from 1.5% to under 0.1%.
+- **Layers blew through each other.** Clothes under a coat felt the full wind. Covered cloth is now sheltered, and the side away from the wind is pushed less. Worst depth for trousers and shirt under a buttoned front went from 34 to 5 mm.
+- **Skin showed at the top of the legs** where wind wedged a skirt between them. Hanging skirts are now held only between parts that face each other.
+
+Tried and dropped: having each point remember which side of a neighbouring fold it is on. It locked folds on the wrong side and pulled a wrap open.
+
+Still wrong in full wind:
+- Light, very full cloth still passes through its own folds, about as much as before or a little more (gown about 11% of threads, 8% before).
+- What is worn under an open coat can still poke through it in spots, up to 36 mm deep in one run (28 before), though under 1% of points.
+- A moderately flared dress did not gain at the legs: 0.17% of threads, 0.08% before, up to 2 cm deep.
+- In the strongest gust up to 9% of long hair slips under a flapping gown for a moment, and up to 18% of strands fold on themselves. Before, hair and gown blew apart, so they hardly met.
+- A full gown has about 60% more points and costs about twice as much up close.
+
 ## Cost
 In the cloud computer's single thread, walking, one figure with a dress and 48 cm hair took about 15 ms a frame close, 5 across a room and 3.5 across a street. 24 walking figures took about 11 ms together, with baked folds and crowd hair. A frame at 60 a second is 16.7 ms. Drawing on a real graphics card was not measured.
 

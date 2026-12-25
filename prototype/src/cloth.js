@@ -51,8 +51,9 @@ const SHOULDER = {neck: [.5, -1.27], tip: [1.44, -1.56]}, UNDERARM = -2.62, WAIS
 
 /* Body of a top, dress or coat, with its sleeves. Every garment that covers the chest is these pieces with different numbers. */
 function bodice(m, g, res) {
-  const ease = g.ease * CM, chest = girth(-2.9) + ease, half = Math.max(8, Math.round(chest / 4 / res)), cols = half * 2, straight = g.sleeve === 'straight';
+  const ease = g.ease * CM, chest = girth(-2.9) + ease, straight = g.sleeve === 'straight';
   const under = UNDERARM - clamp((g.ease - 6) / 40) * .55 - (straight ? .35 : 0), hem = Math.min(under - .5, -1.35 - g.length * CM), down = Math.max(4, Math.round((under - hem) / res)), up = Math.max(5, Math.round((SHOULDER.tip[1] - under) / res * .92)), rows = down + up;
+  const round = chest + Math.max(0, (g.shape > .5 ? WAIST : -2.9) - hem) * g.flare * 2 * Math.PI, half = Math.max(8, Math.round(chest / 4 / res), Math.round(Math.min(round / 2.4, chest * 1.7) / 4 / res)), cols = half * 2; // a wide hem needs more points round it, or a leg fits between two of them
   const open = g.front !== 'closed', lap = g.front === 'wrap' ? .62 : g.front === 'open' ? -.02 : open ? .2 : 0; // how far each front reaches past the middle, as a share of the half width
   const tip = SHOULDER.tip[0] + clamp((g.ease - 8) / 40) * .55 + (straight ? .25 : 0), neckW = SHOULDER.neck[0] + .1 + g.neckWide * .55;
   // Width of a quarter of the garment at a height: straight from the chest, or taken in to the waist with darts; then flared or let out over the hip.
@@ -152,6 +153,7 @@ function build(g, fabric, res, order) {
     ei: new Uint32Array(E * 2), rest: new Float32Array(E), pull: new Float32Array(E), push: new Float32Array(E), bi: new Uint32Array(B * 3), bk: new Float32Array(B), bq: new Float32Array(B), inv: new Float32Array(n), area: Float32Array.from(m.area), hit: new Float32Array(n), wet: 0, sail: 1, lift: new Float32Array(n), res, dir: Uint8Array.from(m.stretch, e => e[3])};
   m.stretch.forEach(([a, b, l, d], i) => { c.ei[i * 2] = a; c.ei[i * 2 + 1] = b; c.rest[i] = Math.max(.01, l); }); m.bend.forEach(([a, b, d, l0, l1], i) => { c.bi.set([a, b, d], i * 3); c.bq[i] = l0 / Math.max(1e-4, l0 + l1); c.bk[i] = (l0 + l1) / 2; });
   c.firm = new Set([...(m.tags.band || []), ...(m.tags.neck || [])]); c.span = c.bk.slice(); c.bdir = Uint8Array.from(m.bend, b => b[5]); c.masks = Array.from({length: n}, (_, i) => { const p = c.piece[i]; const low = m.P[i * 3 + 1] < -3.7 ? 64 : 0, far = -m.uv[i * 2 + 1] > 1.4 ? 32 : 0; return p === 4 ? 1 | far : p === 5 ? 2 | far : p === 9 ? 8 | 32 : p === 10 ? 16 | 32 : p === 8 ? 4 | 32 : 4 | 32 | low | (m.P[i * 3 + 1] > -2.15 && Math.abs(m.P[i * 3]) > .8 ? m.P[i * 3] > 0 ? 1 : 2 : m.tags.onArm?.get(i) || 0); }); // cloth on top of the shoulder rests on the arm as well
+  const guards = []; for (let e = 0; e < E; e++) if (c.dir[e] === 1 && c.rest[e] > .36) for (const t of c.rest[e] > .72 ? [1 / 3, 2 / 3] : [.5]) guards.push(c.ei[e * 2], c.ei[e * 2 + 1], t); c.guards = guards; c.shade = new Float32Array(n);
   material(c, fabric, g.grain === 'bias'); normals(c); return c;
 }
 /* Fabrics. weight g/m2, thick mm, bend warp and weft uN m, shear N/m, give: percent stretch at 5 N/m along warp and weft. Sources and gaps: research/CLOTHING_01. */
@@ -214,7 +216,8 @@ PARTS.forEach(p => { const z = p.zone, low = p.bone === F.BONE.fL || p.bone === 
 /* One short step for one garment, worked entirely in forces and velocities: every rule adds an impulse to the velocities,
    and only then do the points move. Threads are springs with their measured stiffness, solved implicitly one at a time. */
 function step(c, dt, k) {
-  const {pos: p, vel: v, inv: w, n, ei, rest, pull, push, bi, bk, bq, masks, hit, nudge} = c, f = c.fabric, margin0 = k.margin + f.thick * .5e-3 / METRE, mu = f.grip, g = GRAVITY * k.fall * dt, keep = Math.exp(-dt * k.damp), dt2 = dt * dt, reach = .05;
+  const {pos: p, vel: v, inv: w, n, ei, rest, pull, push, bi, bk, bq, masks, hit, nudge} = c, f = c.fabric, margin0 = k.margin + f.thick * .5e-3 / METRE, mu = f.grip, g = GRAVITY * k.fall * dt, keep = Math.exp(-dt * k.damp), dt2 = dt * dt, reach = .05,
+    nip = c.g.covers === 'skirt' || c.g.covers === 'top' && c.g.length > 75 ? -.5 : .15; // a hanging skirt is only caught between parts that face each other; fitted cloth in any deep crease
   nudge.fill(0);
   for (let a = 0; a < n * 3; a += 3) { v[a] *= keep; v[a + 1] = v[a + 1] * keep - g; v[a + 2] *= keep; }
   for (let e = 0; e < bk.length; e++) { // bending
@@ -230,14 +233,18 @@ function step(c, dt, k) {
   if (c.stay) for (const {i, at} of c.stay) { const M = k.M[1], a = i * 3; let l = 0; const d = [0, 1, 2].map(q => { const e = M[q * 4] * at[0] + M[q * 4 + 1] * at[1] + M[q * 4 + 2] * at[2] + M[q * 4 + 3] - p[a + q]; l += e * e; return e; }); l = Math.sqrt(l); if (l > .12) for (let q = 0; q < 3; q++) v[a + q] += (d[q] * (1 - .12 / l) * .12 / dt - v[a + q]) * .4; } // the tape across the back neck of an open garment
   if (c.belt) for (const {i, bone, at} of c.belt) { const M = k.M[bone], a = i * 3, y = M[4] * at[0] + M[5] * at[1] + M[6] * at[2] + M[7]; v[a + 1] += ((y - p[a + 1]) * .12 / dt - v[a + 1]) * .5; } // held up at the waist, free to slide round
   if (c.tags.shape) { const M = k.M[1]; for (const [i, j, x, y, z] of c.tags.shape) { const a = i * 3, b = j * 3; for (let q = 0; q < 3; q++) { const want = p[b + q] + M[q * 4] * x + M[q * 4 + 1] * y + M[q * 4 + 2] * z; v[a + q] += ((want - p[a + q]) * .15 / dt + v[b + q] - v[a + q]) * .5; } } }
-  if (c.pairs) for (let e = 0; e < c.pairs.length; e += 2) meet(p, v, w, nudge, c.pairs[e] * 3, p, v, w, nudge, c.pairs[e + 1] * 3, c.apart, dt); // folds against each other
+  if (c.pairs) for (let e = 0; e < c.pairs.length; e += 2) meet(p, v, w, nudge, c.pairs[e] * 3, p, v, w, nudge, c.pairs[e + 1] * 3, c.piece[c.pairs[e]] === 6 || c.piece[c.pairs[e + 1]] === 6 ? c.res * .62 : c.apart, dt); // folds against each other
   if (c.over) for (let i = 0; i < n; i++) { const j = c.over[i]; if (j < 0) continue; // resting on the garment beneath, which hardly feels it
     const o = c.inner[c.layer[i]], a = i * 3, b = j * 3, N = o.nor, nx = N[b], ny = N[b + 1], nz = N[b + 2], gap = (p[a] - o.pos[b]) * nx + (p[a + 1] - o.pos[b + 1]) * ny + (p[a + 2] - o.pos[b + 2]) * nz - c.gapTo; if (gap > reach || gap < -.7) continue;
     const V = o.vel, x = v[a] - V[b], y = v[a + 1] - V[b + 1], z = v[a + 2] - V[b + 2], vn = x * nx + y * ny + z * nz, want = -Math.max(gap, 0) / dt, J = Math.max(0, want - vn), wo = o.hit[j] > .3 ? 0 : w[i] * .1, W = w[i] + wo, s = J * w[i] / W, tx = x - vn * nx, ty = y - vn * ny, tz = z - vn * nz, tl = Math.sqrt(tx * tx + ty * ty + tz * tz) || 1e-6, h = Math.min(1, Math.min(mu, o.fabric.grip) * J / tl) * w[i] / W, u = J * wo / W;
     v[a] += nx * s - tx * h; v[a + 1] += ny * s - ty * h; v[a + 2] += nz * s - tz * h; V[b] -= nx * u; V[b + 1] -= ny * u; V[b + 2] -= nz * u; if (gap < 0) { const q = Math.min(-gap * .3, .03); nudge[a] += nx * q; nudge[a + 1] += ny * q; nudge[a + 2] += nz * q; } }
+  for (let e = 0, G = c.guards; e < G.length; e += 3) { // the body between two points that are far apart, as at a wide hem: both are pushed, by their share
+    const i = G[e], j = G[e + 1], t = G[e + 2], u = 1 - t, a = i * 3, b = j * 3, x = p[a] * u + p[b] * t, y = p[a + 1] * u + p[b + 1] * t, z = p[a + 2] * u + p[b + 2] * t, W = w[i] * u * u + w[j] * t * t;
+    for (let m = touch(x, y, z, margin0 + reach, masks[i] & masks[j]), q = 0; q < m; q++) { const o = q * 5, gap = reach - out[o + 3], nx = out[o], ny = out[o + 1], nz = out[o + 2], D = delta[out[o + 4]], vn = (v[a] * u + v[b] * t - (D[0] * x + D[1] * y + D[2] * z + D[3] - x) / dt) * nx + (v[a + 1] * u + v[b + 1] * t - (D[4] * x + D[5] * y + D[6] * z + D[7] - y) / dt) * ny + (v[a + 2] * u + v[b + 2] * t - (D[8] * x + D[9] * y + D[10] * z + D[11] - z) / dt) * nz, J = Math.max(0, -Math.max(gap, 0) / dt - vn) / W, I = J * w[i] * u, L = J * w[j] * t;
+      v[a] += nx * I; v[a + 1] += ny * I; v[a + 2] += nz * I; v[b] += nx * L; v[b + 1] += ny * L; v[b + 2] += nz * L; if (gap < 0) { const h = Math.min(-gap * .3, .05); nudge[a] += nx * h * u; nudge[a + 1] += ny * h * u; nudge[a + 2] += nz * h * u; nudge[b] += nx * h * t; nudge[b + 1] += ny * h * t; nudge[b + 2] += nz * h * t; } } }
   for (let i = 0; i < n; i++) { // the body, last, so that nothing pushes cloth into it
     const a = i * 3, x = p[a], y = p[a + 1], z = p[a + 2]; hit[i] *= .97; const m = touch(x, y, z, margin0 + c.lift[i] + reach, masks[i]); if (!m) continue;
-    let pinched = false; for (let q = 1; q < m && !pinched; q++) for (let o = 0; o < q; o++) if (out[q * 5 + 3] > .02 && out[o * 5 + 3] > .02 && out[q * 5] * out[o * 5] + out[q * 5 + 1] * out[o * 5 + 1] + out[q * 5 + 2] * out[o * 5 + 2] < .15) { pinched = true; break; }
+    let pinched = false; for (let q = 1; q < m && !pinched; q++) for (let o = 0; o < q; o++) if (out[q * 5 + 3] > .02 && out[o * 5 + 3] > .02 && out[q * 5] * out[o * 5] + out[q * 5 + 1] * out[o * 5 + 1] + out[q * 5 + 2] * out[o * 5 + 2] < nip) { pinched = true; break; }
     for (let q = 0; q < m; q++) { const o = q * 5, gap = reach - out[o + 3], nx = out[o], ny = out[o + 1], nz = out[o + 2], D = delta[out[o + 4]], sx = (D[0] * x + D[1] * y + D[2] * z + D[3] - x) / dt, sy = (D[4] * x + D[5] * y + D[6] * z + D[7] - y) / dt, sz = (D[8] * x + D[9] * y + D[10] * z + D[11] - z) / dt;
       if (pinched) { if (!q) { v[a] = v[a + 1] = v[a + 2] = 0; hit[i] = 1; } v[a] += sx / m; v[a + 1] += sy / m; v[a + 2] += sz / m; } // cloth caught between two parts of the body goes where they go
       else { const rx = v[a] - sx, ry = v[a + 1] - sy, rz = v[a + 2] - sz, vn = rx * nx + ry * ny + rz * nz, J = Math.max(0, -Math.max(gap, 0) / dt - vn); if (J > 0) { hit[i] = 1; const tx = rx - vn * nx, ty = ry - vn * ny, tz = rz - vn * nz, tl = Math.sqrt(tx * tx + ty * ty + tz * tz) || 1e-6, h = Math.min(1, mu * J / tl); v[a] += nx * J - tx * h; v[a + 1] += ny * J - ty * h; v[a + 2] += nz * J - tz * h; } }
@@ -251,9 +258,14 @@ function meet(p, v, w, u, a, P, V, W, U, b, r, dt) { // two points of cloth that
 }
 /* Once a frame: air on the faces of the cloth, and threads rubbing as it bends. */
 function air(c, dt, wind) {
-  const {vel: v, nor: N, inv: w, area, n, ei, dir} = c, h2 = METRE * METRE;
-  for (let i = 0; i < n; i++) { const a = i * 3, x = v[a] - wind[0], y = v[a + 1] - wind[1], z = v[a + 2] - wind[2], s = x * N[a] + y * N[a + 1] + z * N[a + 2], q = .75 * Math.abs(s) * METRE * area[i] * h2 * w[i] * dt * c.sail, d = -s * q / (1 + q); v[a] += N[a] * d; v[a + 1] += N[a + 1] * d; v[a + 2] += N[a + 2] * d; }
+  const {vel: v, nor: N, inv: w, area, shade, n, ei, dir} = c, h2 = METRE * METRE;
+  for (let i = 0; i < n; i++) { const a = i * 3, blow = wind[0] * N[a] + wind[1] * N[a + 1] + wind[2] * N[a + 2], s = v[a] * N[a] + v[a + 1] * N[a + 1] + v[a + 2] * N[a + 2] - blow * (blow > 0 ? .4 : 1) * (1 - .9 * shade[i]), q = .75 * Math.abs(s) * METRE * area[i] * h2 * w[i] * dt * c.sail, d = -s * q / (1 + q); v[a] += N[a] * d; v[a + 1] += N[a + 1] * d; v[a + 2] += N[a + 2] * d; }
   const r = 1 - Math.exp(-dt * 60 * c.fabric.damp); for (let e = 0; e < dir.length; e++) { if (dir[e] === 2) continue; const a = ei[e * 2] * 3, b = ei[e * 2 + 1] * 3; for (let k = 0; k < 3; k++) { const d = (v[b + k] - v[a + k]) * r * .2; v[a + k] += d; v[b + k] -= d; } }
+}
+/* Cloth under other cloth is out of the wind; under cloth that has blown open it is not. */
+function shelter(garments) {
+  for (const c of garments) c.shade.fill(0); for (const c of garments) if (c.over) for (let i = 0; i < c.n; i++) if (c.over[i] >= 0) c.inner[c.layer[i]].shade[c.over[i]] = 1;
+  for (const c of garments.slice(0, -1)) for (let k = 0; k < 2; k++) for (let e = 0; e < c.dir.length; e++) { const s = c.shade, i = c.ei[e * 2], j = c.ei[e * 2 + 1], q = Math.max(s[i], s[j]) * .85; if (s[i] < q) s[i] = q; if (s[j] < q) s[j] = q; }
 }
 const cell = (x, y, z) => ((Math.floor(x) * 73856093) ^ (Math.floor(y) * 19349663) ^ (Math.floor(z) * 83492791)) & 8191;
 const head = new Int32Array(8192), next = new Int32Array(40000);
@@ -263,9 +275,9 @@ function near(c, inner) {
   if (inner.length) { c.inner = inner; c.over ||= new Int32Array(n); c.face ||= new Int8Array(n); c.layer ||= new Uint8Array(n); c.over.fill(-1); c.gapTo = .035 + (c.fabric.thick + inner[0].fabric.thick) * .5e-3 / METRE; const best = new Float32Array(n).fill(h * h * 1.6);
     inner.forEach((o, k) => { head.fill(-1); for (let j = 0; j < o.n; j++) { const b = j * 3, q = cell(o.pos[b] / h, o.pos[b + 1] / h, o.pos[b + 2] / h); next[j] = head[q]; head[q] = j; }
       for (let i = 0; i < n; i++) { const a = i * 3, x = p[a], y = p[a + 1], z = p[a + 2]; for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) for (let dz = -1; dz < 2; dz++) for (let j = head[cell(x / h + dx, y / h + dy, z / h + dz)]; j >= 0; j = next[j]) { const b = j * 3, d = (o.pos[b] - x) ** 2 + (o.pos[b + 1] - y) ** 2 + (o.pos[b + 2] - z) ** 2; if (d < best[i] && (arm(c.piece[i]) === arm(o.piece[j]) || c.first[a + 1] > -2.2) && c.nor[a] * o.nor[b] + c.nor[a + 1] * o.nor[b + 1] + c.nor[a + 2] * o.nor[b + 2] > -.2) { best[i] = d; c.over[i] = j; c.layer[i] = k; c.face[i] = 1; } } } }); }
-  const r = c.apart = c.res * .62, H = c.res; head.fill(-1); const pairs = []; // the same garment, folded against itself
+  const r = c.apart = c.res * .85, H = c.res; head.fill(-1); const pairs = []; // the same garment, folded against itself
   for (let i = 0; i < n; i++) { const a = i * 3, x = p[a], y = p[a + 1], z = p[a + 2]; for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) for (let dz = -1; dz < 2; dz++) for (let j = head[cell(x / H + dx, y / H + dy, z / H + dz)]; j >= 0; j = next[j]) { const b = j * 3, d = (p[b] - x) ** 2 + (p[b + 1] - y) ** 2 + (p[b + 2] - z) ** 2; if (d < H * H && (f[a] - f[b]) ** 2 + (f[a + 1] - f[b + 1]) ** 2 + (f[a + 2] - f[b + 2]) ** 2 > H * H * 5) pairs.push(i, j); } const q = cell(x / H, y / H, z / H); next[i] = head[q]; head[q] = i; }
   c.pairs = pairs;
 }
-return {FABRICS, bendingLength, build, material, normals, step, air, near, setPose, touch, out, CM, METRE, WAIST, HIP, clamp, mix, smooth};
+return {FABRICS, bendingLength, build, material, normals, step, air, shelter, near, setPose, touch, out, CM, METRE, WAIST, HIP, clamp, mix, smooth};
 })();
