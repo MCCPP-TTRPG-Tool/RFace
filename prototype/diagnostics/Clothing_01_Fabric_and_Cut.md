@@ -27,12 +27,15 @@ Can clothes be described as they are made, the way Hair Lab describes hair, inst
 - **Licences.** Nothing from anyone else is in the page: no library, texture, pattern file or model. Measurements from papers are cited in the research files.
 
 ## Checks
-`node prototype/checks/clothing_lab.check.js` (39) and `node prototype/checks/cloth_core.check.js` (14). Both passed in full on 2026-12-25.
+`node prototype/checks/clothing_lab.check.js` (43) and `node prototype/checks/cloth_core.check.js` (14). Both passed in full on 2026-12-25.
+
+**What hangs from what.** Worn open, a wide neckline slides off the shoulders, as it does in life. Open and buttoned fronts now have a widest neckline, with the reason shown, and an open garment has a tape across the back neck.
 
 ## Left open
 - One body size, no children, no hands with fingers, no boots, gloves or hats. The sari was left out: it needs cloth wound several times round.
 - Skin can show at a sleeveless armhole when the arms are raised.
 - Cloth stretches at the shoulder more than real cloth would: up to 20 to 45% at the worst 1% of threads, most in deep squats.
 - A long coat over jersey takes more than five seconds to come to rest.
+- In a crowd the baked folds bend with the body but do not make room for it, so small specks of the layer below show when legs swing.
 - Holes worn right through are counted for warmth but not drawn.
 - A close garment costs about 7 to 8 ms a frame on the cloud computer used here, two layers 15 to 20 ms. Not measured on a real graphics card or a home computer.

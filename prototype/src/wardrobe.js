@@ -18,7 +18,7 @@ function possible(raw, under = true) {
   const least = give > 6 ? -6 : g.covers === 'top' ? g.front === 'closed' ? 7 : 4 : 3; if (g.ease < least) { why.ease = give > 6 ? '' : g.covers === 'top' && g.front === 'closed' ? 'A woven top that does not open needs at least 7 cm of ease to go on' : 'Woven cloth needs a little ease to move in'; g.ease = least; }
   const most = clamp(1.25 - f.thick * .35, .3, 1); if (g.gather > most) { why.gather = 'This cloth is too thick to gather more than this'; g.gather = most; }
   if (g.covers === 'skirt' && g.flare < .06 && g.gather < .1 && g.length > 62) { why.flare = 'A narrow skirt this long needs a little flare to walk in'; g.flare = .06; }
-  if (g.covers === 'top') { g.gather = 0; g.sleeveLen *= 1 - .55 * g.rolled * (g.sleeve === 'none' ? 0 : 1); if (g.front === 'wrap') g.neck = 'v'; if (g.tucked === 'in' && under) g.length = Math.min(g.length, 53); } // what is tucked in ends inside the waistband
+  if (g.covers === 'top') { g.gather = 0; g.sleeveLen *= 1 - .55 * g.rolled * (g.sleeve === 'none' ? 0 : 1); if (g.front === 'wrap') g.neck = 'v'; const neck = {open: .35, buttons: .6}[g.front] ?? 1; if (g.neckWide > neck) { g.neckWide = neck; why.neckWide = g.front === 'open' ? 'Worn open, a neckline wider than this slides off the shoulders' : 'Buttoned down the front, a neckline wider than this slides off the shoulders'; } if (g.tucked === 'in' && under) g.length = Math.min(g.length, 53); } // what is tucked in ends inside the waistband
   return {g, why};
 }
 const order = list => { const a = list.map((g, i) => ({g, i, rank: g.covers === 'top' ? i * 2 + 1 : i * 2 + (list.some((t, k) => t.covers === 'top' && t.tucked === 'in' && k > i && !list.some((u, m) => u.covers === 'top' && m < k && m > i)) ? 0 : 0)})); // a tucked top goes inside every waistband
@@ -33,7 +33,7 @@ function dress(list, level = 'close') { // a figure wearing these garments
 }
 /* What keeps a garment up: a waistband, a belt, buttons. */
 function hold(c, list) {
-  const g = c.worn, p = c.pos; if (c.tags.band) c.belt = c.tags.band.map(i => ({i, bone: 0, at: [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]]}));
+  const g = c.worn, p = c.pos; if (c.tags.nape) c.stay = c.tags.nape.map(i => ({i, at: [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]]})); if (c.tags.band) c.belt = c.tags.band.map(i => ({i, bone: 0, at: [p[i * 3], p[i * 3 + 1], p[i * 3 + 2]]}));
   if (c.tags.buttons) c.links = c.tags.buttons.map(([a, b]) => [a, b, g.front === 'wrap' ? .1 : c.res * .66]);
   const tuck = g.covers === 'top' && g.tucked === 'in' && list.some(q => q.covers !== 'top'), belt = g.covers === 'top' ? Math.max(g.belt, tuck ? .75 : 0) : 0; c.tucked = tuck;
   if (belt > .02 && c.tags.waist && c.tags.waist.length) { const ring = new Set(c.tags.waist); let now = 0; for (let e = 0; e < c.rest.length; e++) if (c.dir[e] === 1 && ring.has(c.ei[e * 2]) && ring.has(c.ei[e * 2 + 1])) now += c.rest[e]; const lap = g.front === 'wrap' ? 1.3 : g.front === 'open' ? 0 : 1, want = (F.girth(-4.25) + .35) * lap, k = Math.min(1, mix(1, want / now, belt)); if (lap) { for (let e = 0; e < c.rest.length; e++) if (c.dir[e] === 1 && ring.has(c.ei[e * 2]) && ring.has(c.ei[e * 2 + 1])) c.rest[e] *= k; c.belt = c.tags.waist.map(i => ({i, bone: 0, at: [0, -4.25, 0]})); c.belted = g.belt > .1; } }

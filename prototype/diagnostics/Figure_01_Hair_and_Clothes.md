@@ -25,8 +25,19 @@ Eight outfits, four kinds of hair, four movements: 32 combinations, each hair ty
 - Strands folded back: 11.7% at worst (braids over a coat, arms raised).
 - Cloth crossing the layer below: 2% of points at worst, in deep squats.
 
+## Independent review
+A reviewer who had not seen the work written proved nine faults by running the pages. All nine are fixed, and nearly all now have a check:
+- After a reload or undo, a crowd showed bodies without heads.
+- Wide open garments fell off the figure. Short trousers dropped loose points.
+- In a crowd and across a street, 86% of long hair hung inside a coat. Now 0% in the same test: hair rests on the settled folds, held to the chest.
+- Wetness and dirt on hair and clothes overwrote each other. They are now one state, moved from either tab.
+- A button pressed while an outfit was being sewn stopped the page.
+- Hair undo changed the crowd's level of detail, the layer list had lost its colours, and wind was not saved.
+
+The first version of the crowd fix still failed its check, because each head only ever looked up the same quarter of its strands. That was corrected.
+
 ## Cost
-In the cloud computer's single thread, walking, one figure with a dress and 48 cm hair took about 15 ms a frame close, 14 across a room and 10 across a street. 24 walking figures took about 9 ms together, with baked folds and crowd hair. A frame at 60 a second is 16.7 ms. Drawing on a real graphics card was not measured.
+In the cloud computer's single thread, walking, one figure with a dress and 48 cm hair took about 15 ms a frame close, 5 across a room and 3.5 across a street. 24 walking figures took about 11 ms together, with baked folds and crowd hair. A frame at 60 a second is 16.7 ms. Drawing on a real graphics card was not measured.
 
 ## Checks
 `node prototype/checks/figure_lab.check.js`. Needs Playwright.
