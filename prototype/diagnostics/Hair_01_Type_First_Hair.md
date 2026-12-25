@@ -113,6 +113,7 @@ The mannequin was already Head 003R without a face, so the scalp, hairline, ears
 - **Rights.** The portraits are generated pictures of a fictional person made for this project. The archive calls them provisional and not approved character designs; check the terms of the tool that made them before shipping them in a game.
 
 ## Left open
+- The way hair moves (positions are corrected and speed is taken from them) may fall under active NVIDIA patents in the US. Take legal advice before shipping, or move hair to the cloth's method. See [Clothing 01 research](../../research/CLOTHING_01_Fabric_Cut_and_Layers.md).
 - Only one face is included. The male set has no expressions, and the sides and back of the head carry a plain skin tone because the portraits are frontal.
 - The levels are chosen by hand. A game would pick them by distance and blend between them; the switch is visible up close.
 - Box braids and twists keep one braid per guide, so they save less at the far levels.

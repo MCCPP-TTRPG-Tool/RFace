@@ -201,3 +201,12 @@ Creator asked for a sweep of every option for bald spots, and for a way to affor
 
 ## Hair 01 — Hair Lab 0.9
 Hair on a real RFace head: the archived Rodaycian portraits on Head 003R, drawn to photographic, blinking, talking and smiling. Hair can be tucked behind the ears. The mannequin stays. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
+
+## Hair 01 — Hair Lab: dirt and weathering
+Beside wetness, hair can be dirty or weathered, which changes its look, weight and frizz. See [Figure 01](../prototype/diagnostics/Figure_01_Hair_and_Clothes.md). Creator review pending.
+
+## Clothing 01 — Clothing Lab
+[Clothing Lab](../prototype/clothing_lab.html) and [Clothing 01](../prototype/diagnostics/Clothing_01_Fabric_and_Cut.md): garments described by fabric, cut and how they are worn, simulated in layers on a posable figure, with wet, dirt, wear and split seams following the cave's rules. No inputs, libraries or third-party assets. Not connected to the studios or the runtime. Creator review pending.
+
+## Figure 01 — Figure Lab
+[Figure Lab](../prototype/figure_lab.html) and [Figure 01](../prototype/diagnostics/Figure_01_Hair_and_Clothes.md): hair and clothes together on one moving figure, with levels of detail and 24 figures at once. Creator review pending.

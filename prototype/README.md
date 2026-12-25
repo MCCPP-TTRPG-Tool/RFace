@@ -12,6 +12,8 @@ Each trial added a new page next to the old ones instead of changing them, so th
 | [index.html](index.html) | **First lab**, v0.1 to v0.1.3c. Projects up to three portraits onto a selectable procedural head and crossfades between them. Runs with no inputs at all. How to use it: [INDEX_LAB_GUIDE.md](INDEX_LAB_GUIDE.md). |
 | [portable_authoring.html](portable_authoring.html) | Trial 13. Turns a lab project into a portable `rface.actor.v1` file for [`../runtime/player.html`](../runtime/player.html). |
 | [hair_lab.html](hair_lab.html) | **Hair Lab** 0.9. Choose the hair a head grows, then style it. Strands are simulated, so they fall, swing and blow. Runs with no inputs. Report: [Hair_01_Type_First_Hair.md](diagnostics/Hair_01_Type_First_Hair.md). Checks: `node prototype/checks/hair_lab.check.js` (needs Playwright). |
+| [clothing_lab.html](clothing_lab.html) | **Clothing Lab**. Choose a fabric, cut it, then wear it, in up to four layers. Cloth is simulated and can get wet, dirty and worn. Report: [Clothing_01_Fabric_and_Cut.md](diagnostics/Clothing_01_Fabric_and_Cut.md). Checks: `node prototype/checks/clothing_lab.check.js` and `cloth_core.check.js`. |
+| [figure_lab.html](figure_lab.html) | **Figure Lab**. Hair and clothes together on one moving figure, with levels of detail and a crowd. Report: [Figure_01_Hair_and_Clothes.md](diagnostics/Figure_01_Hair_and_Clothes.md). Checks: `node prototype/checks/figure_lab.check.js`. Both pages are built: edit `src/` or `hair_lab.html`, then run `python3 prototype/tools/build_labs.py`. |
 
 ## Inputs the pages expect
 
@@ -46,6 +48,8 @@ These pages are kept exactly as their trial tested them, because several trial r
 | [studio_consolidated.html](studio_consolidated.html) | 31 | Full-body studio with live head cards and regional tracks (Studio 0.6). | GLB, portraits, project |
 | [studio_workflow.html](studio_workflow.html) | 32 | Mode toolbar, guidance, regional overview, keyboard shortcuts (Studio 0.7). | GLB, portraits, project |
 | [hair_lab.html](hair_lab.html) | Hair 01 | Simulated 3D hair built from hair type, length and cut, then styled (parting, tails, braids, buns). | Nothing |
+| [clothing_lab.html](clothing_lab.html) | Clothing 01 | Simulated clothes from fabric, cut and how they are worn. | Nothing |
+| [figure_lab.html](figure_lab.html) | Figure 01 | Hair and clothes together on one moving figure. | Nothing |
 
 ## Keyboard shortcuts in the current studio
 
