@@ -22,6 +22,7 @@ const L = side(1), R = side(-1), BONE = {pelvis: 0, chest: 1, head: 2, uL: 3, fL
 const PARENT = [-1, 0, 1, 1, 3, 1, 5, 0, 7, 0, 9], ORIGIN = [[0, -5.4, -.1], [0, -4.4, -.1], [0, -1.15, -.12], L.S, L.E, R.S, R.E, L.J, L.K, R.J, R.K];
 const cone = (bone, a, b, ra, rb, zone) => { const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; return {bone, a, d, dd: d[0] ** 2 + d[1] ** 2 + d[2] ** 2, ra, rb, zone}; };
 const PARTS = [cone(BONE.chest, [0, -.75, -.1], [0, -1.7, -.2], .37, .42, 'top')];
+PARTS.push(cone(BONE.pelvis, [0, -6.0, -.62], [0, -6.22, .12], .55, .48, 'seat')); for (const s of [1, -1]) PARTS.push(cone(BONE.pelvis, [.5 * s, -5.75, -.5], [.42 * s, -6.2, -.36], .66, .52, 'seat')); // the seat is round underneath, and tips with the pelvis
 for (const [q, u, f, t, s, z] of [[L, BONE.uL, BONE.fL, BONE.tL, BONE.sL, 'L'], [R, BONE.uR, BONE.fR, BONE.tR, BONE.sR, 'R']]) PARTS.push(
   cone(BONE.chest, [q.S[0] * .2, -1.62, -.2], [q.S[0] * .97, -1.87, -.17], .32, .36, 'top'), cone(u, q.S, q.E, .42, .31, 'arm' + z), cone(f, q.E, q.W, .315, .21, 'arm' + z), cone(f, q.W, q.H, .2, .17, 'arm' + z),
   cone(t, q.J, q.K, .73, .47, 'leg' + z), cone(s, q.K, [q.K[0], -10.2, -.14], .46, .45, 'leg' + z), cone(s, [q.K[0], -10.2, -.14], q.A, .45, .28, 'leg' + z), cone(s, [q.A[0], -12.5, -.2], q.B, .27, .2, 'leg' + z));

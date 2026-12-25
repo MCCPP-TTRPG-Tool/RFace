@@ -121,10 +121,10 @@ function skirt(m, g, res, top) {
     ids.push(row); flat.push(f); }
   m.sew(ids, flat, true); m.tags.hem = ids[k].slice(0, n); if (!top) m.tags.band = ids[0].slice(0, n); m.tags.waist = ids[0].slice(0, n);
 }
-/* Trousers: one tube over the hips that divides at the crotch into two. */
+/* Trousers: one tube over the hips that divides at the crotch into two. The back is cut longer than the front, as a tailor does, so there is room to bend. */
 function trousers(m, g, res) {
   const y0 = WAIST - g.rise * CM, crotch = CROTCH - clamp(g.ease / 30) * .5, band = girth(y0) + .06, q = Math.max(9, Math.round((girth(HIP) + g.ease * CM) / 4 / res)), n = q * 4, k = Math.max(4, Math.round((y0 - crotch) / res)), ids = [], flat = [];
-  for (let r = 0; r <= k; r++) { const y = mix(y0, crotch, r / k), w = r ? Math.max(band, girth(Math.max(HIP, y)) + g.ease * CM * smooth(0, .5, r / k)) : band, row = [], f = []; for (let c = 0; c <= n; c++) { const curve = r / k * .3 * (Math.cos(c / n * 4 * Math.PI) > 0 ? 0 : 0); f.push([(c / n - .5) * w, -(y0 - y) - curve]); if (c === n) { row.push(row[0]); continue; } const th = c / n * 2 * Math.PI, p = around(y, th, fitGap(Math.max(HIP, y), w)); row.push(m.point(p, (c / n - .5) * w, -(y0 - y), 8)); } ids.push(row); flat.push(f); }
+  for (let r = 0; r <= k; r++) { const y = mix(y0, crotch, r / k), w = r ? Math.max(band, girth(Math.max(HIP, y)) + g.ease * CM * smooth(0, .5, r / k)) : band, row = [], f = []; for (let c = 0; c <= n; c++) { const seat = Math.max(0, -Math.cos(c / n * 2 * Math.PI)), curve = smooth(.3, 1, r / k) * seat * (.28 + g.ease * CM * .12); f.push([(c / n - .5) * w, -(y0 - y) - curve]); if (c === n) { row.push(row[0]); continue; } const th = c / n * 2 * Math.PI, p = around(y, th, fitGap(Math.max(HIP, y), w)); row.push(m.point(p, (c / n - .5) * w, -(y0 - y), 8)); } ids.push(row); flat.push(f); }
   m.sew(ids, flat, true); m.tags.band = ids[0].slice(0, n); m.tags.waist = ids[0].slice(0, n); m.tags.hem = [];
   const low = ids[k], cq = Math.max(3, Math.round(q * .45)), front = low[0], rear = low[n / 2], pf = m.P.slice(front * 3, front * 3 + 3), pr = m.P.slice(rear * 3, rear * 3 + 3), bridge = [front]; for (let c = 1; c < cq; c++) { const t = c / cq; bridge.push(m.point([0, mix(pf[1], pr[1], t) - .22 * Math.sin(t * Math.PI), mix(pf[2], pr[2], t)], 0, -(y0 - crotch), 8)); } bridge.push(rear);
   const len = g.length * CM - (y0 - crotch), rowsL = Math.max(2, Math.round(len / res)), hipW = girth(HIP) + g.ease * CM;
@@ -200,7 +200,7 @@ function touch(x, y, z, margin, mask) { // every part of the body that a point i
   return m;
 }
 /* Who touches what. 1 and 2: left and right arm. 4: shoulders and legs. 8 and 16: one leg. 32: torso. 64: forearms and hands, which swing against a skirt or coat; the upper arm never fights the cloth under it. */
-PARTS.forEach(p => { const z = p.zone, low = p.bone === F.BONE.fL || p.bone === F.BONE.fR ? 64 : 0; p.bits = z === 'top' ? 7 : z === 'armL' ? 1 | low : z === 'armR' ? 2 | low : z === 'legL' ? 8 | 4 : 16 | 4; });
+PARTS.forEach(p => { const z = p.zone, low = p.bone === F.BONE.fL || p.bone === F.BONE.fR ? 64 : 0; p.bits = z === 'seat' ? 32 : z === 'top' ? 7 : z === 'armL' ? 1 | low : z === 'armR' ? 2 | low : z === 'legL' ? 8 | 4 : 16 | 4; });
 
 /* One short step for one garment, worked entirely in forces and velocities: every rule adds an impulse to the velocities,
    and only then do the points move. Threads are springs with their measured stiffness, solved implicitly one at a time. */
