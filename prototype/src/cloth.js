@@ -270,14 +270,32 @@ function shelter(garments) {
 const cell = (x, y, z) => ((Math.floor(x) * 73856093) ^ (Math.floor(y) * 19349663) ^ (Math.floor(z) * 83492791)) & 8191;
 const head = new Int32Array(8192), next = new Int32Array(40000);
 const arm = k => k === 4 ? 1 : k === 5 ? 2 : 0; // a sleeve rests on the sleeve inside it, never on the body of a garment beside it
-function near(c, inner) {
+function near(c, inner, settled = false) {
   const {pos: p, n, first: f} = c, h = .34; // each outer point rests on the closest point of the garment beneath it
   if (inner.length) { c.inner = inner; c.over ||= new Int32Array(n); c.face ||= new Int8Array(n); c.layer ||= new Uint8Array(n); c.over.fill(-1); c.gapTo = .035 + (c.fabric.thick + inner[0].fabric.thick) * .5e-3 / METRE; const best = new Float32Array(n).fill(h * h * 1.6);
     inner.forEach((o, k) => { head.fill(-1); for (let j = 0; j < o.n; j++) { const b = j * 3, q = cell(o.pos[b] / h, o.pos[b + 1] / h, o.pos[b + 2] / h); next[j] = head[q]; head[q] = j; }
       for (let i = 0; i < n; i++) { const a = i * 3, x = p[a], y = p[a + 1], z = p[a + 2]; for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) for (let dz = -1; dz < 2; dz++) for (let j = head[cell(x / h + dx, y / h + dy, z / h + dz)]; j >= 0; j = next[j]) { const b = j * 3, d = (o.pos[b] - x) ** 2 + (o.pos[b + 1] - y) ** 2 + (o.pos[b + 2] - z) ** 2; if (d < best[i] && (arm(c.piece[i]) === arm(o.piece[j]) || c.first[a + 1] > -2.2) && c.nor[a] * o.nor[b] + c.nor[a + 1] * o.nor[b + 1] + c.nor[a + 2] * o.nor[b + 2] > -.2) { best[i] = d; c.over[i] = j; c.layer[i] = k; c.face[i] = 1; } } } }); }
-  const r = c.apart = c.res * .85, H = c.res; head.fill(-1); const pairs = []; // the same garment, folded against itself
-  for (let i = 0; i < n; i++) { const a = i * 3, x = p[a], y = p[a + 1], z = p[a + 2]; for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) for (let dz = -1; dz < 2; dz++) for (let j = head[cell(x / H + dx, y / H + dy, z / H + dz)]; j >= 0; j = next[j]) { const b = j * 3, d = (p[b] - x) ** 2 + (p[b + 1] - y) ** 2 + (p[b + 2] - z) ** 2; if (d < H * H && (f[a] - f[b]) ** 2 + (f[a + 1] - f[b + 1]) ** 2 + (f[a + 2] - f[b + 2]) ** 2 > H * H * 5) pairs.push(i, j); } const q = cell(x / H, y / H, z / H); next[i] = head[q]; head[q] = i; }
-  c.pairs = pairs;
+  const r = c.apart = c.res * .85, H = c.res * 1.4; head.fill(-1); const pairs = []; // the same garment, folded against itself
+  for (let i = 0; i < n; i++) { const a = i * 3, x = p[a], y = p[a + 1], z = p[a + 2]; for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) for (let dz = -1; dz < 2; dz++) for (let j = head[cell(x / H + dx, y / H + dy, z / H + dz)]; j >= 0; j = next[j]) { const b = j * 3, d = (p[b] - x) ** 2 + (p[b + 1] - y) ** 2 + (p[b + 2] - z) ** 2; if (d < H * H && (f[a] - f[b]) ** 2 + (f[a + 1] - f[b + 1]) ** 2 + (f[a + 2] - f[b + 2]) ** 2 > c.res * c.res * 5) pairs.push(i, j); } const q = cell(x / H, y / H, z / H); next[i] = head[q]; head[q] = i; }
+  c.pairs = pairs; release(c, settled);
 }
-return {FABRICS, bendingLength, build, material, normals, step, air, shelter, near, setPose, touch, out, CM, METRE, WAIST, HIP, clamp, mix, smooth};
+/* Folds that have passed through each other: every thread that pierces a face of the same garment. */
+function rims(c) { const T = c.tris, seen = new Set(), o = []; for (let t = 0; t < T.length; t += 3) for (let k = 0; k < 3; k++) { const a = T[t + k], b = T[t + (k + 1) % 3], q = a < b ? a * 65536 + b : b * 65536 + a; if (!seen.has(q)) { seen.add(q); o.push(a, b); } } return Int32Array.from(o); }
+const heads = new Int32Array(8192), after = new Int32Array(80000), by = new Uint8Array(40000);
+function crossings(c, only = null) {
+  const p = c.pos, T = c.tris, R = c.rims ||= rims(c), H = c.res * 1.7, found = []; heads.fill(-1);
+  for (let t = 0; t < T.length; t += 3) { if (only && !(only[T[t]] || only[T[t + 1]] || only[T[t + 2]])) continue; const a = T[t] * 3, b = T[t + 1] * 3, d = T[t + 2] * 3, q = cell((p[a] + p[b] + p[d]) / 3 / H, (p[a + 1] + p[b + 1] + p[d + 1]) / 3 / H, (p[a + 2] + p[b + 2] + p[d + 2]) / 3 / H); after[t / 3] = heads[q]; heads[q] = t / 3; }
+  for (let e = 0; e < R.length; e += 2) { const i = R[e], j = R[e + 1]; if (only && !(only[i] || only[j])) continue; const a = i * 3, b = j * 3, x = p[a], y = p[a + 1], z = p[a + 2], ex = p[b] - x, ey = p[b + 1] - y, ez = p[b + 2] - z, X = Math.floor((x + ex / 2) / H), Y = Math.floor((y + ey / 2) / H), Z = Math.floor((z + ez / 2) / H);
+    for (let dx = -1; dx < 2; dx++) for (let dy = -1; dy < 2; dy++) for (let dz = -1; dz < 2; dz++) for (let f = heads[cell(X + dx, Y + dy, Z + dz)]; f >= 0; f = after[f]) { const A = T[f * 3], B = T[f * 3 + 1], D = T[f * 3 + 2]; if (A === i || A === j || B === i || B === j || D === i || D === j) continue;
+      const u = A * 3, v = B * 3, w = D * 3, ax = p[u], ay = p[u + 1], az = p[u + 2], bx = p[v] - ax, by = p[v + 1] - ay, bz = p[v + 2] - az, cx = p[w] - ax, cy = p[w + 1] - ay, cz = p[w + 2] - az, nx = by * cz - bz * cy, ny = bz * cx - bx * cz, nz = bx * cy - by * cx, s0 = (x - ax) * nx + (y - ay) * ny + (z - az) * nz, dn = ex * nx + ey * ny + ez * nz, s1 = s0 + dn; if (s0 * s1 >= 0) continue;
+      const t = -s0 / dn, qx = x + ex * t - ax, qy = y + ey * t - ay, qz = z + ez * t - az, nn = nx * nx + ny * ny + nz * nz, g = ((by * qz - bz * qy) * nx + (bz * qx - bx * qz) * ny + (bx * qy - by * qx) * nz) / nn, h = ((qy * cz - qz * cy) * nx + (qz * cx - qx * cz) * ny + (qx * cy - qy * cx) * nz) / nn; if (g < 0 || h < 0 || g + h > 1) continue;
+      found.push(e, f); } }
+  return found;
+}
+function release(c, settled) { // folds that have already crossed stop pushing on each other, or the push would lock them together
+  const P = c.pairs, T = c.tris, m = c.tangled ||= new Uint8Array(c.n); if (!P.length) return; if (!settled) { m.fill(0); by.fill(0, 0, c.n); for (const i of P) by[i] = 1;
+  const X = crossings(c, by), R = c.rims; for (let q = 0; q < X.length; q += 2) { const f = X[q + 1] * 3; m[R[X[q]]] = m[R[X[q] + 1]] = m[T[f]] = m[T[f + 1]] = m[T[f + 2]] = 1; } } // at rest the last answer stands, so nothing flickers
+  let k = 0; for (let e = 0; e < P.length; e += 2) if (!(m[P[e]] && m[P[e + 1]])) { P[k++] = P[e]; P[k++] = P[e + 1]; } P.length = k;
+}
+return {crossings, FABRICS, bendingLength, build, material, normals, step, air, shelter, near, setPose, touch, out, CM, METRE, WAIST, HIP, clamp, mix, smooth};
 })();

@@ -41,14 +41,17 @@ function hold(c, list) {
 function spread(c, k) { if (!k) return; const p = c.pos; Cloth.normals(c); for (let i = 0; i < c.n; i++) { const a = i * 3, d = .05 * k; p[a] += c.nor[a] * d; p[a + 1] += c.nor[a + 1] * d * .4; p[a + 2] += c.nor[a + 2] * d; } }
 const wake = W => { W.asleep = false; W.rest = W.still = 0; };
 const DRESSING = 1.5; // seconds from sewing pose to standing at ease
+/* From one movement to the next the limbs travel there. If they jumped, an arm would leave its sleeve behind. */
+const CHANGE = .9, near = (a, b) => a + Math.round((b - a) / (2 * Math.PI)) * 2 * Math.PI;
+function ease(W, to, dt) { if (W.from) { W.blend += dt / CHANGE; const t = smooth(0, 1, W.blend), a = W.from, o = {}; for (const k in to) o[k] = Array.isArray(to[k]) ? to[k].map((v, i) => mix(a[k][i], v, t)) : mix(k === 'turn' ? near(a[k], to[k]) : a[k], to[k], t); if (W.blend >= 1) W.from = null; to = o; } return W.angles = to; }
 function tick(W, dt = 1 / 60) { // one frame of about 1/60 s
   W.clock += dt; W.frame++; const dressing = W.clock < DRESSING; W.sewn = 1 - smooth(.35, DRESSING - .15, W.clock);
   const quiet = W.motion === 'still' && W.go < .002 && W.windy < .01 && !dressing && W.turned === 0; if (quiet) W.still += dt; else if (!W.asleep || W.motion !== 'still' || W.windy >= .01) wake(W); if (W.asleep) return false;
-  if (!dressing) { W.go = clamp(W.go + (W.motion === 'still' ? -dt * 1.6 : dt * 1.6)); if (W.go > 0) W.phase += dt; else W.phase = 0; } if (W.motion !== 'still') W.last = W.motion;
-  const g = W.go * W.go * (3 - 2 * W.go), next = F.pose(F.angles(W.last || 'still', W.phase, g), W.sewn), h = dt / W.sub, k = {margin: .04, fall: dressing ? smooth(0, .5, W.clock) * .9 + .1 : 1, top: 45, damp: 1, M: next};
+  if (!dressing) { W.go = clamp(W.go + (W.motion === 'still' ? -dt * 1.6 : dt * 1.6)); if (W.go > 0) W.phase += dt; else W.phase = 0; } if (W.motion !== 'still' && W.motion !== W.last) { if (W.last && W.angles) { W.from = W.angles; W.blend = 0; } W.last = W.motion; }
+  const g = W.go * W.go * (3 - 2 * W.go), next = F.pose(ease(W, F.angles(W.last || 'still', W.phase, g), dt), W.sewn), h = dt / W.sub, k = {margin: .04, fall: dressing ? smooth(0, .5, W.clock) * .9 + .1 : 1, top: 45, damp: 1, M: next};
   k.calm = .9 * smooth(1, 4, W.still); k.damp = dressing ? mix(14, 2, W.clock / DRESSING) : .6 + 9 * smooth(1.2, 5, W.still);
   const gust = W.windy ? W.windy * (1 + .5 * Math.sin(W.clock * 2.3) + .35 * Math.sin(W.clock * 5.1 + 1)) : 0, wind = W.wind = [gust * 48, gust * 4, -gust * (17 + 12 * Math.sin(W.clock * .8))]; if (W.windy) Cloth.shelter(W.garments);
-  W.garments.forEach((c, i) => { if ((W.frame + i) % 3 === 1 || !c.pairs) Cloth.near(c, W.garments.slice(0, i)); Cloth.air(c, dt, wind); });
+  W.garments.forEach((c, i) => { if ((W.frame + i) % 3 === 1 || !c.pairs) Cloth.near(c, W.garments.slice(0, i), W.still > 2.5); Cloth.air(c, dt, wind); });
   const from = W.M, now = from.map(m => m.slice()); let before = from;
   for (let s = 1; s <= W.sub; s++) { const t = s / W.sub, mid = s === W.sub ? next : now.map((m, b) => { const o = m.slice(); for (let q = 0; q < 12; q++) o[q] = mix(from[b][q], next[b][q], t); return o; }); Cloth.setPose(mid, before); before = mid; k.M = mid; for (const c of W.garments) Cloth.step(c, h, k); }
   W.M = next; let top = 0; for (const c of W.garments) { Cloth.normals(c); for (let a = 0; a < c.n * 3; a += 3) top = Math.max(top, c.vel[a] ** 2 + c.vel[a + 1] ** 2 + c.vel[a + 2] ** 2); } W.fast = Math.sqrt(top);

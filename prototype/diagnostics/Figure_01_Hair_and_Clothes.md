@@ -49,6 +49,13 @@ Then, from the user's own pictures:
 - **Hair went through the neck while "How far over" was moved.** Strands changing side were dragged straight across, up to 44 mm deep. They are now lifted over and laid down on the new side, and hair always feels the neck, even beside a neckline. Now 0 mm.
 - A small skin speck on the shoulder in the same pictures could not be reproduced and is not known to be fixed.
 
+Holes at the arms and chest, and folds (from two more of the user's pictures):
+- **Arms came out of their sleeves.** Changing from one movement to another moved the wrists about a metre in one frame, and the sleeves were left behind. In a crowd, that broken outfit was then copied onto everyone. Limbs now travel to the new movement over 0.9 seconds.
+- **Skin showed at the armhole and elbow.** Skin is tucked in where cloth covers it, but the test only looked at one piece of the garment at a time, and looked up and down even along an arm held out sideways. It now looks along the limb, and at every piece near the shoulder joint.
+- **Folds locked together.** Folds that had already crossed kept pushing on each other. They now let go, and folds are noticed a little earlier. Threads passing through their own garment, before and after: dress 7-8% to about 4-5%, full satin gown 28% to 15%, skirt 17% to 10%, very loose top unchanged at 9%. It costs 1 to 5 ms a frame. Crossings are fewer, not gone.
+- Still seen: a sliver of skin deep in the armpit of short sleeves with arms raised.
+- Tried and dropped: sliding crossed folds apart along the line where they cross (no better in either direction), a firmer push between folds, looking every frame (costs too much on a gown), and letting the whole armhole rest on the arm (loose sleeves twisted).
+
 Tried and dropped: having each point remember which side of a neighbouring fold it is on. It locked folds on the wrong side and pulled a wrap open.
 
 Still wrong in full wind:
