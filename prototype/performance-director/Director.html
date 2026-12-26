@@ -867,6 +867,20 @@ const eyeSeatOffsets={
  startled_half:[[2,-5,-2,-5],[0,-4,-1,-4]],
  irritation_half:[[2,4,-1,4],[1,1,0,1]],
 };
+// Photographic canthus offsets measured from the neutral left and right
+// anchors, in screen order. The two corners may disagree on source width.
+const photoCanthusOffsets={
+ smile:[2,0,0,-1],blink_half:[-1,1,0,-2],blink_closed:[2,0,0,-3],
+ attentive:[3,0,-1,-5],concerned:[1,0,-2,-1],
+ contained_irritation:[0,2,-1,1],quiet_sadness:[0,0,-2,-1],
+ startled:[4,0,-4,-4],relieved:[2,0,-1,-2],amused:[1,2,-2,0],
+ fearful:[4,0,-4,-2],open_anger:[0,0,-2,0],
+ self_conscious:[0,1,-1,-1],tearful_restraint:[1,0,-2,0],
+ settled_ease:[1,1,-1,-1],laughing:[0,3,-3,-1],wary:[0,0,-2,0],
+ eyes_averted:[-3,4,-4,-1],braced:[1,0,-1,0],
+ disgusted:[1,1,-2,1],skeptical:[-1,-1,-1,1],
+ laugh_half:[0,2,-3,-1],startled_half:[2,-1,-2,0],irritation_half:[1,1,-1,0],
+};
 const fixedSeat=[0,0,0,0];
 function eyeSeatOffset(pose,style,eye){
  const values=eyeSeatOffsets[pose]?.[style]??fixedSeat;
@@ -881,19 +895,29 @@ const eyeSeatBounds=[
 function seatHorizontal(x,left,right){
  return smooth((x-left+32)/23)*smooth((right+32-x)/23);
 }
-function eyeSeatCoordinates(style,eye,dx,dy,x,y){
+function seatEyeDisplacement(pose,style,eye){
+ const [dx,dy]=eyeSeatOffset(pose,style,eye);
+ const corners=style&&photoCanthusOffsets[pose];
+ return corners?[corners[eye*2],corners[eye*2+1],dy]:[dx,dx,dy];
+}
+function seatEyeColumn(x,left,right,leftShift,rightShift){
+ const u=clamp01((x-left)/(right-left));
+ return x+mix(leftShift,rightShift,u)*seatHorizontal(x,left,right);
+}
+function eyeSeatCoordinates(style,eye,[leftShift,rightShift,dy],x,y){
  const [left,right,top,bottom]=eyeSeatBounds[style][eye];
- const weight=seatHorizontal(x,left,right)*smooth((y-top+23)/23)*smooth((bottom+29-y)/29);
- return [x+dx*weight,y+dy*weight];
+ const vertical=smooth((y-top+23)/23)*smooth((bottom+29-y)/29);
+ const sx=seatEyeColumn(x,left,right,leftShift,rightShift);
+ return [mix(x,sx,vertical),y+dy*seatHorizontal(x,left,right)*vertical];
 }
 function seatCapture(card,pose,style){
  let output=card;
  for(const [eye,[left,right,top,bottom]] of eyeSeatBounds[style].entries()){
-  const [dx,dy]=eyeSeatOffset(pose,style,eye);
-  if(!dx&&!dy)continue;
+  const displacement=seatEyeDisplacement(pose,style,eye);
+  if(displacement.every(v=>!v))continue;
   if(output===card)output=new Uint8ClampedArray(card);
   for(let y=top-22;y<bottom+29;y++)for(let x=left-31;x<right+32;x++){
-   const [sx,sy]=eyeSeatCoordinates(style,eye,dx,dy,x,y);
+   const [sx,sy]=eyeSeatCoordinates(style,eye,displacement,x,y);
    const p=(y*512+x)*4;
    for(let q=0;q<3;q++)output[p+q]=enc(sampleCard(card,sx,sy,q));
   }
@@ -1046,8 +1070,8 @@ const motionPoseOrder=[
 const motionMarks={
  neutral:[0,0,0,0,0,0],attentive:[-13,-9,-3,-11,-4,-2],concerned:[-12,-3,-2,-10,-2,-6],
  contained_irritation:[7,8,-2,6,6,-2],irritation_half:[3,5,-1,3,3,-1],quiet_sadness:[-16,-2,2,-13,1,3],
- tearful_restraint:[-5,5,-6,-3,5,-6],startled_half:[-26,-18,-16,-21,-14,-17],startled:[-33,-25,11,-29,-20,12],
- fearful:[-20,-16,8,-18,-14,8],relieved:[-4,7,-3,-4,6,-4],amused:[-2,8,-8,-2,7,-7],
+ tearful_restraint:[-5,5,-6,-3,5,-6],startled_half:[-26,-18,-16,-21,-14,-17],startled:[-33,-25,-9,-29,-20,12],
+ fearful:[-20,-16,-15,-18,-14,8],relieved:[-4,7,-3,-4,6,-4],amused:[-2,8,-8,-2,7,-7],
  laugh_half:[-2,11,-11,-3,10,-10],laughing:[-3,12,-12,-3,11,-11],open_anger:[9,9,-2,9,8,-2],
  disgusted:[7,8,-5,6,8,-5],skeptical:[-9,-4,-1,-8,-4,-1],self_conscious:[-8,-1,0,-7,0,0],
  settled_ease:[-3,4,-2,-3,4,-2],wary:[5,4,-1,4,4,-1],eyes_averted:[0,14,9,0,14,9],braced:[6,6,-4,5,6,-4],
@@ -1118,15 +1142,19 @@ function motionSpine(state,style){
  const face=Array.from({length:512},(_,x)=>{
   const e=edge(x);
   const eye=Number(x>=256),[left,right]=eyeSeatBounds[style][eye];
-  const [dx,dy]=eyeSeatOffset(state,style,eye);
+  const [leftShift,rightShift,dy]=seatEyeDisplacement(state,style,eye);
   const feather=seatHorizontal(x,left,right);
-  const eyeX=x+dx*feather;
+  const eyeX=seatEyeColumn(x,left,right,leftShift,rightShift);
   const b=interp(styleXs,browY,x)+changes[0]*e;
   const top=interp(styleXs,upperY,eyeX)+changes[1]*e-dy*feather;
   const low=interp(styleXs,lowerY,eyeX)+changes[2]*e-dy*feather;
   return [Math.min(top-5,b),top,Math.max(top,low)];
  });
  const spine={left,right,mouth,face};motionSpineCache.set(key,spine);return spine;
+}
+function sharedEyeColumn(x,side,styleShape){
+ // A fixed-style transition samples the original socket columns.
+ return x+(side-styleShape)*interp([0,145,256,367,511],[0,3,0,-5,0],x);
 }
 function sharedMotionFrame(a,b,f,style){
  const styleShape=smooth((style-bridge)/(1-bridge));
@@ -1146,7 +1174,8 @@ function sharedMotionFrame(a,b,f,style){
   const u=clamp01((x-mouthX[columnIndex-1])/Math.max(.001,mouthX[columnIndex]-mouthX[columnIndex-1]));
   const source=geometry.map((g,i)=>{
    const m=g.mouth[columnIndex-1].map((v,j)=>mix(v,g.mouth[columnIndex][j],u));
-   const side=sides[i],xEye=side?x+interp([0,145,256,367,511],[0,3,0,-5,0],x):x;
+   const side=sides[i];
+   const xEye=sharedEyeColumn(x,side,styleShape);
    const mouthX=x<L?m[0]*x/L:x>R?mix(m[0],511,(x-R)/(511-R)):m[0];
    const xi=Math.min(510,Math.floor(xEye)), xf=xEye-xi, eye=g.face[xi].map((v,j)=>mix(v,g.face[xi+1][j],xf));
    return [[0,...eye,side?213:230,side?260:275,...m.slice(1),415],
@@ -1461,11 +1490,20 @@ const avertedEyeGuides=[
    [[[131,116,109,111,125],[131,138,141,137,125]],[[139,133,128,126,129],[139,150,153,147,129]]],
   ]},
 ];
+const seatedAvertedColumns=avertedEyeGuides.map((guide,eye)=>eyeSeatBounds.map((bounds,style)=>{
+ const [left,right]=bounds[eye], [leftShift,rightShift]=seatEyeDisplacement("eyes_averted",style,eye);
+ return guide.avertedX[style].map(raw=>{
+  let lo=0,hi=511;
+  for(let i=0;i<24;i++){
+   const mid=(lo+hi)/2;
+   if(seatEyeColumn(mid,left,right,leftShift,rightShift)<raw)lo=mid;
+   else hi=mid;
+  }
+  return Math.round((lo+hi)*5000)/10000;
+ });
+}));
 function gazeHorizontal(guide,style,averted){
- const [dx]=averted?eyeSeatOffset("eyes_averted",style,avertedEyeGuides.indexOf(guide)):fixedSeat;
- const [left,right]=eyeSeatBounds[style][avertedEyeGuides.indexOf(guide)];
- const rows=(averted?guide.avertedX:guide.straightX)[style];
- return rows.map(x=>x-dx*seatHorizontal(x,left,right));
+ return averted?seatedAvertedColumns[avertedEyeGuides.indexOf(guide)][style]:guide.straightX[style];
 }
 function gazeTrackWeights(samples){
  return [1,2].map(i=>{
