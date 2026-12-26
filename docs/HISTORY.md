@@ -174,3 +174,45 @@ Trial reports name the git blobs they tested. Those exact files are still in the
 | runtime/gpu.js | Trial 14 | 30020fc0d3239ef1909a1832b36d7cbcfecb9738 |
 | runtime/gpu_player.html | Trial 14 | b0c2b8ceed8ad7947679bc962756a36e4bbffaad |
 | integration/spike_adapter.js | Trial 15B | 86d5b25f3bdd4996ff253579c628d4ccf5adb2d5 |
+
+## Hair 01 — Hair Lab 0.1
+[Hair Lab](../prototype/hair_lab.html) and [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md): hair described by type (curl pattern, strand, density), real length and cut, then styled by combing, tying, braiding or pinning simulated strands instead of choosing a finished hairstyle. Runs on Head 003R with no inputs and no libraries. Re-runnable browser checks are committed for the first time. A separate line of work: Trial 33 (second anatomical foundation) is still the next numbered trial. Not connected to the studios or the runtime.
+
+## Hair 01 — Hair Lab 0.2
+Inspected with ArtKit, then revised: strands are groomed along the scalp before they are simulated, so slicked hair lies flat, short hair stands and coily hair grows round; shoulders reshaped, with a choice of hair behind, in front or both. Findings and causes are in [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
+
+## Hair 01 — Hair Lab 0.3
+Smooth, feathered hairline; shine that keeps the hair's colour; twists that hang close to the head. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
+
+## Hair 01 — Hair Lab 0.4
+Creator review found that hair wobbled and short hair vibrated when the head moved. Strands now damp their own bending, by length. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
+
+## Hair 01 — Hair Lab 0.5
+Creator review found very long curly hair twitching while still. Strands now pull back only when taut, so they settle. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
+
+## Hair 01 — Hair Lab 0.6
+Creator review found uneven coverage at low density. Same number of strands, now spread evenly, with clean partings, closed seams and short hairline curls. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
+
+## Hair 01 — Hair Lab 0.7
+Creator review found a bald band beside parts in very short hair. Roots now crowd towards a part without leaving a hole. Parts have a position, a line and a cleanness. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
+
+## Hair 01 — Hair Lab 0.8
+Creator asked for a sweep of every option for bald spots, and for a way to afford a couple dozen characters. The widest bare spot fell from 16 to about 4 mm, sliders cost about a third, hair at rest costs nothing, and there are four levels of detail with a 24-head test. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
+
+## Hair 01 — Hair Lab 0.9
+Hair on a real RFace head: the archived Rodaycian portraits on Head 003R, drawn to photographic, blinking, talking and smiling. Hair can be tucked behind the ears. The mannequin stays. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
+
+## Hair 01 — Hair Lab: dirt and weathering
+Beside wetness, hair can be dirty or weathered, which changes its look, weight and frizz. See [Figure 01](../prototype/diagnostics/Figure_01_Hair_and_Clothes.md). Creator review pending.
+
+## Hair 01 — Hair Lab 0.10
+Hair moves by forces and speeds, like the clothes, instead of correcting positions, a recipe covered by active US patents. Styles at rest look the same. Not legal advice. See [Hair 01](../prototype/diagnostics/Hair_01_Type_First_Hair.md). Creator review pending.
+
+## Clothing 01 — Clothing Lab
+[Clothing Lab](../prototype/clothing_lab.html) and [Clothing 01](../prototype/diagnostics/Clothing_01_Fabric_and_Cut.md): garments described by fabric, cut and how they are worn, simulated in layers on a posable figure, with wet, dirt, wear and split seams following the cave's rules. No inputs, libraries or third-party assets. Not connected to the studios or the runtime. Creator review pending.
+
+## Figure 01 — Figure Lab
+[Figure Lab](../prototype/figure_lab.html) and [Figure 01](../prototype/diagnostics/Figure_01_Hair_and_Clothes.md): hair and clothes together on one moving figure, with levels of detail and 24 figures at once. Creator review pending.
+
+## Full wind: Hair, Clothing and Figure Labs
+Hair and clothes share one wind. Wide hems have more points and the body is checked between them. Covered layers are sheltered. New wind checks. What is still wrong is listed in [Figure 01](../prototype/diagnostics/Figure_01_Hair_and_Clothes.md).
