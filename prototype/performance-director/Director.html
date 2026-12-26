@@ -837,6 +837,69 @@ const captureRegions=SpherePreview.regions;
 const captureLabels=["Surrounding face","Screen-left eye","Screen-right eye","Brows","Mouth"];
 const nativeState="director";
 const captureIndex=[["neutral", "smile", "blink_half", "blink_closed", "mouth_parted", "mouth_open", "mouth_round", "attentive", "concerned", "contained_irritation", "quiet_sadness", "startled", "relieved", "amused", "fearful", "open_anger", "self_conscious", "tearful_restraint", "settled_ease", "laughing", "wary", "eyes_averted", "braced", "disgusted", "skeptical", "laugh_half", "startled_half", "irritation_half"], ["neutral", "smile", "blink_half", "blink_closed", "mouth_parted", "mouth_open", "mouth_round", "attentive", "concerned", "contained_irritation", "quiet_sadness", "startled", "relieved", "amused", "fearful", "open_anger", "self_conscious", "tearful_restraint", "settled_ease", "laughing", "wary", "eyes_averted", "braced", "disgusted", "skeptical", "laugh_half", "startled_half", "irritation_half"]];
+// Per-card midpoint offsets of the two lid junctions from each style's
+// neutral eye seats. These are translation measurements in card pixels,
+// independent of iris position, lid opening, and capture timing.
+const eyeSeatOffsets={
+ // Each style lists screen-left dx/dy, then screen-right dx/dy.
+ smile:[[2,2,-1,2],[1,0,0,0]],
+ blink_half:[[0,6,0,8],[0,3,0,4]],
+ blink_closed:[[0,8,0,9],[0,5,0,6]],
+ attentive:[[0,-2,0,-2],[0,-2,-1,-2]],
+ concerned:[[0,0,0,0],[0,0,-1,0]],
+ contained_irritation:[[2,6,-1,5],[1,1,0,1]],
+ quiet_sadness:[[1,4,0,4],[-1,2,-1,2]],
+ startled:[[3,-8,-3,-8],[1,-7,-2,-6]],
+ relieved:[[0,4,0,4],[0,1,0,1]],
+ amused:[[2,4,-1,4],[1,2,0,1]],
+ fearful:[[3,-6,-2,-6],[1,-5,-2,-5]],
+ open_anger:[[2,3,-2,2],[0,0,-1,0]],
+ self_conscious:[[1,2,0,2],[0,0,0,0]],
+ tearful_restraint:[[1,2,-1,2],[0,0,0,0]],
+ settled_ease:[[1,2,0,3],[0,1,0,1]],
+ laughing:[[3,9,-2,9],[1,4,-1,4]],
+ wary:[[0,1,0,2],[0,0,0,1]],
+ eyes_averted:[[2,10,-.5,10],[.5,6,-2.5,7]],
+ braced:[[1,4,0,4],[0,2,0,2]],
+ disgusted:[[1,5,-1,5],[0,1,0,1]],
+ skeptical:[[2,2,0,5],[-1,-1,0,2]],
+ laugh_half:[[3,8,-2,8],[1,3,-1,4]],
+ startled_half:[[2,-5,-2,-5],[0,-4,-1,-4]],
+ irritation_half:[[2,4,-1,4],[1,1,0,1]],
+};
+const fixedSeat=[0,0,0,0];
+function eyeSeatOffset(pose,style,eye){
+ const values=eyeSeatOffsets[pose]?.[style]??fixedSeat;
+ return [values[2*eye],values[2*eye+1]];
+}
+// Match the neutral translation of each socket. A local feather lets
+// temple, brow, and cheek pixels outside the socket stay with their card.
+const eyeSeatBounds=[
+ [[84,193,101,183],[320,429,101,183]],
+ [[85,195,97,155],[314,425,97,155]],
+];
+function seatHorizontal(x,left,right){
+ return smooth((x-left+32)/23)*smooth((right+32-x)/23);
+}
+function eyeSeatCoordinates(style,eye,dx,dy,x,y){
+ const [left,right,top,bottom]=eyeSeatBounds[style][eye];
+ const weight=seatHorizontal(x,left,right)*smooth((y-top+23)/23)*smooth((bottom+29-y)/29);
+ return [x+dx*weight,y+dy*weight];
+}
+function seatCapture(card,pose,style){
+ let output=card;
+ for(const [eye,[left,right,top,bottom]] of eyeSeatBounds[style].entries()){
+  const [dx,dy]=eyeSeatOffset(pose,style,eye);
+  if(!dx&&!dy)continue;
+  if(output===card)output=new Uint8ClampedArray(card);
+  for(let y=top-22;y<bottom+29;y++)for(let x=left-31;x<right+32;x++){
+   const [sx,sy]=eyeSeatCoordinates(style,eye,dx,dy,x,y);
+   const p=(y*512+x)*4;
+   for(let q=0;q<3;q++)output[p+q]=enc(sampleCard(card,sx,sy,q));
+  }
+ }
+ return output;
+}
 const captureNames=new Set([nativeState,...captureIndex[0]]);
 const originalValidate=validate;
 validate=function(doc){
@@ -1054,9 +1117,13 @@ function motionSpine(state,style){
  const edge=x=>smooth((Math.abs(x-256)-18)/49)*smooth((239-Math.abs(x-256))/63);
  const face=Array.from({length:512},(_,x)=>{
   const e=edge(x);
+  const eye=Number(x>=256),[left,right]=eyeSeatBounds[style][eye];
+  const [dx,dy]=eyeSeatOffset(state,style,eye);
+  const feather=seatHorizontal(x,left,right);
+  const eyeX=x+dx*feather;
   const b=interp(styleXs,browY,x)+changes[0]*e;
-  const top=interp(styleXs,upperY,x)+changes[1]*e;
-  const low=interp(styleXs,lowerY,x)+changes[2]*e;
+  const top=interp(styleXs,upperY,eyeX)+changes[1]*e-dy*feather;
+  const low=interp(styleXs,lowerY,eyeX)+changes[2]*e-dy*feather;
   return [Math.min(top-5,b),top,Math.max(top,low)];
  });
  const spine={left,right,mouth,face};motionSpineCache.set(key,spine);return spine;
@@ -1394,6 +1461,12 @@ const avertedEyeGuides=[
    [[[131,116,109,111,125],[131,138,141,137,125]],[[139,133,128,126,129],[139,150,153,147,129]]],
   ]},
 ];
+function gazeHorizontal(guide,style,averted){
+ const [dx]=averted?eyeSeatOffset("eyes_averted",style,avertedEyeGuides.indexOf(guide)):fixedSeat;
+ const [left,right]=eyeSeatBounds[style][avertedEyeGuides.indexOf(guide)];
+ const rows=(averted?guide.avertedX:guide.straightX)[style];
+ return rows.map(x=>x-dx*seatHorizontal(x,left,right));
+}
 function gazeTrackWeights(samples){
  return [1,2].map(i=>{
   const [a,b,t]=samples[i];
@@ -1412,9 +1485,10 @@ function gazeEyeLids(guide,style,state,x){
  const lo=Math.floor(x),hi=Math.min(511,lo+1);
  const base=[1,2].map(i=>mix(columns[lo][i],columns[hi][i],x-lo));
  if(!averted&&state!=="neutral")return base;
- const [,left,,,,right]=(averted?guide.avertedX:guide.straightX)[style];
+ const [,left,,,,right]=gazeHorizontal(guide,style,averted);
  const u=clamp01((x-left)/(right-left))*4,i=Math.min(3,Math.floor(u));
- const lids=guide.lids[style][averted].map(row=>mix(row[i],row[i+1],u-i));
+ const [,dy]=eyeSeatOffset(state,style,avertedEyeGuides.indexOf(guide));
+ const lids=guide.lids[style][averted].map(row=>mix(row[i],row[i+1],u-i)-dy);
  const fade=smooth((x-left+26)/26)*smooth((right+26-x)/26);
  return lids.map((v,j)=>mix(base[j],v,fade));
 }
@@ -1422,7 +1496,10 @@ function makeGazeStyleMap(style,gaze,samples){
  return avertedEyeGuides.map((guide,i)=>{
   const strength=gaze[i];
   if(!strength)return null;
-  const sourceX=guide.straightX.map((rows,side)=>rows.map((v,j)=>mix(v,guide.avertedX[side][j],strength)));
+  const sourceX=guide.straightX.map((rows,side)=>{
+   const looked=gazeHorizontal(guide,side,true);
+   return rows.map((v,j)=>mix(v,looked[j],strength));
+  });
   const targetX=sourceX[0].map((v,j)=>mix(v,sourceX[1][j],style));
   const sample=samples?.[i+1]??["eyes_averted","eyes_averted",0];
   const columns=Array.from({length:512},(_,x)=>{
@@ -1462,7 +1539,7 @@ function prepareGazeMotion(style,region,a,b){
  if(region!==1&&region!==2)return null;
  if(a!=="eyes_averted"&&b!=="eyes_averted")return null;
  const guide=avertedEyeGuides[region-1];
- const horizontal=state=>(state==="eyes_averted"?guide.avertedX:guide.straightX)[style];
+ const horizontal=state=>gazeHorizontal(guide,style,state==="eyes_averted");
  return {guide,a:horizontal(a),b:horizontal(b)};
 }
 const independentAuditOrder=[...new Set(motionPoseOrder.map(([,state])=>state))];
@@ -1734,7 +1811,7 @@ for(const scene of SpherePreview.presets.slice(0,3)){
 }
 debugPresets.push(styleSweep("Disgusted · style and lip direction","disgusted"));
 debugPresets.push(styleSweep("Skeptical · style and lip direction","skeptical"));
-debugPresets.push(styleSweep("Eyes averted · iris alignment","eyes_averted"));
+debugPresets.push(styleSweep("Eyes averted · anchored gaze","eyes_averted"));
 debugPresets.push(styleSweep("Laughing · teeth and aperture","laughing"));
 debugPresets.push(diagnostic("Wink over concern · native eye handoff","Captured concern stays on the rest of the face while the screen-left lid uses the original Director track.",
  {surround:[[0,"concerned"]],leftEye:[[0,nativeState]],rightEye:[[0,"concerned"]],brows:[[0,"concerned"]],mouth:[[0,"concerned"]]},[[0,0]]));
@@ -1810,10 +1887,10 @@ async function prepareCapturedExpressions(){
  const stride=512*416*4;
  if(flat.length!==stride*captureIndex.flat().length)throw Error("Invalid capture payload.");
  let offset=0;
- captureDeck=captureIndex.map(names=>Object.fromEntries(names.map(name=>{
+ captureDeck=captureIndex.map((names,style)=>Object.fromEntries(names.map(name=>{
   const part=flat.subarray(offset,offset+stride);
   offset+=stride;
-  return [name,part];
+  return [name,seatCapture(part,name,style)];
  })));
  captureRegions.forEach((_,i)=>captureTrackRow(i));
  installDirectorPresets();
